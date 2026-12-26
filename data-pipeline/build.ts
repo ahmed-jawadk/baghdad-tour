@@ -13,6 +13,7 @@ import { buildings } from './steps/buildings.ts'
 import { districts } from './steps/districts.ts'
 import { extract } from './steps/extract.ts'
 import { roads } from './steps/roads.ts'
+import { styles } from './steps/styles.ts'
 import { tiles } from './steps/tiles.ts'
 
 const steps: readonly (readonly [string, (db: Database) => Promise<void>])[] = [
@@ -22,6 +23,7 @@ const steps: readonly (readonly [string, (db: Database) => Promise<void>])[] = [
   ['areas', areas],
   ['blocks', blocks],
   ['buildings', buildings],
+  ['styles', styles],
   ['tiles', tiles],
 ]
 

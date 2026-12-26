@@ -1,6 +1,6 @@
 # Architecture
 
-Status: data pipeline and flat map (Phase 1), the 3D city with a free camera (Phase 2) and the motorcycle (Phase 3) are built, the rest is planned. Versions are pinned in `package.json`.
+Status: data pipeline and flat map (Phase 1), the 3D city with a free camera (Phase 2), the motorcycle (Phase 3) and the facade kit (Phase 4a) are built, the rest is planned. Versions are pinned in `package.json`.
 
 ## Stack
 
@@ -60,7 +60,7 @@ People, traffic and richer facades join the near ring in later phases.
 - A tile holds compact data (outlines, heights, kind), not finished 3D models. Workers build the geometry in 10 to 30 ms per tile, so downloads stay small.
 - **Handover.** A tiny picture has one pixel for each tile and says whether its detailed version is on screen (`tile-mask.ts`). The graphics card hides exactly those far boxes, so there is never a gap or a double building.
 - All files live in a folder named after their content, so browsers can cache them for good. `manifest.json` says which folder is current.
-- Measured: 9,944 near tiles, 15.5 MB in total, 8.2 KB for the largest. 185 far squares, 6.2 MB in total.
+- Measured: 9,944 near tiles, 21 MB in total, 9.6 KB for the largest. 185 far squares, 6.2 MB in total.
 - Roads carry a level (tunnel, ground, bridge) and, where they are not flat, a height for every point. The map only knows "above" or "below", so `data-pipeline/lib/elevation.ts` works out ramps for the whole network at once. No road is steeper than 20%.
 
 ## How a picture is made (`src/engine/city/`)
@@ -106,8 +106,24 @@ People, traffic and richer facades join the near ring in later phases.
 
 1. **Hand-traced areas** (Tahrir, old Rusafa): use the OSM outline.
 2. **Everywhere else:** a "plot maker" cuts each street block into plots facing the street. Detected shapes only guide size and density. See [map-data.md](research/map-data.md).
-3. **Facade kit:** reusable parts (door, window, balcony, shanasheel, column, shopfront, parapet, water tank) placed by rules per district and period. A fixed seed per building gives the same result on every visit.
+3. **Facade kit:** reusable parts placed by rules. A fixed seed per building gives the same result on every visit.
 4. **Landmarks:** separate models that replace the generated building.
+
+### The facade kit
+
+| File | Job |
+|---|---|
+| `data-pipeline/steps/styles.ts` | Gives every building a style and every street its kind of shops, from map facts. See [architecture.md](research/architecture.md) |
+| `build/lots.ts` | What stands on a plot: covered walk with columns, garden wall with gate, house. Read by the picture and by the motorcycle |
+| `build/neighbours.ts` | Two questions for every wall: "does a house touch it?" and "which street does it look at?" |
+| `build/kit/` | One file for each part. `WallFrame` places things in metres along, in front of and above a wall |
+| `look/facade.ts`, `shanasheel.ts`, `masonry.ts`, `shop-window.ts` | Everything flat: windows, arches, bricks, carved wood, shelves |
+| `look/kit-boxes.ts` | Everything that stands out: signs, awnings, gates, walls. Railings have their own material |
+| `workers/signs.worker.ts`, `look/sign-layout.ts` | Paints all signs once onto one sheet of 2048 × 2048 pixels, with two channels: the writing and everything around it |
+
+- **Three lists of boxes for each tile:** `boxes` can be seen from far away, `fine` only close to the camera, and `railings` are see-through. See-through things are slow, because the graphics card can't skip what lies behind them.
+- **The sign sheet must be ready before the first tile is drawn.** Still objects (`standsStill`) never look at their pictures again.
+- **All callbacks of `If()` in a shader need braces.** A short arrow function returns its value, and Three.js takes that for the result of the whole shader.
 
 ## Performance budget (starting values, adjusted by measurement)
 

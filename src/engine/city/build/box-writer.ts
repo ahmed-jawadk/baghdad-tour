@@ -1,7 +1,23 @@
 import type { Rgb } from './mesh-writer.ts'
 
-/** Eight numbers for each box: x, z, length, depth, bottom, height, turn, colour. */
-export const NUMBERS_PER_BOX = 8
+/**
+ * Twelve numbers for each box: x, z, length, depth, then bottom, height, turn, colour, then finish, lean, picture and
+ * second colour.
+ */
+export const NUMBERS_PER_BOX = 12
+
+/** What a box is made of. The shader paints each one differently. */
+export const FINISHES = [
+  'plain',
+  'wood',
+  'cloth',
+  /** A long sign and a small square one, with a picture from the sign sheet. */
+  'sign',
+  'badge',
+  'gate',
+  'masonry',
+] as const
+export type Finish = (typeof FINISHES)[number]
 
 export interface Box {
   /** World metres of the middle. */
@@ -14,6 +30,13 @@ export interface Box {
   /** Radians anticlockwise from east. */
   readonly turn: number
   readonly colour: Rgb
+  readonly finish?: Finish
+  /** Metres that the front side hangs lower than the back, for awnings and slanted brackets. */
+  readonly lean?: number
+  /** Number of the picture on a sign. For other finishes, any number that makes this box different from the next. */
+  readonly picture?: number
+  /** Writing on a sign, stripes on cloth, ornaments on a gate. */
+  readonly accent?: Rgb
 }
 
 /**
@@ -23,7 +46,7 @@ export interface Box {
 export const packColour = ([red, green, blue]: Rgb): number =>
   Math.round(red) * 65536 + Math.round(green) * 256 + Math.round(blue)
 
-/** Collects boxes that the graphics card draws in one go: water tanks, stair rooms, balconies and bridge piers. */
+/** Collects boxes that the graphics card draws in one go: water tanks, balconies, signs, gates and bridge piers. */
 export class BoxWriter {
   private readonly numbers: number[] = []
   private readonly x0: number
@@ -34,9 +57,12 @@ export class BoxWriter {
     this.y0 = y0
   }
 
-  add({ x, y, bottom, length, depth, height, turn, colour }: Box): void {
+  add(box: Box): void {
+    const { x, y, bottom, length, depth, height, turn, colour } = box
+    const { finish = 'plain', lean = 0, picture = 0, accent = colour } = box
     this.numbers.push(x - this.x0, this.y0 - y, length, depth, bottom, height, turn)
-    this.numbers.push(packColour(colour))
+    this.numbers.push(packColour(colour), FINISHES.indexOf(finish), lean, picture)
+    this.numbers.push(packColour(accent))
   }
 
   /** The four walls of every box in world metres: x0, y0, x1, y1, foot and top. */

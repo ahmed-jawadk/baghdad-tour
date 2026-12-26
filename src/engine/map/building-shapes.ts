@@ -38,8 +38,8 @@ class GroupBuilder {
     const rings = orient(building.rings)
     const outline = rings[0]
     if (!outline || outline.length < 6) return
-    const { height, kind } = building
-    const look = buildingLook(kind, outline)
+    const { height, kind, style } = building
+    const look = buildingLook(kind, style, outline)
     const roof = ROOF_COLOURS[look.roof] ?? COLOURS.roofRoom
     const wall = WALL_COLOURS[look.wall] ?? COLOURS.roofRoom
     const fine = this.fine && !plain && !isThin(outline)

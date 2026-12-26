@@ -21,11 +21,18 @@ const at = (x: number, y: number, heading = 0, terrain = plain): Motorcycle =>
 
 const road = (points: number[], more: Partial<RoadPiece> = {}): RoadPiece => ({
   ...{ kind: 'primary', oneway: false, bridge: false, tunnel: false, link: false },
-  ...{ restricted: false, level: 0, width: 10, name: null, points, heights: null },
+  ...{ restricted: false, shops: 'none', level: 0, width: 10, name: null, points, heights: null },
   ...more,
 })
 const tower: Building = {
-  ...{ kind: 'generic', source: 'traced', height: 20, heightEstimated: false, name: null },
+  ...{
+    kind: 'generic',
+    source: 'traced',
+    style: 'modern',
+    height: 20,
+    heightEstimated: false,
+    name: null,
+  },
   rings: [[100, 100, 120, 100, 120, 120, 100, 120]],
 }
 const city = (more: Partial<Tile>): CityTerrain => {

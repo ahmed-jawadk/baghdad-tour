@@ -10,10 +10,9 @@ import {
   type EventDispatcher,
   type Mesh,
 } from 'three/webgpu'
-import { NUMBERS_PER_BOX } from './build/box-writer.ts'
 import type { MeshData } from './build/mesh-writer.ts'
 import type { TreeShape } from './build/tree-shapes.ts'
-import { BOX_PLACE, BOX_SHAPE } from './look/boxes.ts'
+import { BOX_MORE, BOX_PLACE, BOX_SHAPE } from './look/boxes.ts'
 import { TREE_PLACE } from './look/trees.ts'
 
 /**
@@ -53,14 +52,21 @@ export const sampleMesh = (): MeshData => ({
   index: new Uint32Array([0, 1, 2]),
 })
 
-/** Top and four sides of a cube of one metre. Nobody sees the bottom. */
-const CUBE = ((): { position: Float32Array; normal: Float32Array; index: Uint16Array } => {
+interface Cube {
+  readonly position: Float32Array
+  readonly normal: Float32Array
+  readonly index: Uint16Array
+}
+
+/** A cube of one metre that stands on the ground. The bottom comes last, so it is easy to leave out. */
+const CUBE = ((): Cube => {
   const faces = [
     { out: [0, 1, 0], a: [1, 0, 0], b: [0, 0, -1] },
     { out: [1, 0, 0], a: [0, 0, -1], b: [0, 1, 0] },
     { out: [-1, 0, 0], a: [0, 0, 1], b: [0, 1, 0] },
     { out: [0, 0, 1], a: [1, 0, 0], b: [0, 1, 0] },
     { out: [0, 0, -1], a: [-1, 0, 0], b: [0, 1, 0] },
+    { out: [0, -1, 0], a: [1, 0, 0], b: [0, 0, 1] },
   ] as const
   const position: number[] = []
   const normal: number[] = []
@@ -86,22 +92,41 @@ const CUBE = ((): { position: Float32Array; normal: Float32Array; index: Uint16A
   }
 })()
 
-/** One cube, drawn once for every box in the list. */
-export function boxGeometry(
+/** Nobody ever sees the bottom of a whole building. */
+const OPEN_CUBE: Cube = { ...CUBE, index: CUBE.index.slice(0, 30) }
+
+/** One cube, drawn once for every box in the list. `groups` names the groups of four numbers that a box has. */
+function instancedCube(
+  cube: Cube,
   boxes: Float32Array<ArrayBuffer>,
   ball: Sphere,
+  groups: readonly string[],
 ): InstancedBufferGeometry {
+  const stride = groups.length * 4
   const geometry = new InstancedBufferGeometry()
-  geometry.setAttribute('position', new BufferAttribute(CUBE.position, 3))
-  geometry.setAttribute('normal', new BufferAttribute(CUBE.normal, 3))
-  geometry.setIndex(new BufferAttribute(CUBE.index, 1))
-  const list = new InstancedInterleavedBuffer(boxes, NUMBERS_PER_BOX)
-  geometry.setAttribute(BOX_PLACE, new InterleavedBufferAttribute(list, 4, 0))
-  geometry.setAttribute(BOX_SHAPE, new InterleavedBufferAttribute(list, 4, 4))
-  geometry.instanceCount = boxes.length / NUMBERS_PER_BOX
+  geometry.setAttribute('position', new BufferAttribute(cube.position, 3))
+  geometry.setAttribute('normal', new BufferAttribute(cube.normal, 3))
+  geometry.setIndex(new BufferAttribute(cube.index, 1))
+  const list = new InstancedInterleavedBuffer(boxes, stride)
+  groups.forEach((name, i) =>
+    geometry.setAttribute(name, new InterleavedBufferAttribute(list, 4, i * 4)),
+  )
+  geometry.instanceCount = boxes.length / stride
   geometry.boundingSphere = ball
   return geometry
 }
+
+/** Parts of the facade kit and other small things. */
+export const boxGeometry = (
+  boxes: Float32Array<ArrayBuffer>,
+  ball: Sphere,
+): InstancedBufferGeometry => instancedCube(CUBE, boxes, ball, [BOX_PLACE, BOX_SHAPE, BOX_MORE])
+
+/** Whole buildings of the far city. */
+export const farGeometry = (
+  boxes: Float32Array<ArrayBuffer>,
+  ball: Sphere,
+): InstancedBufferGeometry => instancedCube(OPEN_CUBE, boxes, ball, [BOX_PLACE, BOX_SHAPE])
 
 export function treeGeometry(
   shape: TreeShape,

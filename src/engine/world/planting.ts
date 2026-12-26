@@ -53,6 +53,15 @@ const isFree = (tile: Tile, x: number, y: number, radius: number): boolean =>
     (road) => road.level >= 0 && distanceToLine(x, y, road.points) < road.width / 2 + radius * 0.6,
   ) && !tile.buildings.some((building) => insideShape(x, y, building.rings))
 
+/** The columns of Al-Rashid Street stand where other streets have their trees. In metres. */
+const CLEAR_OF_COLUMNS = 7
+const besideColumns = ({ buildings }: Tile, x: number, y: number): boolean =>
+  buildings.some(({ style, rings: [outline = []] }) => {
+    if (style !== 'arcade') return false
+    const closed = [...outline, ...outline.slice(0, 2)]
+    return distanceToLine(x, y, closed) < CLEAR_OF_COLUMNS
+  })
+
 const LINED_WITH_TREES = ['primary', 'secondary', 'tertiary']
 
 /** Trees on the pavement of main streets, and here and there in the open space between houses. Positions are ours. */
@@ -61,6 +70,7 @@ export function plantStreetTrees(tile: Tile): Tree[] {
   const add = (x: number, y: number, random: () => number): void => {
     const radius = 1.7 + random() * 1.5
     if (!isFree(tile, x, y, radius) || tile.areas.some((a) => insideShape(x, y, a.rings))) return
+    if (besideColumns(tile, x, y)) return
     trees.push({ x, y, radius, palm: random() < STREET_TREES.palms, turn: random() * Math.PI })
   }
   const lined = tile.roads.filter(

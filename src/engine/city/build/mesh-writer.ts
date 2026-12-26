@@ -3,6 +3,12 @@ export const SURFACES = [
   'plain',
   'roof',
   'house',
+  /** Brick with arched windows, and the upper floors of Al-Rashid Street. */
+  'old',
+  'arcade',
+  'shanasheel',
+  /** A wooden ceiling, seen from below. */
+  'beams',
   'shop',
   'office',
   'industrial',
@@ -81,7 +87,8 @@ export class MeshWriter {
     this.position.push(x - this.x0, up, this.y0 - y)
     this.normal.push(normal[0] * 127, normal[2] * 127, normal[1] * -127, 0)
     this.colour.push(red, green, blue, surfaceCode(surface))
-    this.detail.push(...detail)
+    // Written out, because spreading a list is slower and this runs a million times.
+    this.detail.push(detail[0], detail[1], detail[2], detail[3])
     return this.position.length / 3 - 1
   }
 

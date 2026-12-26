@@ -6,12 +6,11 @@ import {
   type Vector3,
 } from 'three/webgpu'
 import type { CityFiles } from '@/engine/world/city-index.ts'
-import { CHUNK_SIZE } from '@/shared/far.ts'
+import { CHUNK_SIZE, NUMBERS_PER_FAR_BOX } from '@/shared/far.ts'
 import { tileKey } from '@/shared/tile.ts'
-import { NUMBERS_PER_BOX } from './build/box-writer.ts'
 import type { CityLoader } from './loader.ts'
 import { LAYER, onLayers } from './look/layers.ts'
-import { ballAround, boxGeometry, freeMesh } from './shapes.ts'
+import { ballAround, farGeometry, freeMesh } from './shapes.ts'
 
 const TALLEST = 130
 const KEEP_EXTRA = 1200
@@ -88,8 +87,8 @@ export class FarLayer {
     const key = jobKey.replace('far ', '')
     if (this.chunks.has(key)) return
     const [cx = 0, cy = 0] = key.split('_').map(Number)
-    const mesh = new Mesh(boxGeometry(boxes, ballAround(CHUNK_SIZE, TALLEST)), this.material)
-    mesh.userData['boxes'] = boxes.length / NUMBERS_PER_BOX
+    const mesh = new Mesh(farGeometry(boxes, ballAround(CHUNK_SIZE, TALLEST)), this.material)
+    mesh.userData['boxes'] = boxes.length / NUMBERS_PER_FAR_BOX
     mesh.position.set(cx * CHUNK_SIZE, 0, -cy * CHUNK_SIZE)
     mesh.updateMatrixWorld()
     mesh.matrixAutoUpdate = false

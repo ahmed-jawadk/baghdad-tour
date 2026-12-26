@@ -1,13 +1,32 @@
 import { readFileSync } from 'node:fs'
 import { FILES } from '../config.ts'
-import type { Database } from '../lib/db.ts'
+import { quote, type Database } from '../lib/db.ts'
 import { log } from '../lib/log.ts'
 import { ARABIC_NAME, ENGLISH_NAME } from '../lib/names.ts'
+import { chooseSpokenName, type SpokenNameList, type StreetNames } from '../lib/spoken-names.ts'
 
 /** Full road width in metres when the map doesn't say. These are estimates. One-way roads carry half the lanes. */
 const WIDTHS = `CASE kind WHEN 'motorway' THEN 11.5 WHEN 'trunk' THEN 11 WHEN 'primary' THEN 10.5 WHEN 'secondary' THEN 10
   WHEN 'tertiary' THEN 8.5 WHEN 'street' THEN 6 WHEN 'service' THEN 4 WHEN 'track' THEN 3.5 WHEN 'pedestrian' THEN 6 ELSE 2 END
   * CASE WHEN link THEN 0.6 WHEN NOT oneway AND kind IN ('motorway', 'trunk', 'primary', 'secondary') THEN 1.4 ELSE 1 END`
+
+/** Shows the name that people use where the map knows one. */
+async function useSpokenNames(db: Database): Promise<void> {
+  const list = JSON.parse(readFileSync(FILES.spokenNames, 'utf8')) as SpokenNameList
+  const rows = await db.all<StreetNames & { id: string }>(`SELECT r.id::VARCHAR AS id, r.ar,
+      concat_ws(';', w.tags['loc_name'], w.tags['alt_name']) AS second, coalesce(w.tags['alt_name:en'], '') AS "secondEn"
+    FROM roads r JOIN ways w USING (id) WHERE w.tags['loc_name'] IS NOT NULL OR w.tags['alt_name'] IS NOT NULL`)
+  const changes = rows.flatMap((row) => {
+    const spoken = chooseSpokenName(row, list)
+    return spoken
+      ? [`(${row.id}, ${quote(spoken.ar)}, ${spoken.en === null ? 'NULL' : quote(spoken.en)})`]
+      : []
+  })
+  if (changes.length === 0) return
+  await db.run(`UPDATE roads SET ar = s.ar, en = coalesce(s.en, roads.en)
+    FROM (VALUES ${changes.join(', ')}) s(id, ar, en) WHERE s.id = roads.id`)
+  log(`${changes.length} pieces of road show the name that people use`)
+}
 
 /** Creates the table roads. Pavements and crossings are left out: the game builds pavements from the road itself. */
 export async function roads(db: Database): Promise<void> {
@@ -33,10 +52,10 @@ export async function roads(db: Database): Promise<void> {
       CASE WHEN tags['oneway'] = '-1' THEN ST_Reverse(g) ELSE g END AS g
     FROM (SELECT * REPLACE (coalesce(oneway, false) AS oneway) FROM road_kinds) WHERE kind IS NOT NULL`)
 
+  await useSpokenNames(db)
   const local = JSON.parse(readFileSync(FILES.localNames, 'utf8')) as {
     roads: { ids: number[]; ar: string; en: string }[]
   }
-  const quote = (text: string): string => `'${text.replaceAll("'", "''")}'`
   for (const { ids, ar, en } of local.roads)
     await db.run(
       `UPDATE roads SET ar = ${quote(ar)}, en = ${quote(en)} WHERE id IN (${ids.join(', ')})`,

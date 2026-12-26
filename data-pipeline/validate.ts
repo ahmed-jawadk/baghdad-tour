@@ -160,7 +160,7 @@ const BRIDGES: readonly (readonly [string, string])[] = [
   ['Al-Ahrar', 'جسر الاحرار'],
   ['Al-Sinak', 'جسر السنك'],
   ['Al-Jumhuriya', 'جسر الجمهورية'],
-  ['14 July', 'جسر 14 تموز'],
+  ['14 July', 'الجسر المعلق'],
   ['Al-Jadriya', 'جسر الجادرية'],
   ['Two-storey', 'الجسر ذو الطابقين'],
 ]
@@ -207,6 +207,13 @@ check(
 )
 const qahira = districts.neighbourhoods.find((n) => n.ar === 'حي القاهرة')
 check(qahira?.municipality === 'adhamiya', 'Hayy Al-Qahira belongs to Al-Adhamiyah')
+const belongs = (hood: string, municipality: string): void =>
+  check(
+    districts.neighbourhoods.find((n) => n.ar === hood)?.municipality === municipality,
+    `${hood} belongs to ${municipality}, as on the map of Amanat Baghdad`,
+  )
+belongs('معسكر الرشيد', 'karrada')
+belongs('حي طارق', 'sadr-1')
 const covered = new Set(places.map((p) => p.municipality))
 check(
   places.length >= 20 && covered.size === 15,
@@ -233,6 +240,10 @@ const shown = [...tiles.values()].flatMap((t) =>
 )
 check(!shown.some((n) => new RegExp(HIDDEN_NAME).test(n)), 'no hidden names are shown')
 check(shown.includes('جسر الوليد'), 'the owner’s name for the southern motorway bridge is shown')
+for (const name of ['كرادة خارج', 'شارع الصليخ', 'قناة الجيش', 'شارع العطارين'])
+  check(shown.includes(name), `the name that people use is shown: ${name}`)
+for (const name of ['شارع حيفا', 'شارع ابو نؤاس', 'شارع كرادة داخل'])
+  check(shown.includes(name), `a well-known name stays: ${name}`)
 
 // 7. The far-away picture covers the city: built up at Tahrir, empty on the river.
 const { cell, west, north, columns, rows } = manifest.fabric

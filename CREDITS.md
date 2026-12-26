@@ -6,8 +6,14 @@ Every outside asset is recorded here before it is used.
 |---|---|---|---|
 | Streets, places, hand-drawn buildings | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | ODbL | Map data |
 | Building shapes | [Overture Maps Foundation](https://overturemaps.org/), including Microsoft ML Buildings | ODbL | Map data |
+| Municipalities of 9 neighbourhoods, name of شارع الصليخ | [أمانة بغداد, statistical report 2025](https://api.amanatbaghdad.gov.iq/files/2bcd79ee-b221-4c17-9c4e-73edb58a814a.pdf) | None stated, facts only | Map data |
+| Position of البتاوين | [Wikidata](https://www.wikidata.org/wiki/Q130467025) | CC0 | Map data |
 | Administrative borders | Iraq Central Statistics Office, [OCHA](https://data.humdata.org/dataset/cod-ab-irq) | CC BY-IGO | Research only |
 | Font: IBM Plex Sans Arabic | IBM | SIL Open Font License 1.1 | Interface and map |
+| Font: Lalezar | [The Lalezar Project Authors](https://github.com/BornaIz/Lalezar) | SIL Open Font License 1.1 | Shop signs |
+| Font: Aref Ruqaa | [The Aref Ruqaa Project Authors](https://github.com/alif-type/aref-ruqaa) | SIL Open Font License 1.1 | Shop signs |
+| Font: Reem Kufi | [The Reem Kufi Project Authors](https://github.com/aliftype/reem-kufi) | SIL Open Font License 1.1 | Shop signs |
+| Font: Changa | [The Changa Project Authors](https://github.com/googlefonts/changa-vf) | SIL Open Font License 1.1 | Shop signs |
 
 ## Looked at, not included
 
@@ -17,4 +23,6 @@ Every outside asset is recorded here before it is used.
 | [Freedom Monument, 2025](https://commons.wikimedia.org/wiki/File:1_Liberation_Square_01.jpg) | Ayat Jaryan | Public domain | Shape and stone colour, for Phase 5 |
 | [Tahrir Square, 1965 postcard](https://commons.wikimedia.org/wiki/File:%D8%B3%D8%A7%D8%AD%D8%A9_%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1_1965.jpg) | Unknown | Public domain | How the garden looked |
 
-All opened on 2026-12-26 from the [Arabic Wikipedia article](https://ar.wikipedia.org/wiki/%D8%B3%D8%A7%D8%AD%D8%A9_%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1_(%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF)). No outside models, textures, sounds or photos have been added to the game yet. Trees, leaves, facades, water, sky, the motorcycle, its rider and the engine sound are made by our own code. The motorcycle is our own design and shows no brand.
+| Photos of Al-Rashid Street, old alleys, Karrada and shop streets | Listed in [architecture.md](docs/research/architecture.md) | Public domain, CC0, CC BY and CC BY-SA | Shapes and proportions of the facade kit |
+
+All opened on 2026-12-26. The first three come from the [Arabic Wikipedia article](https://ar.wikipedia.org/wiki/%D8%B3%D8%A7%D8%AD%D8%A9_%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1_(%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF)). No outside models, textures, sounds or photos have been added to the game yet. Trees, leaves, facades, shanasheel, columns, gates, shop signs, water, sky, the motorcycle, its rider and the engine sound are made by our own code. The motorcycle is our own design and shows no brand.

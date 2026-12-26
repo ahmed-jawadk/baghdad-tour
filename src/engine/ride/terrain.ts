@@ -160,6 +160,10 @@ export class CityTerrain implements Terrain {
         const half = items[i + 6] ?? 0
         const code = items[i + 7] ?? 0
         const [along, away] = this.project(items, i, x, y)
+        if (code & ROAD.walk) {
+          pavement ||= away < half
+          return
+        }
         if (code & ROAD.sloped) {
           const [from, to] = [items[i + 4] ?? 0, items[i + 5] ?? 0]
           const place = this.across(items, i, x, y)

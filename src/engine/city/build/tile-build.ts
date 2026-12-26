@@ -1,10 +1,11 @@
 import { LAYERS } from '@/config/city.ts'
 import { plantStreetTrees, plantTrees, type Tree } from '@/engine/world/planting.ts'
-import { CHUNK_SIZE, type FarBox, type FarChunk } from '@/shared/far.ts'
+import { CHUNK_SIZE, NUMBERS_PER_FAR_BOX, type FarBox, type FarChunk } from '@/shared/far.ts'
 import { TILE_SIZE, type AreaPiece, type PlaceName, type Tile } from '@/shared/tile.ts'
-import { BoxWriter, NUMBERS_PER_BOX } from './box-writer.ts'
+import { BoxWriter } from './box-writer.ts'
 import { BuildingBuilder } from './buildings.ts'
-import { addAreas, addPavements, addRoads, onTileBorder } from './ground.ts'
+import { addAreas, addPavements, addRoads, addWalks, onTileBorder } from './ground.ts'
+import { layOutLots, type Lot } from './lots.ts'
 import { buffersOf, MeshWriter, type MeshData } from './mesh-writer.ts'
 import { addBridges, addSunken } from './structures.ts'
 import { buildWater, type WaterMeshes } from './water.ts'
@@ -32,6 +33,10 @@ export interface TileMeshes {
   readonly buildings: MeshData | null
   readonly ground: MeshData | null
   readonly boxes: Float32Array<ArrayBuffer>
+  /** Small parts that are only worth drawing close to the camera. */
+  readonly fine: Float32Array<ArrayBuffer>
+  /** Iron bars that you can look through. */
+  readonly railings: Float32Array<ArrayBuffer>
   /** Bridge piers, drawn before the ground opens above the river. */
   readonly piers: Float32Array<ArrayBuffer>
   readonly sunken: {
@@ -53,31 +58,62 @@ const finish = (mesh: MeshWriter): MeshData | null => (mesh.empty ? null : mesh.
 /** The river comes from the overview file in one piece. In a tile, only ponds that lie completely inside are drawn. */
 const isPond = ({ rings }: AreaPiece): boolean => !(rings[0] ?? []).some(onTileBorder)
 
-export function buildTile(tile: Tile): TileMeshes {
+/** Tiles or grass behind a garden wall. */
+const yardGround = ({ yard }: Lot): AreaPiece[] =>
+  yard ? [{ kind: yard.garden ? 'park' : 'plaza', name: null, rings: [yard.ground] }] : []
+
+/** What the picture and the ride have in common, so the motorcycle always meets the city that you see. */
+function plan(mapped: Tile) {
+  const lots = layOutLots(mapped)
+  // Houses behind a garden wall are smaller than their plot.
+  const tile = { ...mapped, buildings: lots.map((lot) => lot.building) }
+  /** Everything that a wall or a line may have to open for. */
+  const around = [...tile.roads, ...tile.beyond]
+  const [x0, y0] = [tile.tx * TILE_SIZE, tile.ty * TILE_SIZE]
+  const buildings = new MeshWriter(x0, y0)
+  const piers = new BoxWriter(x0, y0)
+  addBridges(buildings, piers, tile, around)
+  // Trees of the street and of parks look at whole plots, so that none of them stands on a garden wall.
+  const trees = [
+    ...plantTrees(mapped),
+    ...plantStreetTrees(mapped),
+    ...lots.flatMap(({ yard }) => yard?.tree ?? []),
+  ]
+  return { lots, tile, around, buildings, piers, trees }
+}
+
+const rideOf = ({ tile, trees, piers, lots }: ReturnType<typeof plan>): RideData =>
+  buildRideData(tile, trees, piers.outlines, lots)
+
+/** Only the streets and walls of a tile, without anything to look at. The road test rides through the whole city. */
+export const buildRide = (mapped: Tile): RideData => rideOf(plan(mapped))
+
+export function buildTile(mapped: Tile): TileMeshes {
+  const planned = plan(mapped)
+  const { lots, tile, around, buildings, piers, trees } = planned
   const [x0, y0] = [tile.tx * TILE_SIZE, tile.ty * TILE_SIZE]
   const writer = (): MeshWriter => new MeshWriter(x0, y0)
 
-  /** Everything that a wall or a line may have to open for. */
-  const around = [...tile.roads, ...tile.beyond]
-  const buildings = writer()
-  const boxes = new BoxWriter(x0, y0)
-  const piers = new BoxWriter(x0, y0)
-  new BuildingBuilder(tile, buildings, boxes).buildAll()
-  addBridges(buildings, piers, tile, around)
+  const [boxes, fine, railings] = [0, 1, 2].map(() => new BoxWriter(x0, y0)) as [
+    BoxWriter,
+    BoxWriter,
+    BoxWriter,
+  ]
+  new BuildingBuilder(tile, lots, buildings, { boxes, fine, railings }).buildAll()
 
   const ground = writer()
   addAreas(
     ground,
-    tile.areas.filter((a) => a.kind !== 'water' || isPond(a)),
+    [...tile.areas.filter((a) => a.kind !== 'water' || isPond(a)), ...lots.flatMap(yardGround)],
     LAYERS.areas,
   )
   addRoads(ground, tile.roads, around)
   addPavements(ground, tile.pavements)
+  addWalks(ground, lots)
 
   const sunken = { floor: writer(), walls: writer(), openings: writer(), railings: buildings }
   addSunken(sunken, tile.roads, around)
 
-  const trees = [...plantTrees(tile), ...plantStreetTrees(tile)]
   const placed = (palm: boolean): Float32Array<ArrayBuffer> =>
     new Float32Array(
       trees
@@ -90,6 +126,8 @@ export function buildTile(tile: Tile): TileMeshes {
     buildings: finish(buildings),
     ground: finish(ground),
     boxes: boxes.finish(),
+    fine: fine.finish(),
+    railings: railings.finish(),
     piers: piers.finish(),
     sunken: sunken.floor.empty
       ? null
@@ -101,7 +139,7 @@ export function buildTile(tile: Tile): TileMeshes {
     trees: placed(false),
     palms: placed(true),
     footprints: footprintsOf(tile),
-    ride: buildRideData(tile, trees, piers.outlines),
+    ride: rideOf(planned),
     streets: tile.roads.flatMap(({ name, points, width, level }) =>
       name && level >= 0 ? [{ name, points, width }] : [],
     ),
@@ -151,10 +189,10 @@ export function buildFar({ cx, cy, tiles }: FarChunk): Float32Array<ArrayBuffer>
   const all = tiles
     .flatMap((boxes, tile) => boxes.map((box) => ({ box, tile })))
     .sort((a, b) => sizeOf(b.box) - sizeOf(a.box))
-  const out = new Float32Array(all.length * NUMBERS_PER_BOX)
+  const out = new Float32Array(all.length * NUMBERS_PER_FAR_BOX)
   all.forEach(({ box: { x, y, length, depth, height, turn, roof, wall }, tile }, i) => {
     const colours = roof * 16 + wall
-    out.set([x - x0, y0 - y, length, depth, height, turn, tile, colours], i * NUMBERS_PER_BOX)
+    out.set([x - x0, y0 - y, length, depth, height, turn, tile, colours], i * NUMBERS_PER_FAR_BOX)
   })
   return out
 }
@@ -167,6 +205,8 @@ export function buffersOfTile(tile: TileMeshes): ArrayBuffer[] {
     ...buffersOf(tile.sunken?.walls ?? null),
     ...buffersOf(tile.sunken?.openings ?? null),
     tile.boxes.buffer,
+    tile.fine.buffer,
+    tile.railings.buffer,
     tile.piers.buffer,
     tile.trees.buffer,
     tile.palms.buffer,

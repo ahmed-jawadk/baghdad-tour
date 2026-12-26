@@ -9,7 +9,7 @@ export const TILE_SIZE = 256
 export const UNITS_PER_METRE = 20
 /** Heights need smaller steps of 5 mm. On a smooth ramp, 5 cm would be a bump. */
 const HEIGHT_UNITS = 200
-export const TILE_FORMAT_VERSION = 3
+export const TILE_FORMAT_VERSION = 4
 
 export const ROAD_KINDS = [
   'motorway',
@@ -48,6 +48,14 @@ export type BuildingKind = (typeof BUILDING_KINDS)[number]
 export const BUILDING_SOURCES = ['traced', 'detected', 'plot'] as const
 export type BuildingSource = (typeof BUILDING_SOURCES)[number]
 
+/** How a building is dressed. old: brick and shanasheel. arcade: on columns above the pavement. villa: behind a garden wall. */
+export const BUILDING_STYLES = ['modern', 'old', 'arcade', 'villa'] as const
+export type BuildingStyle = (typeof BUILDING_STYLES)[number]
+
+/** What the shops along a street sell. mixed is everything that a normal shopping street has. */
+export const SHOP_STREETS = ['none', 'mixed', 'books', 'copper'] as const
+export type ShopStreet = (typeof SHOP_STREETS)[number]
+
 export interface PlaceName {
   readonly ar: string
   /** Empty when no English name is known. We never invent one. */
@@ -65,6 +73,7 @@ export interface RoadPiece {
   readonly link: boolean
   /** Motor vehicles are not allowed. */
   readonly restricted: boolean
+  readonly shops: ShopStreet
   /** 0 is the ground, negative is below it and positive is above it. */
   readonly level: number
   readonly width: number
@@ -84,6 +93,7 @@ export interface AreaPiece {
 export interface Building {
   readonly kind: BuildingKind
   readonly source: BuildingSource
+  readonly style: BuildingStyle
   readonly height: number
   readonly heightEstimated: boolean
   readonly name: PlaceName | null
@@ -235,6 +245,10 @@ function readHeights(input: ByteReader, count: number): number[] {
 
 const bits = (...values: boolean[]): number =>
   values.reduce((sum, on, i) => sum + (on ? 2 ** i : 0), 0)
+/** Flags take the lower six bits of the byte that describes a road, and the kind of shops the upper two. */
+const ROAD_FLAGS = 64
+/** The source and the estimated height take the lower three bits of a building's byte, and its style the rest. */
+const BUILDING_FLAGS = 8
 const bit = (value: number, index: number): boolean => (value & (1 << index)) !== 0
 
 function pick<T>(list: readonly T[], index: number): T {
@@ -280,7 +294,8 @@ export function encodeTile(tile: Tile): Uint8Array<ArrayBuffer> {
         road.link,
         road.restricted,
         road.heights !== null,
-      ),
+      ) +
+        SHOP_STREETS.indexOf(road.shops) * ROAD_FLAGS,
     )
     body.signed(road.level)
     body.unsigned(Math.round(road.width * 10))
@@ -300,7 +315,11 @@ export function encodeTile(tile: Tile): Uint8Array<ArrayBuffer> {
   body.unsigned(tile.buildings.length)
   for (const building of tile.buildings) {
     body.byte(BUILDING_KINDS.indexOf(building.kind))
-    body.byte(BUILDING_SOURCES.indexOf(building.source) * 2 + (building.heightEstimated ? 1 : 0))
+    body.byte(
+      BUILDING_SOURCES.indexOf(building.source) * 2 +
+        (building.heightEstimated ? 1 : 0) +
+        BUILDING_STYLES.indexOf(building.style) * BUILDING_FLAGS,
+    )
     body.unsigned(Math.round(building.height * 10))
     body.unsigned(nameIndex(building.name))
     writeRings(building.rings)
@@ -355,6 +374,7 @@ export function decodeTile(bytes: Uint8Array): Tile {
       tunnel: bit(flags, 2),
       link: bit(flags, 3),
       restricted: bit(flags, 4),
+      shops: pick(SHOP_STREETS, Math.floor(flags / ROAD_FLAGS)),
       level,
       width,
       name,
@@ -373,7 +393,8 @@ export function decodeTile(bytes: Uint8Array): Tile {
     const origin = input.byte()
     return {
       kind,
-      source: pick(BUILDING_SOURCES, origin >> 1),
+      source: pick(BUILDING_SOURCES, (origin % BUILDING_FLAGS) >> 1),
+      style: pick(BUILDING_STYLES, Math.floor(origin / BUILDING_FLAGS)),
       heightEstimated: (origin & 1) === 1,
       height: input.unsigned() / 10,
       name: readName(),

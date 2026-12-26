@@ -74,7 +74,13 @@ describe('road network', () => {
 })
 
 describe('building heights', () => {
-  const facts = { kind: 'house', area: 200, mainRoad: false, municipality: 'adhamiya' } as const
+  const facts = {
+    kind: 'house',
+    style: 'modern',
+    area: 200,
+    mainRoad: false,
+    municipality: 'adhamiya',
+  } as const
 
   it('gives houses one to three floors', () => {
     for (let chance = 0; chance < 1; chance += 0.05) {

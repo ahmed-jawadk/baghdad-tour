@@ -15,6 +15,7 @@ export interface TileMaterials {
   readonly facade: Material
   readonly ground: Material
   readonly boxes: Material
+  readonly railings: Material
   readonly trees: Material
   readonly opening: Material
 }
@@ -27,6 +28,8 @@ interface LoadedTile {
   readonly data: TileMeshes
   readonly meshes: readonly Mesh[]
   readonly small: readonly Mesh[]
+  /** Signs across the wall, brackets and other parts that only matter close to the camera. */
+  readonly fine: readonly Mesh[]
   /** The same trees twice, detailed and simple. Only one of each pair is visible. */
   readonly trees: readonly { readonly near: Mesh; readonly far: Mesh }[]
 }
@@ -99,6 +102,7 @@ export class TileLayer {
       else {
         for (const mesh of tile.small)
           mesh.visible = distance < this.quality.roofItems * this.detail
+        for (const mesh of tile.fine) mesh.visible = distance < this.quality.fineParts * this.detail
         for (const { near, far } of tile.trees) {
           near.visible = distance < this.quality.simpleTrees * this.detail
           if (near.visible) onLayers(far, LAYER.wideShadow)
@@ -216,7 +220,7 @@ export class TileLayer {
   private show(key: string, data: TileMeshes): void {
     if (this.tiles.has(key)) return
     const ball = ballAround(TILE_SIZE, TALLEST)
-    const { facade, ground, boxes, trees, opening } = this.materials
+    const { facade, ground, boxes, railings, trees, opening } = this.materials
     const meshes: Mesh[] = []
     const add = (
       geometry: BufferGeometry,
@@ -254,7 +258,10 @@ export class TileLayer {
     if (data.piers.length > 0)
       add(boxGeometry(data.piers, ball), boxes, { order: DRAW_ORDER.below })
     const close = { casts: LAYER.nearShadow }
-    const small = data.boxes.length > 0 ? [add(boxGeometry(data.boxes, ball), boxes, close)] : []
+    const kit = (list: TileMeshes['boxes'], material: Material): Mesh[] =>
+      list.length > 0 ? [add(boxGeometry(list, ball), material, close)] : []
+    const small = kit(data.boxes, boxes)
+    const fine = [...kit(data.fine, boxes), ...kit(data.railings, railings)]
     const planted = [
       [SHAPES.leaf, data.trees],
       [SHAPES.palm, data.palms],
@@ -263,6 +270,7 @@ export class TileLayer {
       data,
       meshes,
       small,
+      fine,
       trees: planted
         .filter(([, places]) => places.length > 0)
         .map(([shape, places]) => ({

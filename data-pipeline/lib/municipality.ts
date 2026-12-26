@@ -10,12 +10,19 @@ export interface Municipality {
   readonly hoods: Readonly<Record<string, readonly number[]>>
 }
 
-export function loadMunicipalities(): Municipality[] {
-  const file = JSON.parse(readFileSync(FILES.municipalities, 'utf8')) as {
-    municipalities: Municipality[]
-  }
-  return file.municipalities
+interface MunicipalityFile {
+  readonly municipalities: readonly Municipality[]
+  readonly officialMap: { readonly hoods: Readonly<Record<string, string>> }
 }
+
+const load = (): MunicipalityFile =>
+  JSON.parse(readFileSync(FILES.municipalities, 'utf8')) as MunicipalityFile
+
+export const loadMunicipalities = (): readonly Municipality[] => load().municipalities
+
+/** Neighbourhoods missing in the published list, read from the map of Amanat Baghdad. Name to municipality. */
+export const loadOfficialMap = (): ReadonlyMap<string, string> =>
+  new Map(Object.entries(load().officialMap.hoods))
 
 /** Makes spelling variants of the same Arabic name equal. */
 export function normaliseArabic(name: string): string {
