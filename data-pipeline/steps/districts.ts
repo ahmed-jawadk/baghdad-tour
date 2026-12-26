@@ -1,25 +1,25 @@
 import type { Database } from '../lib/db.ts'
 import { quote } from '../lib/db.ts'
 import { log } from '../lib/log.ts'
-import { loadMunicipalities, municipalityOfMahalla, normaliseArabic } from '../lib/municipality.ts'
+import {
+  loadMunicipalities,
+  loadOfficialMap,
+  municipalityOfMahalla,
+  normaliseArabic,
+} from '../lib/municipality.ts'
 import { ARABIC_NAME, ENGLISH_NAME, STREET_CODE } from '../lib/names.ts'
 
 /** Bismayah is a new city outside Amanat Baghdad. */
 const OUTSIDE = new Set(['بسماية'])
 
-/**
- * Set by hand, because the only shared border is the river.
- * The UN list of 89 neighbourhoods puts Bo'aitha west of the Tigris in Al-Rashid, the district that Al-Dora was split from.
- */
-const BY_HAND = new Map([['البعيثة', 'dora']])
-
-type Basis = 'name' | 'street codes' | 'hand' | 'neighbours'
+type Basis = 'name' | 'street codes' | 'official map' | 'neighbours'
 
 /**
  * Gives every neighbourhood outline a municipality. Creates the tables hoods, municipalities and city.
  *  1. By the published neighbourhood list.
- *  2. Otherwise by the mahalla codes on its streets.
- *  3. Otherwise by the longest shared border. These are marked, because they are our estimate.
+ *  2. By the map of Amanat Baghdad, for those that the list leaves out.
+ *  3. Otherwise by the mahalla codes on its streets.
+ *  4. Otherwise by the longest shared border. These are marked, because they are our estimate.
  */
 export async function districts(db: Database): Promise<void> {
   await db.run(`CREATE OR REPLACE TEMP TABLE outlines AS
@@ -38,6 +38,7 @@ export async function districts(db: Database): Promise<void> {
     FROM outlines a JOIN outlines b ON a.id <> b.id AND ST_Intersects(a.g, b.g)`)
 
   const municipalities = loadMunicipalities()
+  const officialMap = loadOfficialMap()
   const byName = new Map<string, string[]>()
   for (const m of municipalities) {
     for (const hood of Object.keys(m.hoods)) {
@@ -64,8 +65,8 @@ export async function districts(db: Database): Promise<void> {
     const only = named.length === 1 ? named[0] : undefined
     if (only && voted && only !== voted)
       conflicts.push(`${ar}: list says ${only}, street codes say ${voted}`)
-    const byHand = BY_HAND.get(ar)
-    if (byHand) chosen.set(id, { municipality: byHand, basis: 'hand' })
+    const onMap = officialMap.get(ar)
+    if (onMap) chosen.set(id, { municipality: onMap, basis: 'official map' })
     else if (only) chosen.set(id, { municipality: only, basis: 'name' })
     else if (voted) chosen.set(id, { municipality: voted, basis: 'street codes' })
   }
@@ -98,7 +99,7 @@ export async function districts(db: Database): Promise<void> {
   const count = (basis: Basis): number =>
     [...chosen.values()].filter((c) => c.basis === basis).length
   log(
-    `neighbourhoods: ${count('name')} by list, ${count('street codes')} by street codes, ${count('neighbours')} by neighbours`,
+    `neighbourhoods: ${count('name')} by list, ${count('street codes')} by street codes, ${count('official map')} by the official map, ${count('neighbours')} estimated from neighbours`,
   )
   conflicts.forEach((c) => log(`  check: ${c}`))
 }

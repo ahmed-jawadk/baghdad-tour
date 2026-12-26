@@ -2,6 +2,22 @@
  "source": "Mashali, N. O. (2022). التوزيع الجغرافي للدوائر البلدية في بغداد. Journal of the College of Education, Al-Mustansiriyah University, 2022(1), 416-439. Tables 1-15, based on 2020 Amanat Baghdad data.",
  "url": "https://edumag.uomustansiriyah.edu.iq/index.php/mjse/article/download/1104/835/1590",
  "accessed": "2026-12-26",
+ "officialMap": {
+    "about": "Neighbourhoods that the paper doesn't list. Read from the map of all mahallas on page 3 of the 2025 statistical report of Amanat Baghdad, by laying our outlines over it. Only the municipality is taken from it.",
+    "url": "https://api.amanatbaghdad.gov.iq/files/2bcd79ee-b221-4c17-9c4e-73edb58a814a.pdf",
+    "accessed": "2026-12-26",
+    "hoods": {
+      "معسكر الرشيد": "karrada",
+      "مقاطعة 7": "karrada",
+      "مقاطعة 12": "karrada",
+      "حي طارق": "sadr-1",
+      "حي الامانة": "sadr-1",
+      "سويب": "rashid",
+      "البعيثة": "dora",
+      "الدباش": "shuala",
+      "ام الكبر": "shaab"
+    }
+  },
  "municipalities": [
   {
    "id": "rusafa",
