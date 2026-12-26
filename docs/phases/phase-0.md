@@ -5,7 +5,7 @@ Finished 2026-12-26. No game code was written.
 ## Done
 - Real map data for Baghdad downloaded and compared in nine areas.
 - District system recommended: the 15 Amanat Baghdad municipalities.
-- 28 landmarks researched with sources, and 25 starting places covering all 15 municipalities.
+- 30 landmarks researched with sources, and 25 starting places covering all 15 municipalities.
 - Architecture, art direction, risks and project rules written.
 
 ## What was built and why
