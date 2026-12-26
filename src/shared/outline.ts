@@ -1,7 +1,10 @@
 import type { Coordinates } from './tile.ts'
 
-/** Thinner than this is a wall or a monument, such as the Freedom Monument, and not a building with rooms. */
-const THINNEST_ROOM = 5
+/**
+ * Half the side of the smallest square house, in metres. Anything thinner is a wall and has no rooms.
+ * Many houses in the old quarters are only 6 or 7 metres wide.
+ */
+const THINNEST_ROOM = 2.4
 
 /** Reads a closed outline: after the last point comes the first one again. */
 export const at = (points: Coordinates, i: number): number => points[i % points.length] ?? 0
@@ -66,4 +69,78 @@ export function inset(ring: Coordinates, distance: number): number[] {
     out.push(x + (ax + bx) * scale, y + (ay + by) * scale)
   }
   return out
+}
+
+/** Two edges that turn less than this at a corner count as one straight front. */
+const STRAIGHT = 0.12
+
+export interface MovedOutline {
+  readonly ring: Coordinates
+  /** Where each edge of the old outline is now: x0, y0, x1, y1. */
+  readonly edges: readonly (readonly [number, number, number, number])[]
+}
+
+/**
+ * Moves every edge of a ring to its left by its own distance, for example only the front of a house.
+ * Returns null when the shape would turn inside out.
+ */
+export function moveEdges(ring: Coordinates, distances: readonly number[]): MovedOutline | null {
+  const count = ring.length / 2
+  const edges = distances.map((distance, i) => {
+    const [ax, ay, bx, by] = [0, 1, 2, 3].map((k) => at(ring, i * 2 + k)) as [
+      number,
+      number,
+      number,
+      number,
+    ]
+    const length = Math.hypot(bx - ax, by - ay) || 1
+    const [east, north] = [(bx - ax) / length, (by - ay) / length]
+    return { x: ax - north * distance, y: ay + east * distance, east, north, length, distance }
+  })
+  const starts: [number, number][] = []
+  const ends: [number, number][] = []
+  for (let i = 0; i < count; i++) {
+    const before = (i + count - 1) % count
+    const [a, b] = [edges[before], edges[i]]
+    if (!a || !b) return null
+    const cross = a.east * b.north - a.north * b.east
+    if (Math.abs(cross) < STRAIGHT) {
+      // On a straight front a step stays between the two parts, because their lines never meet.
+      const end: [number, number] = [a.x + a.east * a.length, a.y + a.north * a.length]
+      const start: [number, number] = [b.x, b.y]
+      const same = Math.abs(a.distance - b.distance) < 0.01
+      ends[before] = same ? start : end
+      starts[i] = start
+      continue
+    }
+    const along = ((b.x - a.x) * b.north - (b.y - a.y) * b.east) / cross
+    starts[i] = ends[before] = [a.x + a.east * along, a.y + a.north * along]
+  }
+  const moved: number[] = []
+  const result: [number, number, number, number][] = []
+  for (let i = 0; i < count; i++) {
+    const [start, end, edge] = [starts[i], ends[i], edges[i]]
+    if (!start || !end || !edge) return null
+    const forward = (end[0] - start[0]) * edge.east + (end[1] - start[1]) * edge.north
+    if (forward < 0.02) return null
+    result.push([...start, ...end])
+    const next = starts[(i + 1) % count]
+    moved.push(...start)
+    if (next && Math.hypot(next[0] - end[0], next[1] - end[1]) > 0.02) moved.push(...end)
+  }
+  return crossesItself(moved) ? null : { ring: moved, edges: result }
+}
+
+function crossesItself(ring: Coordinates): boolean {
+  const count = ring.length / 2
+  const side = (i: number, j: number, k: number): number =>
+    (at(ring, j * 2) - at(ring, i * 2)) * (at(ring, k * 2 + 1) - at(ring, i * 2 + 1)) -
+    (at(ring, j * 2 + 1) - at(ring, i * 2 + 1)) * (at(ring, k * 2) - at(ring, i * 2))
+  for (let i = 0; i < count; i++)
+    for (let k = i + 2; k < count; k++) {
+      if (i === 0 && k === count - 1) continue
+      const [a, b, c, d] = [i, i + 1, k, (k + 1) % count]
+      if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) return true
+    }
+  return false
 }

@@ -20,5 +20,7 @@ export const FILES = {
   areaNames: path('data/reference/area-names.json'),
   compounds: path('data/reference/compounds.json'),
   localNames: path('data/reference/local-names.json'),
+  oldQuarters: path('data/reference/old-quarters.json'),
+  spokenNames: path('data/reference/spoken-names.json'),
   world: path('public/world/'),
 } as const

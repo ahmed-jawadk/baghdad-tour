@@ -11,9 +11,11 @@ import {
   type Building,
   type BuildingKind,
   type BuildingSource,
+  type BuildingStyle,
   type PlaceName,
   type RoadKind,
   type RoadPiece,
+  type ShopStreet,
   type Tile,
 } from '../../src/shared/tile.ts'
 import { buildingLook } from '../../src/shared/building-look.ts'
@@ -49,6 +51,7 @@ interface RoadRow {
   readonly restricted: boolean
   readonly level: number
   readonly width: number
+  readonly shops: ShopStreet
   readonly ar: string
   readonly en: string
   readonly line: string
@@ -68,6 +71,7 @@ interface BuildingRow {
   readonly ty: number
   readonly source: BuildingSource
   readonly kind: BuildingKind
+  readonly style: BuildingStyle
   readonly ar: string
   readonly en: string
   readonly height: number | null
@@ -108,10 +112,10 @@ const pointsOf = (line: string): number[] =>
   (JSON.parse(line) as { coordinates: number[][] }).coordinates.flat()
 
 function toRoad(row: RoadRow, { points, heights }: LinePiece | RaisedLine): RoadPiece {
-  const { kind, oneway, bridge, tunnel, link, restricted, level, width } = row
+  const { kind, oneway, bridge, tunnel, link, restricted, level, width, shops } = row
   const flat = !heights?.some((h) => Math.abs(h) >= 0.05)
   return {
-    ...{ kind, oneway, bridge, tunnel, link, restricted, level, width },
+    ...{ kind, oneway, bridge, tunnel, link, restricted, level, width, shops },
     name: nameOf(row),
     points,
     heights: flat ? null : heights,
@@ -124,6 +128,7 @@ function toOuterWall(row: BuildingRow): Building {
   return {
     kind: 'restricted',
     source: row.source,
+    style: 'modern',
     height: SITE_WALL.height,
     heightEstimated: true,
     name: null,
@@ -142,12 +147,14 @@ function toBuilding(row: BuildingRow): Building {
   return {
     kind,
     source: row.source,
+    style: row.style,
     heightEstimated: !known,
     rings,
     height: known
       ? Math.max(LOWEST, row.height as number)
       : estimateHeight({
           kind,
+          style: row.style,
           area: row.area,
           mainRoad: row.main_road,
           municipality: row.municipality,
@@ -192,7 +199,8 @@ function nearTile(road: RoadPiece, tx: number, ty: number): RoadPiece[] {
 }
 
 const ROAD_COLUMNS =
-  'r.id::VARCHAR AS id, r.kind, r.oneway, r.bridge, r.tunnel, r.link, r.restricted, r.level, r.width, r.ar, r.en'
+  "r.id::VARCHAR AS id, r.kind, r.oneway, r.bridge, r.tunnel, r.link, r.restricted, r.level, r.width, r.ar, r.en, coalesce(s.shops, 'none') AS shops"
+const WITH_SHOPS = 'LEFT JOIN shop_streets s USING (id)'
 
 /** Writes the finished city into public/world. */
 export async function tiles(db: Database): Promise<void> {
@@ -217,7 +225,7 @@ export async function tiles(db: Database): Promise<void> {
   )
 
   const roadRows = await db.all<RoadRow>(
-    `SELECT ${ROAD_COLUMNS}, ST_AsGeoJSON(r.g) AS line FROM roads r JOIN city c ON ST_DWithin(c.g, r.g, ${TILE_SIZE}) ORDER BY r.id`,
+    `SELECT ${ROAD_COLUMNS}, ST_AsGeoJSON(r.g) AS line FROM roads r JOIN city c ON ST_DWithin(c.g, r.g, ${TILE_SIZE}) ${WITH_SHOPS} ORDER BY r.id`,
   )
   for (const row of roadRows) {
     const { points, heights } = raised.get(row.id) ?? { points: pointsOf(row.line), heights: null }
@@ -257,9 +265,9 @@ export async function tiles(db: Database): Promise<void> {
   for (let from = Math.min(...columns); from <= Math.max(...columns); from += COLUMNS_AT_ONCE) {
     const rows = await db.all<BuildingRow>(`SELECT * FROM (
         SELECT floor(ST_X(ST_Centroid(b.g)) / ${TILE_SIZE})::INT AS tx, floor(ST_Y(ST_Centroid(b.g)) / ${TILE_SIZE})::INT AS ty, b.id,
-          b.source, b.kind, b.ar, b.en, b.height, f.area, f.main_road, f.military, f.municipality, ST_AsGeoJSON(b.g) AS shape,
+          b.source, b.kind, t.style, b.ar, b.en, b.height, f.area, f.main_road, f.military, f.municipality, ST_AsGeoJSON(b.g) AS shape,
           b.id IN (SELECT id FROM compounds) AS compound
-        FROM buildings b JOIN building_facts f USING (id) WHERE ST_GeometryType(b.g) = 'POLYGON' AND b.id NOT IN (SELECT id FROM below_bridges))
+        FROM buildings b JOIN building_facts f USING (id) JOIN building_style t USING (id) WHERE ST_GeometryType(b.g) = 'POLYGON' AND b.id NOT IN (SELECT id FROM below_bridges))
       WHERE tx >= ${from} AND tx < ${from + COLUMNS_AT_ONCE} ORDER BY id`)
     for (const row of rows) {
       const building = toBuilding(row)
@@ -320,7 +328,7 @@ const RIVER_WIDTH = 40
 /** The whole city with only main roads, water and large green areas. Drawn first, and in 3D also far away. The river needs a precise edge, because people ride along it. */
 async function readOverview(db: Database, raised: ReadonlyMap<string, RaisedLine>): Promise<Tile> {
   const roads =
-    await db.all<RoadRow>(`SELECT ${ROAD_COLUMNS}, ST_AsGeoJSON(ST_Simplify(r.g, 3)) AS line FROM roads r JOIN city c ON ST_DWithin(c.g, r.g, 1500)
+    await db.all<RoadRow>(`SELECT ${ROAD_COLUMNS}, ST_AsGeoJSON(ST_Simplify(r.g, 3)) AS line FROM roads r JOIN city c ON ST_DWithin(c.g, r.g, 1500) ${WITH_SHOPS}
     WHERE r.kind IN ('motorway', 'trunk', 'primary', 'secondary', 'tertiary') ORDER BY r.id`)
   // The map cuts the Tigris into pieces. They are joined here, otherwise every cut gets a bank across the river.
   const areas = await db.all<AreaRow>(`WITH large AS (
@@ -350,7 +358,7 @@ async function readOverview(db: Database, raised: ReadonlyMap<string, RaisedLine
 class FarCity {
   private readonly chunks = new Map<string, { cx: number; cy: number; tiles: FarBox[][] }>()
 
-  add(tx: number, ty: number, { kind, rings, height }: Building): void {
+  add(tx: number, ty: number, { kind, style, rings, height }: Building): void {
     const [cx, cy] = [chunkIndex(tx), chunkIndex(ty)]
     const key = `${cx}_${cy}`
     let chunk = this.chunks.get(key)
@@ -359,7 +367,7 @@ class FarCity {
       this.chunks.set(key, chunk)
     }
     const outline = rings[0] ?? []
-    const { roof, wall } = buildingLook(kind, outline)
+    const { roof, wall } = buildingLook(kind, style, outline)
     chunk.tiles[tileInChunk(tx, ty)]?.push({ ...boxAround(outline), height, roof, wall })
   }
 

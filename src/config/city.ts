@@ -14,9 +14,11 @@ export interface Quality {
   readonly shadowSize: number
   /** Pictures between two shadow drawings while you move. */
   readonly shadowPause: number
-  /** Metres from the camera where trees change to a simpler shape, and where small things on roofs disappear. */
+  /** Metres from the camera where trees change to a simpler shape, and where small things on houses disappear. */
   readonly simpleTrees: number
   readonly roofItems: number
+  /** Metres from the camera where the smallest parts of a facade disappear. */
+  readonly fineParts: number
   readonly workers: number
   /** Finished tiles handed to the graphics card in one frame. */
   readonly uploadsPerFrame: number
@@ -32,7 +34,8 @@ export const QUALITY: Readonly<Record<'high' | 'low', Quality>> = {
     shadowSize: 2048,
     shadowPause: 2,
     simpleTrees: 420,
-    roofItems: 1100,
+    roofItems: 750,
+    fineParts: 260,
     workers: 3,
     uploadsPerFrame: 2,
   },
@@ -45,7 +48,8 @@ export const QUALITY: Readonly<Record<'high' | 'low', Quality>> = {
     shadowSize: 1024,
     shadowPause: 7,
     simpleTrees: 180,
-    roofItems: 500,
+    roofItems: 400,
+    fineParts: 110,
     workers: 2,
     uploadsPerFrame: 1,
   },
@@ -176,36 +180,3 @@ export const STREET_TREES = { spacing: 13, filled: 0.42, palms: 0.45, inYards: 2
 export const HUD_MS = 100
 /** Below this distance the street under the middle of the screen is named too. */
 export const STREET_NAME_BELOW = 900
-
-/**
- * Sizes on a wall, in metres. The worker places balconies and awnings with them and the shader draws windows with them,
- * so both must use the same numbers.
- */
-export const FACADE = {
-  floor: 3.4,
-  /** Width of one bay: a window with the wall around it, or one shop. */
-  bays: { house: 3.6, shop: 4, office: 3, industrial: 6 },
-  /** Metres that windows and shop doors lie behind the wall. */
-  recess: 0.28,
-} as const
-
-/** Low wall around a flat roof. */
-export const PARAPET = { height: 0.9, thickness: 0.22 } as const
-
-export const AWNING_COLOURS = [
-  '#8c3b2e',
-  '#2f6b5f',
-  '#3f5f86',
-  '#b98b3c',
-  '#d9cbb0',
-  '#74513a',
-] as const
-export const TANK_COLOURS = [
-  '#ddd8cc',
-  '#cfc9bd',
-  '#9aa9ad',
-  '#b7b3a8',
-  '#6f8796',
-  '#e4e0d6',
-] as const
-export const UNIT_COLOUR = '#d6d2c6'

@@ -1,0 +1,18 @@
+{
+  "about": "Old quarters where houses get brick walls, arched windows and shanasheel. Each circle is centred on a place name from OpenStreetMap, or on the given position when the map doesn't know the name. share is how many of the small houses are old, and 1 when it is missing. The radius in metres is our estimate, because no open map shows the exact borders. Sources: docs/research/architecture.md.",
+  "quarters": [
+    { "name": "الصدرية", "radius": 330 },
+    { "name": "محلة سراج الدين", "radius": 300 },
+    { "name": "القاطرخانة", "radius": 320 },
+    { "name": "المهدية", "radius": 320 },
+    { "name": "محلة ابو سيفين", "radius": 320 },
+    { "name": "قنبر علي", "radius": 320 },
+    { "name": "محلة القره غول", "radius": 320 },
+    { "name": "محلة ابو دودو", "radius": 300 },
+    { "name": "الشورجة", "radius": 330 },
+    { "name": "الجعيفر", "radius": 330 },
+    { "name": "الكاظمية", "radius": 420 },
+    { "name": "الأعظمية", "radius": 330 },
+    { "name": "البتاوين", "radius": 400, "share": 0.45, "lat": 33.3201, "lon": 44.4205, "source": "Position from Wikidata Q130467025. The owner says that some houses there have a shanasheel, 2026-12-26." }
+  ]
+}

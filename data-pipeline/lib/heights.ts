@@ -1,7 +1,9 @@
-import type { BuildingKind } from '../../src/shared/tile.ts'
+import { ARCADE } from '../../src/config/facade.ts'
+import type { BuildingKind, BuildingStyle } from '../../src/shared/tile.ts'
 
 export interface HeightFacts {
   readonly kind: BuildingKind
+  readonly style: BuildingStyle
   readonly area: number
   readonly mainRoad: boolean
   readonly municipality: string | null
@@ -24,6 +26,7 @@ const FLOORS: Readonly<
 
 export function estimateHeight({
   kind,
+  style,
   area,
   mainRoad,
   municipality,
@@ -48,5 +51,7 @@ export function estimateHeight({
     left -= share
     if (left < 0) break
   }
-  return Math.round((floors * FLOOR + PARAPET) * 10) / 10
+  // The covered walk is higher than a normal floor, and there is always at least one floor above it.
+  const [least, extra] = style === 'arcade' ? [2, ARCADE.height - FLOOR] : [1, 0]
+  return Math.round((Math.max(least, floors) * FLOOR + extra + PARAPET) * 10) / 10
 }

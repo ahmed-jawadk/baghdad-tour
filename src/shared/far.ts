@@ -17,6 +17,9 @@ const SIZE_STEP = 0.1
 const HEIGHT_STEP = 1
 const TURN_STEP = Math.PI / 256
 
+/** Eight numbers for each box on the graphics card. See buildFar. */
+export const NUMBERS_PER_FAR_BOX = 8
+
 export interface FarBox {
   /** Middle of the box in world metres. */
   readonly x: number

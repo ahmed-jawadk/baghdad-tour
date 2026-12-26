@@ -1,5 +1,5 @@
 import { seededRandom, seedFromPosition } from './random.ts'
-import type { BuildingKind, Coordinates } from './tile.ts'
+import type { BuildingKind, BuildingStyle, Coordinates } from './tile.ts'
 
 /** Roof colours start from a photo taken above Tahrir Square. See CREDITS.md. */
 const EVERYDAY_ROOFS = [
@@ -22,9 +22,25 @@ export const ROOF_COLOURS: readonly string[] = [
   ...INDUSTRIAL_ROOFS,
   ...WORSHIP_ROOFS,
 ]
-/** Plaster, pale concrete, grey concrete and yellow brick. */
-export const WALL_COLOURS: readonly string[] = ['#d6bd94', '#e0d0b4', '#c9b8a2', '#ccab79']
+/** Plaster, pale concrete, grey concrete, yellow brick, limestone and cream paint. */
+export const WALL_COLOURS: readonly string[] = [
+  '#d6bd94',
+  '#e0d0b4',
+  '#c9b8a2',
+  '#ccab79',
+  '#dccfb6',
+  '#e6d7b8',
+]
 export const BRICK_WALL = 3
+export const STONE_WALL = 4
+
+/** Positions in WALL_COLOURS. A wall that is listed more often is used more often. */
+const WALLS: Readonly<Record<BuildingStyle, readonly number[]>> = {
+  modern: [0, 1, 2, 3, 5],
+  old: [3, 3, 3, 3, 0, 5],
+  arcade: [3, 3, 5, 5, 1, 0],
+  villa: [4, 4, 5, 3, 1, 0],
+}
 
 export interface BuildingLook {
   /** Positions in ROOF_COLOURS and WALL_COLOURS. */
@@ -42,12 +58,14 @@ const roofRange = (kind: BuildingKind): readonly [first: number, count: number] 
 }
 
 /** The flat map, the 3D city and the far city all ask here, so one building has the same colours everywhere. */
-export function buildingLook(kind: BuildingKind, outline: Coordinates): BuildingLook {
+export function buildingLook(
+  kind: BuildingKind,
+  style: BuildingStyle,
+  outline: Coordinates,
+): BuildingLook {
   const random = seededRandom(seedFromPosition(outline[0] ?? 0, outline[1] ?? 0))
   const [first, count] = roofRange(kind)
-  return {
-    roof: first + Math.floor(random() * count),
-    wall: Math.floor(random() * WALL_COLOURS.length),
-    random,
-  }
+  const roof = first + Math.floor(random() * count)
+  const walls = WALLS[style]
+  return { roof, wall: walls[Math.floor(random() * walls.length)] ?? 0, random }
 }

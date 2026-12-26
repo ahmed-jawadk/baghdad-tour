@@ -13,6 +13,7 @@ const tile: Tile = {
       tunnel: true,
       link: false,
       restricted: false,
+      shops: 'copper',
       level: -1,
       width: 10.5,
       name: tahrir,
@@ -26,6 +27,7 @@ const tile: Tile = {
       tunnel: false,
       link: true,
       restricted: true,
+      shops: 'none',
       level: 2,
       width: 2,
       name: null,
@@ -47,6 +49,7 @@ const tile: Tile = {
     {
       kind: 'house',
       source: 'plot',
+      style: 'villa',
       height: 7.7,
       heightEstimated: true,
       name: null,
@@ -55,6 +58,7 @@ const tile: Tile = {
     {
       kind: 'civic',
       source: 'traced',
+      style: 'old',
       height: 171.9,
       heightEstimated: false,
       name: tahrir,
@@ -65,7 +69,7 @@ const tile: Tile = {
   beyond: [
     {
       ...{ kind: 'street', oneway: false, bridge: false, tunnel: false, link: false },
-      ...{ restricted: false, level: 0, width: 6, name: null },
+      ...{ restricted: false, shops: 'mixed', level: 0, width: 6, name: null },
       points: [-1785, 1400, -1780, 1450.05],
       heights: [0.5, 1.25],
     },
