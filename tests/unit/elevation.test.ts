@@ -4,6 +4,7 @@ import {
   type ElevationRoad,
   type RaisedLine,
 } from '../../data-pipeline/lib/elevation.ts'
+import { roundSlopes } from '../../data-pipeline/lib/round-slopes.ts'
 
 /** A straight road along the x axis, with a junction id at every point. */
 const road = (
@@ -250,5 +251,95 @@ describe('ramps', () => {
       ]),
     ])
     expect(raised.get('ramp')?.heights.at(-1)).toBeCloseTo(raised.get('after')?.heights[0] ?? -1)
+  })
+})
+
+describe('round slopes', () => {
+  const [flat, bridge, down] = [
+    road('west', [
+      ['a', -400],
+      ['b', 0],
+    ]),
+    road(
+      'bridge',
+      [
+        ['b', 0],
+        ['c', 80],
+      ],
+      6,
+    ),
+    road('east', [
+      ['c', 80],
+      ['d', 100],
+      ['e', 480],
+    ]),
+  ]
+  const roads = [flat, bridge, down]
+  const raised = raiseRoads(roads)
+  const rounded = roundSlopes(roads, raised)
+  /** The largest change of slope within one metre. */
+  const sharpest = (
+    lines: ReadonlyMap<string, RaisedLine>,
+    id: string,
+    from: number,
+    to: number,
+  ) => {
+    let worst = 0
+    for (let x = from + 1; x < to - 1; x += 0.25) {
+      const [a, b, c] = [x - 0.5, x, x + 0.5].map((at) => heightAt(lines.get(id), at)) as [
+        number,
+        number,
+        number,
+      ]
+      worst = Math.max(worst, Math.abs(a - 2 * b + c) * 2)
+    }
+    return worst
+  }
+
+  it('turns the edges of a ramp into curves', () => {
+    expect(sharpest(raised, 'west', -200, 0)).toBeGreaterThan(0.045)
+    expect(sharpest(rounded, 'west', -200, 0)).toBeLessThan(0.02)
+  })
+
+  it('keeps the height of the bridge, and all roads still meet', () => {
+    expect(heightAt(rounded.get('bridge'), 40)).toBeCloseTo(6, 2)
+    expect(rounded.get('west')?.heights.at(-1)).toBeCloseTo(rounded.get('bridge')?.heights[0] ?? 0)
+    expect(rounded.get('bridge')?.heights.at(-1)).toBeCloseTo(rounded.get('east')?.heights[0] ?? 0)
+    expect(rounded.get('bridge')?.heights[0]).toBeGreaterThan(5.7)
+  })
+
+  it('makes no dent where two ramps join a higher one', () => {
+    const slope = (
+      id: string,
+      from: number,
+      to: number,
+      side: number,
+    ): [ElevationRoad, RaisedLine] => {
+      const points = [from, side, to, 0]
+      const heights = [from / 10, to / 10]
+      return [
+        { id, refs: [`${id} start`, 'join'], points, target: 0, stairs: false },
+        { points, heights },
+      ]
+    }
+    const upper = { points: [50, 0, 120, 0], heights: [5, 12] }
+    const list = [
+      slope('left', 0, 50, 6),
+      slope('right', 0, 50, -6),
+      [{ id: 'up', refs: ['join', 'top'], points: upper.points, target: 0, stairs: false }, upper],
+    ] as const
+    const round = roundSlopes(
+      list.map(([one]) => one),
+      new Map(list.map(([one, line]) => [one.id, line])),
+    )
+    expect(round.get('up')?.heights[0]).toBeCloseTo(5, 1)
+  })
+
+  it('leaves flat streets out', () => {
+    const far = road('far', [
+      ['a', -400],
+      ['z', -500],
+    ])
+    expect(roundSlopes([...roads, far], raised).has('far')).toBe(false)
   })
 })

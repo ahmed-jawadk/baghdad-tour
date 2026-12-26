@@ -61,6 +61,15 @@ const tile: Tile = {
       rings: [[-1800, 1500, -1790, 1500, -1790, 1540]],
     },
   ],
+  pavements: [[[-1850, 1400, -1848, 1400, -1848, 1450]]],
+  beyond: [
+    {
+      ...{ kind: 'street', oneway: false, bridge: false, tunnel: false, link: false },
+      ...{ restricted: false, level: 0, width: 6, name: null },
+      points: [-1785, 1400, -1780, 1450.05],
+      heights: [0.5, 1.25],
+    },
+  ],
 }
 
 describe('tile format', () => {
@@ -69,7 +78,15 @@ describe('tile format', () => {
   })
 
   it('handles an empty tile far from the centre', () => {
-    const empty: Tile = { tx: -83, ty: 53, roads: [], areas: [], buildings: [] }
+    const empty: Tile = {
+      tx: -83,
+      ty: 53,
+      roads: [],
+      areas: [],
+      buildings: [],
+      pavements: [],
+      beyond: [],
+    }
     expect(decodeTile(encodeTile(empty))).toEqual(empty)
   })
 
