@@ -1,0 +1,22 @@
+{
+  "source": "Mashali, N. O. (2022). التوزيع الجغرافي للدوائر البلدية في بغداد. Journal of the College of Education, Al-Mustansiriyah University, 2022(1), 416-439. Tables 1-15, based on 2020 Amanat Baghdad data.",
+  "url": "https://edumag.uomustansiriyah.edu.iq/index.php/mjse/article/download/1104/835/1590",
+  "accessed": "2026-12-26",
+  "municipalities": [
+    { "id": "rusafa", "side": "rusafa", "ar": "مركز الرصافة", "en": "Rusafa Centre", "hoods": ["أبي نواس", "الرشيد", "الطب", "السعدون", "النضال", "الجمهورية", "الكيلاني", "الشيخ عمر", "العلوم", "النيل", "الإدريسي", "المستنصرية", "14 تموز"] },
+    { "id": "adhamiya", "side": "rusafa", "ar": "الأعظمية", "en": "Adhamiyah", "hoods": ["المغرب", "الأعظمية", "الشماسية", "تونس", "الربيع", "الوزيرية", "القاهرة"] },
+    { "id": "shaab", "side": "rusafa", "ar": "الشعب", "en": "Al-Sha'ab", "hoods": ["البيضاء", "أور", "الشعب", "المهدي", "البساتين"] },
+    { "id": "sadr-1", "side": "rusafa", "ar": "الصدر الأولى", "en": "Sadr City First", "hoods": ["إشبيلية", "مدينة الصدر"] },
+    { "id": "sadr-2", "side": "rusafa", "ar": "الصدر الثانية", "en": "Sadr City Second", "hoods": ["جميلة", "مدينة الصدر"] },
+    { "id": "new-baghdad", "side": "rusafa", "ar": "بغداد الجديدة", "en": "New Baghdad", "hoods": ["الخليج العربي", "الأمين", "الخنساء", "المأمون"] },
+    { "id": "ghadeer", "side": "rusafa", "ar": "الغدير", "en": "Al-Ghadeer", "hoods": ["سومر", "المثنى", "المعتصم", "9 نيسان", "أكد"] },
+    { "id": "karrada", "side": "rusafa", "ar": "الكرادة", "en": "Karrada", "hoods": ["الوحدة", "الرياض", "ديالى", "الكرادة", "الجامعة", "بابل", "السندباد", "الزعفرانية"] },
+    { "id": "karkh", "side": "karkh", "ar": "مركز الكرخ", "en": "Karkh Centre", "hoods": ["الشيخ معروف", "الكرخ", "الصالحية", "الشيخ جنيد", "الكندي"] },
+    { "id": "kadhimiya", "side": "karkh", "ar": "الكاظمية", "en": "Kadhimiya", "hoods": ["الفجر", "العطيفية", "الكاظمية", "الزهراء", "السلام", "التاجيات"] },
+    { "id": "shuala", "side": "karkh", "ar": "الشعلة", "en": "Al-Shu'la", "hoods": ["السلام", "الحرية", "الحربية", "العباسية", "الشعلة"] },
+    { "id": "mansour", "side": "karkh", "ar": "المنصور", "en": "Mansour", "hoods": ["القادسية", "اليرموك", "حطين", "العامرية", "المنصور", "الأندلس", "المتنبي", "14 رمضان", "الخضراء", "العدل", "الغزالية", "الجنينة"] },
+    { "id": "rashid", "side": "karkh", "ar": "الرشيد", "en": "Al-Rashid", "hoods": ["الوركاء", "التأميم", "المعرفة", "ذي قار", "أجنادين", "البويب", "ميسلون", "تبوك", "الحسين", "الجهاد", "بدر"] },
+    { "id": "dora", "side": "karkh", "ar": "الدورة", "en": "Al-Dora", "hoods": ["الجزيرة", "الجزائر", "الحضر", "الخورنق", "زبيدة"] },
+    { "id": "khadhra", "side": "karkh", "ar": "الخضراء وطريق المطار", "en": "Al-Khadhra and Airport Road", "hoods": ["التشريع", "الزوراء", "الكندي", "الجنائن"] }
+  ]
+}
