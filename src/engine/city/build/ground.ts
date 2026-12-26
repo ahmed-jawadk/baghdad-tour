@@ -9,6 +9,7 @@ import {
   type RoadPiece,
   type Tile,
 } from '@/shared/tile.ts'
+import type { Lot } from './lots.ts'
 import {
   rgb,
   type Corner,
@@ -77,6 +78,34 @@ export function addPavements(mesh: MeshWriter, pavements: Tile['pavements']): vo
       )
     for (const ring of rings) addKerb(mesh, ring, stone)
   }
+}
+
+/** The floor of a covered walk. It lies on top of the pavement, so there is one even surface up to the kerb. */
+export function addWalks(mesh: MeshWriter, lots: readonly Lot[]): void {
+  const paint = rgb(GROUND_COLOURS.pavement)
+  const flat = [NOTHING, NOTHING, NOTHING, NOTHING] as const
+  const top = LAYERS.pavement + 0.01
+  for (const { arcade } of lots)
+    for (const { outer, inner } of arcade?.walks ?? []) {
+      const edge: readonly [Corner, Corner] = [
+        [outer.ax, outer.ay, top],
+        [outer.bx, outer.by, top],
+      ]
+      mesh.quad(
+        [...edge, [inner.bx, inner.by, top], [inner.ax, inner.ay, top]],
+        UP,
+        paint,
+        'pavement',
+        flat,
+      )
+      mesh.quad(
+        [[outer.ax, outer.ay, 0], [outer.bx, outer.by, 0], edge[1], edge[0]],
+        outer.out,
+        rgb(GROUND_COLOURS.kerb),
+        'kerb',
+        flat,
+      )
+    }
 }
 
 function addKerb(mesh: MeshWriter, ring: Coordinates, stone: Rgb): void {

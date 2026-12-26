@@ -1,5 +1,6 @@
 /** Everything a motorcycle can stand on or bump into, made by the worker together with the meshes of a tile. */
-import { ROAD_RANK } from '@/config/city.ts'
+import { LAYERS, ROAD_RANK } from '@/config/city.ts'
+import { ARCADE } from '@/config/facade.ts'
 import { isDriven, onTileBorder, roadLayer, surfaceHeight } from '@/engine/city/build/ground.ts'
 import {
   bridgeRailings,
@@ -12,10 +13,12 @@ import {
   type Railing,
 } from '@/engine/city/build/railings.ts'
 import { beside, ribbon, type RibbonStop } from '@/engine/city/build/ribbon.ts'
+import { layOutLots, type Lot } from '@/engine/city/build/lots.ts'
 import { DECK } from '@/engine/city/build/structures.ts'
+import { distanceToLine } from '@/engine/world/geometry.ts'
 import type { Tree } from '@/engine/world/planting.ts'
 import { at } from '@/shared/outline.ts'
-import type { RoadPiece, Tile } from '@/shared/tile.ts'
+import type { Coordinates, RoadPiece, Tile } from '@/shared/tile.ts'
 import { buildGrid, type SegmentGrid } from './segment-grid.ts'
 
 /**
@@ -42,6 +45,8 @@ export const ROAD = {
   start: 32,
   /** Goes below the street and is open above, so there is no other ground here. */
   sunken: 64,
+  /** Not a street: the raised floor of a covered walk behind columns. */
+  walk: 128,
 } as const
 
 export interface RideData {
@@ -68,6 +73,7 @@ export function buildRideData(
   whole: Tile,
   trees: readonly Tree[],
   piers: readonly number[][],
+  lots: readonly Lot[] = layOutLots(whole),
 ): RideData {
   const tile = { ...whole, roads: whole.roads.filter(isDrawn) }
   const around = [...tile.roads, ...whole.beyond]
@@ -80,15 +86,7 @@ export function buildRideData(
   ): void => {
     walls.push(ax, ay, bx, by, lowA, topA, lowB, topB)
   }
-  for (const { rings, height } of tile.buildings)
-    for (const ring of rings)
-      for (let i = 0; i < ring.length; i += 2)
-        wall(
-          [at(ring, i), at(ring, i + 1)],
-          [at(ring, i + 2), at(ring, i + 3)],
-          [-0.5, height],
-          [-0.5, height],
-        )
+  for (const lot of lots) addLot(lot, wall)
   for (const road of tile.roads) {
     for (const part of bridgeRailings(road, around))
       addRun(wall, part, (height) => [height - (road.level > 0 ? DECK : 0.5), height + RAILING])
@@ -105,8 +103,36 @@ export function buildRideData(
 
   return {
     walls: buildGrid(walls, WALL_STRIDE, () => 1.2),
-    roads: buildGrid(roadItems(tile), ROAD_STRIDE, () => 20),
+    roads: buildGrid([...roadItems(tile), ...lots.flatMap(walkItems)], ROAD_STRIDE, () => 20),
   }
+}
+
+/** House walls, columns, garden walls and gates. */
+function addLot({ building, arcade, yard }: Lot, wall: AddWall): void {
+  const around = (ring: Coordinates, span: Span): void => {
+    for (let i = 0; i < ring.length; i += 2)
+      wall([at(ring, i), at(ring, i + 1)], [at(ring, i + 2), at(ring, i + 3)], span, span)
+  }
+  const { height, rings } = building
+  if (arcade) around(arcade.ground, [-0.5, ARCADE.height])
+  for (const ring of rings) around(ring, [arcade ? ARCADE.height : -0.5, height])
+  for (const [x, y] of arcade?.columns ?? []) {
+    const r = ARCADE.radius
+    around([x - r, y - r, x + r, y - r, x + r, y + r, x - r, y + r], [-0.5, ARCADE.height])
+  }
+  for (const { line, height: top } of yard?.parts ?? [])
+    wall([line.ax, line.ay], [line.bx, line.by], [-0.5, top], [-0.5, top])
+}
+
+/** The floor of a covered walk, as a strip from the shops to the kerb. */
+function walkItems({ arcade }: Lot): number[] {
+  return (arcade?.walks ?? []).flatMap(({ outer, inner }) => {
+    const [ax, ay] = [(outer.ax + inner.ax) / 2, (outer.ay + inner.ay) / 2]
+    const [bx, by] = [(outer.bx + inner.bx) / 2, (outer.by + inner.by) / 2]
+    const half = distanceToLine(ax, ay, [outer.ax, outer.ay, outer.bx, outer.by])
+    const { pavement } = LAYERS
+    return [ax, ay, bx, by, pavement, pavement, half, ROAD.walk, 0, 0, 0, 0]
+  })
 }
 
 type AddWall = (

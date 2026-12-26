@@ -8,6 +8,7 @@ import { ribbon } from '../../src/engine/city/build/ribbon.ts'
 import { buildOverview, buildTile } from '../../src/engine/city/build/tile-build.ts'
 import { inset } from '../../src/shared/outline.ts'
 import type { Building, RoadPiece, Tile } from '../../src/shared/tile.ts'
+import { wrongTriangles } from './triangles.ts'
 
 const square = (x: number, y: number, size: number): number[] => [
   ...[x, y, x + size, y],
@@ -16,6 +17,7 @@ const square = (x: number, y: number, size: number): number[] => [
 const house = (x: number, y: number, more: Partial<Building> = {}): Building => ({
   kind: 'generic',
   source: 'plot',
+  style: 'modern',
   height: 7.7,
   heightEstimated: true,
   name: null,
@@ -29,6 +31,7 @@ const road = (points: number[], more: Partial<RoadPiece> = {}): RoadPiece => ({
   tunnel: false,
   link: false,
   restricted: false,
+  shops: 'none',
   level: 0,
   width: 10,
   name: null,
@@ -54,29 +57,6 @@ const surfaces = (mesh: MeshData | null): Set<string> =>
     }),
   )
 
-/** Every triangle must look the same way as its corners say. Otherwise it would be invisible. */
-function wrongTriangles({ position, normal, index }: MeshData): number {
-  let wrong = 0
-  const at = (list: Float32Array | Int8Array, i: number, size: number): number[] =>
-    [0, 1, 2].map((axis) => list[i * size + axis] ?? 0)
-  for (let i = 0; i < index.length; i += 3) {
-    const [a, b, c] = [0, 1, 2].map((corner) => index[i + corner] ?? 0) as [number, number, number]
-    const [p, q, r] = [a, b, c].map((n) => at(position, n, 3)) as [number[], number[], number[]]
-    const [u, v] = [q, r].map((point) => point.map((n, axis) => n - (p[axis] ?? 0))) as [
-      number[],
-      number[],
-    ]
-    const cross = [
-      (u[1] ?? 0) * (v[2] ?? 0) - (u[2] ?? 0) * (v[1] ?? 0),
-      (u[2] ?? 0) * (v[0] ?? 0) - (u[0] ?? 0) * (v[2] ?? 0),
-      (u[0] ?? 0) * (v[1] ?? 0) - (u[1] ?? 0) * (v[0] ?? 0),
-    ]
-    const facing = at(normal, a, 4).reduce((sum, n, axis) => sum + n * (cross[axis] ?? 0), 0)
-    if (facing < -1e-3) wrong++
-  }
-  return wrong
-}
-
 const heights = (mesh: MeshData | null | undefined): number[] =>
   [...(mesh?.position ?? [])].filter((_, i) => i % 3 === 1)
 
@@ -91,7 +71,7 @@ describe('buildings in 3D', () => {
   it('keeps walls between neighbours blank and opens shops to a main street', () => {
     const alone = buildTile(tile({ buildings: [house(100, 100)] }))
     expect(surfaces(alone.buildings)).toContain('house')
-    const street = road([0, 88, 256, 88])
+    const street = road([0, 88, 256, 88], { shops: 'mixed' })
     const shop = buildTile(tile({ buildings: [house(100, 100)], roads: [street] }))
     expect(surfaces(shop.buildings)).toContain('shop')
     const row = [house(76, 100), house(88, 100), house(100, 100), house(88, 88), house(88, 112)]
@@ -105,7 +85,9 @@ describe('buildings in 3D', () => {
 
   it.each(['worship', 'monument', 'restricted'] as const)('keeps a %s building plain', (kind) => {
     const quiet = house(100, 100, { kind, height: 12 })
-    const built = buildTile(tile({ buildings: [quiet], roads: [road([0, 88, 256, 88])] }))
+    const built = buildTile(
+      tile({ buildings: [quiet], roads: [road([0, 88, 256, 88], { shops: 'mixed' })] }),
+    )
     expect([...surfaces(built.buildings)].sort()).toEqual(['plain', 'roof'])
     expect(built.boxes.length).toBe(0)
   })

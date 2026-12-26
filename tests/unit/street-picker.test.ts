@@ -6,11 +6,18 @@ import type { Building, RoadPiece, Tile } from '../../src/shared/tile.ts'
 
 const road = (points: number[], more: Partial<RoadPiece> = {}): RoadPiece => ({
   ...{ kind: 'primary', oneway: false, bridge: false, tunnel: false, link: false },
-  ...{ restricted: false, level: 0, width: 10, name: null, points, heights: null },
+  ...{ restricted: false, shops: 'none', level: 0, width: 10, name: null, points, heights: null },
   ...more,
 })
 const tower: Building = {
-  ...{ kind: 'generic', source: 'traced', height: 30, heightEstimated: false, name: null },
+  ...{
+    kind: 'generic',
+    source: 'traced',
+    style: 'modern',
+    height: 30,
+    heightEstimated: false,
+    name: null,
+  },
   rings: [[90, 60, 110, 60, 110, 80, 90, 80]],
 }
 const tile = (more: Partial<Tile>): Tile => ({

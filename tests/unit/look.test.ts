@@ -15,6 +15,7 @@ const box = (x: number, y: number, width: number, height = width): number[] => [
 const building = (rings: number[][], kind: BuildingKind = 'house'): Building => ({
   kind,
   source: 'plot',
+  style: 'modern',
   height: 7,
   heightEstimated: true,
   name: null,
@@ -51,6 +52,7 @@ describe('trees', () => {
     tunnel: false,
     link: false,
     restricted: false,
+    shops: 'none',
     level: 0,
     width: 4,
     name: null,
