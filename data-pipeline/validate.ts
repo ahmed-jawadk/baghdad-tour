@@ -254,7 +254,7 @@ check(builtUp(river.x, river.y) < 5, `and empty on the river (${builtUp(river.x,
 
 // 8. Bridges and tunnels have a height, and roads meet at the same height everywhere.
 const heightsAt = new Map<string, number[]>()
-let steep = 0
+const steep: string[] = []
 let wrongCount = 0
 for (const tile of tiles.values()) {
   for (const { points, heights, kind } of tile.roads) {
@@ -265,7 +265,8 @@ for (const tile of tiles.values()) {
       if (i < last && heights && kind !== 'path' && kind !== 'pedestrian') {
         const run = Math.hypot((points[i * 2 + 2] as number) - x, (points[i * 2 + 3] as number) - y)
         // Points are rounded to 5 cm, so very short pieces say nothing about the slope.
-        if (run > 3 && Math.abs((heights[i + 1] as number) - h) / run > 0.2) steep++
+        if (run > 3 && Math.abs((heights[i + 1] as number) - h) / run > 0.2)
+          steep.push(`${kind} at ${x.toFixed(0)} ${y.toFixed(0)}`)
       }
       if (i !== 0 && i !== last) continue
       if (quantise(x) % borderLimit !== 0 && quantise(y) % borderLimit !== 0) continue
@@ -280,7 +281,10 @@ const steps = [...heightsAt.values()].filter(
 ).length
 check(wrongCount === 0, `every road point has its height (${wrongCount} roads wrong)`)
 check(steps === 0, `roads have the same height on both sides of a tile border (${steps} steps)`)
-check(steep === 0, `no road is steeper than 20% (${steep} pieces)`)
+check(
+  steep.length === 0,
+  `no road is steeper than 20% (${steep.length ? steep.join(', ') : '0 pieces'})`,
+)
 
 const heightNear = (label: string, lat: number, lon: number, name: string): number[] => {
   const { x, y } = lonLatToWorld({ lat, lon })

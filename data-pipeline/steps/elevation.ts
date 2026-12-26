@@ -1,6 +1,7 @@
 import type { Database } from '../lib/db.ts'
 import { raiseRoads, type ElevationRoad, type RaisedLine } from '../lib/elevation.ts'
 import { log } from '../lib/log.ts'
+import { roundSlopes } from '../lib/round-slopes.ts'
 
 /** Metres for one level. Estimates: the map doesn't say how high a bridge is. */
 const ABOVE_TRAFFIC = 6
@@ -95,7 +96,7 @@ export async function readRaisedRoads(db: Database): Promise<Map<string, RaisedL
     }
   })
   agreeOnHeights(roads, new Map(raised.map(({ id, level }) => [id, level])))
-  const lines = raiseRoads(roads)
+  const lines = roundSlopes(roads, raiseRoads(roads))
   log(`heights: ${raised.length} bridges and tunnels, ${lines.size} roads with a slope or a height`)
   return lines
 }

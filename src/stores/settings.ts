@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import type { Language } from '@/shared/streets.ts'
 
 const STORAGE_KEY = 'baghdad.language'
+const SOUND_KEY = 'baghdad.sound'
 
 function firstLanguage(): Language {
   const saved = localStorage.getItem(STORAGE_KEY)
@@ -13,6 +14,8 @@ function firstLanguage(): Language {
 export const useSettings = defineStore('settings', () => {
   const language = ref<Language>(firstLanguage())
   const names = ref(true)
+  const sound = ref(localStorage.getItem(SOUND_KEY) !== 'off')
+  watch(sound, (on) => localStorage.setItem(SOUND_KEY, on ? 'on' : 'off'))
 
   watch(
     language,
@@ -27,5 +30,5 @@ export const useSettings = defineStore('settings', () => {
   const switchLanguage = (): void => {
     language.value = language.value === 'ar' ? 'en' : 'ar'
   }
-  return { language, names, switchLanguage }
+  return { language, names, sound, switchLanguage }
 })

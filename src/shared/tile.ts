@@ -7,7 +7,9 @@
  */
 export const TILE_SIZE = 256
 export const UNITS_PER_METRE = 20
-export const TILE_FORMAT_VERSION = 2
+/** Heights need smaller steps of 5 mm. On a smooth ramp, 5 cm would be a bump. */
+const HEIGHT_UNITS = 200
+export const TILE_FORMAT_VERSION = 3
 
 export const ROAD_KINDS = [
   'motorway',
@@ -94,6 +96,10 @@ export interface Tile {
   readonly roads: readonly RoadPiece[]
   readonly areas: readonly AreaPiece[]
   readonly buildings: readonly Building[]
+  /** Raised pavements beside streets, already open at junctions. Each one is an outline and its holes. */
+  readonly pavements: readonly (readonly Coordinates[])[]
+  /** Roads of other tiles that come close to the border. They are not drawn here, but walls must open for them. */
+  readonly beyond: readonly RoadPiece[]
 }
 
 export const quantise = (metres: number): number => Math.round(metres * UNITS_PER_METRE)
@@ -213,8 +219,9 @@ function readPoints(input: ByteReader, cursor: Cursor): number[] {
 function writeHeights(out: ByteWriter, heights: readonly number[]): void {
   let last = 0
   for (const height of heights) {
-    out.signed(quantise(height) - last)
-    last = quantise(height)
+    const next = Math.round(height * HEIGHT_UNITS)
+    out.signed(next - last)
+    last = next
   }
 }
 
@@ -222,7 +229,7 @@ function readHeights(input: ByteReader, count: number): number[] {
   let last = 0
   return Array.from({ length: count }, () => {
     last += input.signed()
-    return last / UNITS_PER_METRE
+    return last / HEIGHT_UNITS
   })
 }
 
@@ -263,8 +270,7 @@ export function encodeTile(tile: Tile): Uint8Array<ArrayBuffer> {
     rings.forEach((ring) => writePoints(body, ring, cursor))
   }
 
-  body.unsigned(tile.roads.length)
-  for (const road of tile.roads) {
+  const writeRoad = (road: RoadPiece): void => {
     body.byte(ROAD_KINDS.indexOf(road.kind))
     body.byte(
       bits(
@@ -282,6 +288,9 @@ export function encodeTile(tile: Tile): Uint8Array<ArrayBuffer> {
     writePoints(body, road.points, cursor)
     if (road.heights) writeHeights(body, road.heights)
   }
+
+  body.unsigned(tile.roads.length)
+  tile.roads.forEach(writeRoad)
   body.unsigned(tile.areas.length)
   for (const area of tile.areas) {
     body.byte(AREA_KINDS.indexOf(area.kind))
@@ -296,6 +305,10 @@ export function encodeTile(tile: Tile): Uint8Array<ArrayBuffer> {
     body.unsigned(nameIndex(building.name))
     writeRings(building.rings)
   }
+  body.unsigned(tile.pavements.length)
+  tile.pavements.forEach(writeRings)
+  body.unsigned(tile.beyond.length)
+  tile.beyond.forEach(writeRoad)
 
   const out = new ByteWriter()
   out.byte(TILE_FORMAT_VERSION)
@@ -328,7 +341,7 @@ export function decodeTile(bytes: Uint8Array): Tile {
   const readRings = (): number[][] =>
     Array.from({ length: input.unsigned() }, () => readPoints(input, cursor))
 
-  const roads = Array.from({ length: input.unsigned() }, (): RoadPiece => {
+  const readRoad = (): RoadPiece => {
     const kind = pick(ROAD_KINDS, input.byte())
     const flags = input.byte()
     const level = input.signed()
@@ -348,7 +361,8 @@ export function decodeTile(bytes: Uint8Array): Tile {
       points,
       heights: bit(flags, 5) ? readHeights(input, points.length / 2) : null,
     }
-  })
+  }
+  const roads = Array.from({ length: input.unsigned() }, readRoad)
   const areas = Array.from({ length: input.unsigned() }, (): AreaPiece => ({
     kind: pick(AREA_KINDS, input.byte()),
     name: readName(),
@@ -366,6 +380,8 @@ export function decodeTile(bytes: Uint8Array): Tile {
       rings: readRings(),
     }
   })
+  const pavements = Array.from({ length: input.unsigned() }, readRings)
+  const beyond = Array.from({ length: input.unsigned() }, readRoad)
   if (!input.done) throw new Error('Tile has unread data')
-  return { tx, ty, roads, areas, buildings }
+  return { tx, ty, roads, areas, buildings, pavements, beyond }
 }

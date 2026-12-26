@@ -1,4 +1,6 @@
+import { Vector3 } from 'three/webgpu'
 import { CAMERA, HUD_MS, QUALITY, STREET_NAME_BELOW, VIEW, type Quality } from '@/config/city.ts'
+import { CLICK, READY_AROUND } from '@/config/ride.ts'
 import { EventBus } from '@/engine/core/events.ts'
 import { openCity, type CityFiles, type CityIndex } from '@/engine/world/city-index.ts'
 import { locate, type Location } from '@/engine/world/locate.ts'
@@ -7,6 +9,11 @@ import type { StartingPlace } from '@/shared/world.ts'
 import type { CityResponse } from '@/workers/city.worker.ts'
 import { CityCamera, viewOf, type CityPose } from './city-camera.ts'
 import { CityInput } from './city-input.ts'
+import { Ride } from '@/engine/ride/ride.ts'
+import type { SegmentGrid } from '@/engine/ride/segment-grid.ts'
+import { StreetPicker, type Pick } from '@/engine/ride/street-picker.ts'
+import { CityTerrain } from '@/engine/ride/terrain.ts'
+import type { Controls } from '@/engine/ride/motorcycle.ts'
 import { FarLayer } from './far-layer.ts'
 import { CityLoader } from './loader.ts'
 import { Smoothness } from './smoothness.ts'
@@ -18,7 +25,12 @@ export interface CityHere extends Location {
   readonly street: PlaceName | null
   /** Where the camera looks, in radians clockwise from north. */
   readonly heading: number
+  /** Kilometres per hour on the motorcycle, or null while flying. */
+  readonly speed: number | null
 }
+
+/** Flying over the city, looking for a street to land on, or riding. */
+export type CityMode = 'fly' | 'landing' | 'ride'
 
 export interface CityNumbers {
   readonly renderer: 'WebGPU' | 'WebGL 2'
@@ -40,6 +52,7 @@ export interface CityEvents {
   arrived: true
   /** Somebody moved the camera by hand. */
   touched: true
+  mode: CityMode
   /** Only when asked for with `measure`. */
   numbers: CityNumbers
   error: string
@@ -62,10 +75,19 @@ interface Parts {
   readonly loader: CityLoader
   readonly near: TileLayer
   readonly far: FarLayer
+  readonly terrain: CityTerrain
+  readonly picker: StreetPicker
+  readonly ride: Ride
 }
 
 /** Metres around a place that are loaded before the first flight ends. */
 const PREPARE = 420
+/** From this close, the camera waits above the street until the city around it is there. */
+const LANDING_VIEW = { distance: 95, pitch: 0.55 } as const
+/** The sun's shadows are sharpest this far in front of the motorcycle, and as detailed as from this distance. */
+const RIDE_SHADOWS = { ahead: 16, distance: 45 } as const
+/** Leaving the motorcycle, the camera rises to this height above it. */
+const TAKE_OFF = { distance: 210, pitch: 0.6 } as const
 
 /** Baghdad in 3D. It knows nothing about Vue: commands come in through methods and news goes out through events. */
 export class CityView {
@@ -85,6 +107,11 @@ export class CityView {
   private last = 0
   private lastHud = 0
   private frames: number[] = []
+  private mode: CityMode = 'fly'
+  private muted = false
+  private farStreets: SegmentGrid | null = null
+  /** The street that somebody clicked on, until the ride begins there. */
+  private chosen: Pick | null = null
 
   constructor(canvas: HTMLCanvasElement, options: CityOptions) {
     this.canvas = canvas
@@ -92,15 +119,28 @@ export class CityView {
     this.quality = QUALITY[options.quality]
     this.smoothness = new Smoothness(this.quality, devicePixelRatio)
     this.input = new CityInput(canvas, {
-      drag: (dx, dy) => this.camera.drag(dx, dy),
-      turn: (right, up) => this.camera.turn(right, up),
-      zoom: (factor, x, y) => this.camera.zoom(factor, x, y),
+      drag: (dx, dy) => {
+        if (this.mode === 'fly') this.camera.drag(dx, dy)
+        else this.parts?.ride.lookAround(dx, dy)
+      },
+      turn: (right, up) => {
+        if (this.mode === 'fly') this.camera.turn(right, up)
+        else this.parts?.ride.lookAround(right / CAMERA.turnSpeed, up / CAMERA.turnSpeed)
+      },
+      zoom: (factor, x, y) => {
+        if (this.mode === 'fly') this.camera.zoom(factor, x, y)
+      },
       walk: (right, forward, turn, seconds) => {
+        if (this.mode !== 'fly') return
         const step = this.camera.pose.distance * CAMERA.walkSpeed * seconds
         this.camera.slide(right * step, forward * step)
         if (turn) this.camera.turn(turn * CAMERA.keyTurnSpeed * seconds, 0)
       },
       touched: () => this.events.emit('touched', true),
+      click: (x, y, finger) => {
+        const street = this.streetUnder(x, y, finger ? CLICK.reach.touch : CLICK.reach.mouse)
+        if (street) this.comeDown(street)
+      },
     })
     this.resizer = new ResizeObserver(() => this.resize())
     this.open().catch((error: unknown) =>
@@ -110,11 +150,62 @@ export class CityView {
 
   /** World position in the middle of the screen, so another view can continue from here. */
   get position(): { x: number; y: number } {
-    return { x: this.camera.pose.x, y: this.camera.pose.y }
+    const { x, y } = this.riding ?? this.camera.pose
+    return { x, y }
+  }
+
+  /** Kilometres per hour on the motorcycle, and 0 while flying. */
+  get speed(): number {
+    return this.riding ? (this.parts?.ride.numbers.speed ?? 0) : 0
   }
 
   flyTo(place: StartingPlace): void {
+    if (this.mode !== 'fly') this.leave()
     this.go(viewOf(place.x, place.y, place.heading))
+  }
+
+  /** Comes down to the nearest street and gets on the motorcycle. Call it from a click, otherwise there is no sound. */
+  ride(): void {
+    this.comeDown(null)
+  }
+
+  /** Gets off the motorcycle and rises above the city. */
+  leave(): void {
+    if (!this.parts || this.mode === 'fly') return
+    const { ride, stage } = this.parts
+    if (ride.active) {
+      const eye = stage.camera.position
+      const { target, state } = ride
+      const [dx, dy, dz] = [target.x - eye.x, target.y - eye.y, target.z - eye.z]
+      const flat = Math.hypot(dx, dz)
+      const heading = Math.atan2(dx, -dz)
+      // Exactly the same picture as a moment ago, but seen by the free camera.
+      this.camera.jumpTo({
+        ...{ x: target.x, y: -target.z, heading },
+        distance: Math.hypot(flat, dy),
+        pitch: Math.max(0.05, Math.atan2(-dy, flat)),
+      })
+      ride.end()
+      this.go({ x: state.x, y: state.y, heading, ...TAKE_OFF })
+    }
+    this.chosen = null
+    this.setMode('fly')
+    this.resize()
+  }
+
+  /** Puts the motorcycle back on the nearest street. */
+  rescue(): void {
+    this.parts?.ride.rescue()
+  }
+
+  /** Hands on the handlebar, from the touch buttons. */
+  steer(controls: Controls): void {
+    if (this.parts) this.parts.ride.hands = controls
+  }
+
+  set mute(on: boolean) {
+    this.muted = on
+    if (this.parts) this.parts.ride.mute = on
   }
 
   zoomBy(steps: number): void {
@@ -136,8 +227,9 @@ export class CityView {
     this.resizer.disconnect()
     this.events.clear()
     if (!this.parts) return
-    const { stage, loader, near, far } = this.parts
+    const { stage, loader, near, far, ride } = this.parts
     void stage.renderer.setAnimationLoop(null)
+    ride.dispose()
     loader.dispose()
     near.dispose()
     far.dispose()
@@ -168,7 +260,16 @@ export class CityView {
       reach: this.quality.far,
       onChange,
     })
-    this.parts = { files, stage, loader, near, far }
+    const terrain = new CityTerrain(() => near.rideData())
+    const ride = new Ride({ parent: stage.scene, terrain, onLeave: () => this.leave() })
+    ride.mute = this.muted
+    const picker = new StreetPicker({
+      terrain,
+      farStreets: () => this.farStreets,
+      isDetailed: (x, y) => near.hasAround(x, y, 0),
+      roofAt: (x, y) => near.roofAt(x, y),
+    })
+    this.parts = { files, stage, loader, near, far, terrain, picker, ride }
     const [names] = await Promise.all([files.names(), stage.renderer.init()])
     if (this.disposed) return
     this.index = { manifest: files.manifest, ...names }
@@ -177,7 +278,7 @@ export class CityView {
     this.resize()
     this.placeCamera(0)
     this.load()
-    const shaders = stage.prepare()
+    const shaders = stage.prepare(ride.model.root)
     await shaders.far
     if (this.disposed) return
     this.events.emit('ready', this.index)
@@ -218,8 +319,10 @@ export class CityView {
     if (response.kind === 'tile') near.receive(response.key, response.tile)
     else if (response.kind === 'far') far.receive(response.key, response.boxes)
     else if (response.kind === 'cover') stage.addCover(response.cover)
-    else if (response.kind === 'overview') stage.addOverview(response.overview)
-    else if (response.key === 'overview') this.events.emit('error', response.error)
+    else if (response.kind === 'overview') {
+      stage.addOverview(response.overview)
+      this.farStreets = response.streets
+    } else if (response.key === 'overview') this.events.emit('error', response.error)
     // Give the worker its next job right away, even while no picture is drawn yet.
     if (this.index) this.load()
   }
@@ -242,12 +345,17 @@ export class CityView {
     const { stage, near, loader, files } = this.parts
 
     this.input.update(seconds)
-    this.camera.update(seconds)
-    this.placeCamera(seconds)
+    if (this.mode === 'landing') this.land()
+    if (this.riding) this.followRide(seconds)
+    else {
+      this.camera.update(seconds)
+      this.placeCamera(seconds)
+      const { pose } = this.camera
+      stage.shadows.follow(pose.x, -pose.y, pose.distance)
+      stage.shadows.followRider(null)
+    }
     near.update(stage.camera.position)
     this.load()
-    const { pose } = this.camera
-    stage.shadows.follow(pose.x, -pose.y, pose.distance)
     stage.render(now / 1000)
 
     if (!this.arrived && !this.camera.flying && near.complete) {
@@ -262,12 +370,108 @@ export class CityView {
     this.report(now, milliseconds)
   }
 
+  /** The motorcycle while somebody sits on it. */
+  private get riding(): Ride['state'] | null {
+    const ride = this.parts?.ride
+    return ride?.active ? ride.state : null
+  }
+
+  private setMode(mode: CityMode): void {
+    this.mode = mode
+    this.events.emit('mode', mode)
+  }
+
+  /** Begins a ride on the chosen street, or without one on the street that is nearest to the middle of the screen. */
+  private comeDown(street: Pick | null): void {
+    if (!this.parts || this.mode !== 'fly') return
+    const { ride, stage } = this.parts
+    this.chosen = street
+    this.canvas.style.cursor = ''
+    this.setMode('landing')
+    ride.wake()
+    // During a flight, go down where it would have ended.
+    const { x, y } = street ?? this.camera.destination
+    const { position: eye } = stage.camera
+    const away = Math.hypot(eye.x - x, eye.y, -eye.z - y)
+    // From far away the camera first flies there, and the city below loads on the way.
+    if (this.camera.flying || away > LANDING_VIEW.distance * 4)
+      this.go({ x, y, heading: this.camera.destination.heading, ...LANDING_VIEW })
+  }
+
+  /** The street that you see at a pixel, or null. */
+  private streetUnder(pixelX: number, pixelY: number, reach: number): Pick | null {
+    if (!this.parts || this.mode !== 'fly') return null
+    const { stage, picker } = this.parts
+    const { clientWidth: width, clientHeight: height } = this.canvas
+    const { position, quaternion, fov } = stage.camera
+    const tan = Math.tan((fov * Math.PI) / 360)
+    const line = new Vector3(
+      ((pixelX / width) * 2 - 1) * tan * (width / height),
+      (1 - (pixelY / height) * 2) * tan,
+      -1,
+    )
+    line.normalize().applyQuaternion(quaternion)
+    return picker.pick(
+      {
+        eye: { x: position.x, y: -position.z, up: position.y },
+        direction: { x: line.x, y: -line.z, up: line.y },
+        pixel: (2 * tan) / height,
+      },
+      reach,
+      this.camera.pose.heading,
+    )
+  }
+
+  /** Looks for a street as soon as the city around the camera is there. */
+  private land(): void {
+    if (!this.parts) return
+    const { near, terrain, ride, stage } = this.parts
+    if (ride.active) {
+      if (ride.landed) this.setMode('ride')
+      return
+    }
+    const { chosen } = this
+    const { pose } = this.camera
+    const { heading } = pose
+    const { x, y } = chosen ?? pose
+    const waiting = this.camera.flying || !near.hasAround(x, y, READY_AROUND)
+    if (waiting) return
+    const spot =
+      (chosen?.exact ? chosen : chosen && terrain.streetAt(chosen, CLICK.farError, heading)) ??
+      terrain.nearestRoad(x, y, heading)
+    this.chosen = null
+    if (spot) {
+      const look = new Vector3(pose.x, 0, -pose.y)
+      ride.begin(spot, this.options.calm ? null : { eye: stage.camera.position, look })
+      return
+    }
+    // In the river or in open fields there is no street, so go to the nearest starting place.
+    const places = [...(this.index?.places ?? [])]
+    const away = (p: StartingPlace): number => Math.hypot(p.x - x, p.y - y)
+    const nearest = places.sort((a, b) => away(a) - away(b))[0]
+    if (nearest) this.go({ ...viewOf(nearest.x, nearest.y, nearest.heading), ...LANDING_VIEW })
+    else this.setMode('fly')
+  }
+
+  private followRide(seconds: number): void {
+    if (!this.parts) return
+    const { ride, stage } = this.parts
+    ride.update(seconds, stage.camera)
+    const { x, y, up, heading } = ride.state
+    const { ahead, distance } = RIDE_SHADOWS
+    stage.shadows.follow(x + Math.sin(heading) * ahead, -(y + Math.cos(heading) * ahead), distance)
+    stage.shadows.followRider(this.riderPlace.set(x, up, -y))
+  }
+  private readonly riderPlace = new Vector3()
+
   /** Asks for the parts of the city that are missing around the camera. */
   private load(): void {
     if (!this.parts) return
-    const { stage, near, far } = this.parts
-    const next = this.camera.destination
-    if (this.camera.flying) near.prepare(next.x, next.y, PREPARE)
+    const { stage, near, far, ride } = this.parts
+    const next = ride.active ? ride.ahead : (this.chosen ?? this.camera.destination)
+    if (this.camera.flying && !ride.active) near.prepare(next.x, next.y, PREPARE)
+    // On a slow device the detailed area can be smaller than what a ride needs.
+    else if (this.mode === 'landing' && !ride.active) near.prepare(next.x, next.y, READY_AROUND)
     near.load(stage.camera.position, next.x, next.y)
     far.load(stage.camera.position)
   }
@@ -290,12 +494,19 @@ export class CityView {
     if (this.options.measure) this.frames.push(milliseconds)
     if (now - this.lastHud < HUD_MS || !this.index || !this.parts) return
     this.lastHud = now
-    const { x, y, distance, heading } = this.camera.pose
-    const { near, stage } = this.parts
+    const { near, stage, ride } = this.parts
+    const { distance } = this.camera.pose
+    const { hover } = this.input
+    if (this.mode === 'fly' && hover) {
+      const street = this.streetUnder(hover.x, hover.y, CLICK.reach.mouse)
+      this.canvas.style.cursor = street ? 'pointer' : ''
+    } else this.canvas.style.cursor = ''
+    const { x, y, heading } = this.riding ?? this.camera.pose
     this.events.emit('here', {
       ...locate(this.index.districts, x, y),
-      street: distance < STREET_NAME_BELOW ? near.streetAt(x, y) : null,
+      street: ride.active || distance < STREET_NAME_BELOW ? near.streetAt(x, y) : null,
       heading,
+      speed: ride.active ? ride.numbers.speed : null,
     })
     if (!this.options.measure || this.frames.length < 30) return
     const { frames } = this

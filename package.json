@@ -21,7 +21,9 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:roads": "vitest run --config tests/roads/vitest.config.ts",
     "measure": "node tests/measure/flight.ts",
+    "measure:ride": "node tests/measure/ride.ts",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {

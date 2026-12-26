@@ -1,8 +1,8 @@
 # Progress
 
-**Current phase:** 3, Motorcycle, on branch `phase-3`. Approved by the owner on 2026-12-26.
-**Done:** Phase 0 (tag `phase-0`), Phase 1 (tag `phase-1-approved`), Phase 2 (tag `phase-2-approved`). The tags have a longer name because branches are called `phase-1` and `phase-2`.
-**Next:** Phase 4a, Facade kit. Don't start without approval.
+**Current phase:** 4a, Facade kit, on branch `phase-4a`. Approved by the owner on 2026-12-26.
+**Done:** Phase 0 (tag `phase-0`), then Phase 1, 2 and 3 (tags `phase-1-approved`, `phase-2-approved`, `phase-3-approved`). The tags have a longer name because branches are called `phase-1` and so on.
+**Next:** Phase 4b, One final street. Don't start without approval.
 
 ## Decisions by the owner
 - Start at ساحة التحرير (Tahrir Square).
@@ -33,7 +33,9 @@
 - The S25 Ultra is not tested yet. `npm run phone` gives a secure address for it. Ask the owner for the numbers that `?measure` shows.
 - Speed on the laptop's built-in graphics chip is not measured. Chrome uses that chip by default.
 - Names to decide: شارع خير الله طلفاح, its bridge, and سيوف القادسية.
-- Positions are calculated from Tahrir, with an error of about 1 mm at 10 km. Move the origin with the rider in Phase 3.
+- May the motorcycle ride through streets that are closed to vehicles, such as Al-Mutanabbi Street?
+- The owner has to judge the engine sound and the words on the ride buttons.
+- 18 of 2,679 pieces of ramp are difficult to ride. `npm run test:roads` lists them.
 
 ## Log
 - 2026-12-26: Phase 0. Reference played, data compared, research written.
@@ -41,3 +43,4 @@
 - 2026-12-26: Phase 1, owner's changes. Realistic view from above, simpler interface, جسر الوليد.
 - 2026-12-26: Phase 2. The city in 3D with a free camera, river, bridges, underpass, shadows and far city. Leaflet was looked at: it only displays maps, and its map is OpenStreetMap, which we already use.
 - 2026-12-26: Phase 2, owner's review. Fixed: flickering parks, banks across the Tigris, trees in lakes. The city files were built again.
+- 2026-12-26: Phase 2 approved and merged. Phase 3. Motorcycle with physics, model, sound, camera, touch and gamepad, raised pavements, railings on ramps, and a test that rides every bridge. After the owner's rides: a calm camera, and a rider who no longer jumps on ramps. The ground had invisible steps there. Click a street to ride from there (the owner's idea).

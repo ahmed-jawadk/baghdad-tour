@@ -36,6 +36,7 @@ import { estimateHeight } from '../lib/heights.ts'
 import { log } from '../lib/log.ts'
 import { seededRandom, seedFromPosition } from '../../src/shared/random.ts'
 import { readRaisedRoads } from './elevation.ts'
+import { readPavements } from './pavements.ts'
 import { readDistricts, readStartingPlaces } from './places.ts'
 
 interface RoadRow {
@@ -156,6 +157,40 @@ function toBuilding(row: BuildingRow): Building {
   }
 }
 
+const NEIGHBOURS = [-1, 0, 1].flatMap((dx) =>
+  [-1, 0, 1].flatMap((dy) => (dx || dy ? [[dx, dy] as const] : [])),
+)
+/** Metres. Wider than half of the widest road. */
+const CLOSE = 14
+
+/** The parts of a road that come close to a tile without lying in it. They need no name. */
+function nearTile(road: RoadPiece, tx: number, ty: number): RoadPiece[] {
+  const { points, heights } = road
+  const parts: RoadPiece[] = []
+  let [from, to] = [0, 0]
+  const finish = (): void => {
+    if (to > from)
+      parts.push({
+        ...road,
+        name: null,
+        points: points.slice(from * 2, (to + 1) * 2),
+        heights: heights?.slice(from, to + 1) ?? null,
+      })
+  }
+  const reaches = (a: number, b: number, low: number): boolean =>
+    Math.max(a, b) > low - CLOSE && Math.min(a, b) < low + TILE_SIZE + CLOSE
+  for (let i = 0; (i + 1) * 2 < points.length; i++) {
+    const [ax = 0, ay = 0, bx = 0, by = 0] = points.slice(i * 2, i * 2 + 4)
+    if (reaches(ax, bx, tx * TILE_SIZE) && reaches(ay, by, ty * TILE_SIZE)) to = i + 1
+    else {
+      finish()
+      from = to = i + 1
+    }
+  }
+  finish()
+  return parts
+}
+
 const ROAD_COLUMNS =
   'r.id::VARCHAR AS id, r.kind, r.oneway, r.bridge, r.tunnel, r.link, r.restricted, r.level, r.width, r.ar, r.en'
 
@@ -169,17 +204,21 @@ export async function tiles(db: Database): Promise<void> {
   const grid = await db.all<{ tx: number; ty: number }>(
     'SELECT tx::INT AS tx, ty::INT AS ty FROM grid ORDER BY ty, tx',
   )
+  const raised = await readRaisedRoads(db)
+  const pavements = await readPavements(db, raised)
+  log(`cut pavements for ${pavements.size} tiles`)
   const city = new Map(
-    grid.map(({ tx, ty }) => [
-      tileKey(tx, ty),
-      { tx, ty, roads: [] as RoadPiece[], areas: [] as AreaPiece[], buildings: [] as Building[] },
-    ]),
+    grid.map(({ tx, ty }) => {
+      const key = tileKey(tx, ty)
+      const [roads, areas, buildings]: [RoadPiece[], AreaPiece[], Building[]] = [[], [], []]
+      const beyond: RoadPiece[] = []
+      return [key, { tx, ty, roads, areas, buildings, pavements: pavements.get(key) ?? [], beyond }]
+    }),
   )
 
   const roadRows = await db.all<RoadRow>(
     `SELECT ${ROAD_COLUMNS}, ST_AsGeoJSON(r.g) AS line FROM roads r JOIN city c ON ST_DWithin(c.g, r.g, ${TILE_SIZE}) ORDER BY r.id`,
   )
-  const raised = await readRaisedRoads(db)
   for (const row of roadRows) {
     const { points, heights } = raised.get(row.id) ?? { points: pointsOf(row.line), heights: null }
     for (const [key, pieces] of clipLineToTiles(points, heights)) {
@@ -187,6 +226,10 @@ export async function tiles(db: Database): Promise<void> {
       if (tile) pieces.forEach((piece) => tile.roads.push(toRoad(row, piece)))
     }
   }
+  for (const tile of city.values())
+    for (const [dx, dy] of NEIGHBOURS)
+      for (const road of city.get(tileKey(tile.tx + dx, tile.ty + dy))?.roads ?? [])
+        if (road.kind !== 'path') tile.beyond.push(...nearTile(road, tile.tx, tile.ty))
   const areaRows =
     await db.all<AreaRow>(`SELECT tx::INT AS tx, ty::INT AS ty, kind, ar, en, ST_AsGeoJSON(part) AS shape FROM (
       SELECT t.tx, t.ty, a.id, a.kind, a.ar, a.en, unnest(ST_Dump(ST_Intersection(a.g, t.g))).geom AS part FROM areas a JOIN grid t ON ST_Intersects(a.g, t.g))
@@ -201,6 +244,10 @@ export async function tiles(db: Database): Promise<void> {
   await db.run(`CREATE OR REPLACE TEMP TABLE compounds AS SELECT b.id
     FROM (SELECT id, ST_Centroid(b.g) AS middle FROM buildings b JOIN building_facts f USING (id) WHERE f.area > 9000) b
     JOIN (SELECT ST_Centroid(ST_MakePolygon(g)) AS middle FROM ways WHERE id IN (${ids.join(', ')})) w ON ST_Distance(b.middle, w.middle) < 1`)
+  // The plot maker fills every block, and doesn't know that a bridge passes above some of them.
+  await db.run(`CREATE OR REPLACE TEMP TABLE below_bridges AS SELECT DISTINCT b.id FROM buildings b
+    JOIN (SELECT ST_Buffer(g, width / 2 + 0.6, 2) AS g FROM roads WHERE level > 0 OR id IN (${[...raised].flatMap(([id, { heights }]) => (heights.some((h) => h > 0.8) ? [id] : [])).join(', ')})) r
+      ON ST_Intersects(b.g, r.g) WHERE b.source <> 'traced'`)
   const columns = grid.map((t) => t.tx)
   const files = new Map<string, Buffer>()
   const fabric = new FabricGrid(grid)
@@ -212,7 +259,7 @@ export async function tiles(db: Database): Promise<void> {
         SELECT floor(ST_X(ST_Centroid(b.g)) / ${TILE_SIZE})::INT AS tx, floor(ST_Y(ST_Centroid(b.g)) / ${TILE_SIZE})::INT AS ty, b.id,
           b.source, b.kind, b.ar, b.en, b.height, f.area, f.main_road, f.military, f.municipality, ST_AsGeoJSON(b.g) AS shape,
           b.id IN (SELECT id FROM compounds) AS compound
-        FROM buildings b JOIN building_facts f USING (id) WHERE ST_GeometryType(b.g) = 'POLYGON')
+        FROM buildings b JOIN building_facts f USING (id) WHERE ST_GeometryType(b.g) = 'POLYGON' AND b.id NOT IN (SELECT id FROM below_bridges))
       WHERE tx >= ${from} AND tx < ${from + COLUMNS_AT_ONCE} ORDER BY id`)
     for (const row of rows) {
       const building = toBuilding(row)
@@ -290,6 +337,8 @@ async function readOverview(db: Database, raised: ReadonlyMap<string, RaisedLine
     tx: 0,
     ty: 0,
     buildings: [],
+    pavements: [],
+    beyond: [],
     roads: roads.map((row) =>
       toRoad(row, raised.get(row.id) ?? { points: pointsOf(row.line), heights: null }),
     ),

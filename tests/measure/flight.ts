@@ -3,36 +3,17 @@
  *
  * It needs a production build and `npm run preview` in another window. Close other programs that use the graphics card.
  */
-import { chromium, type CDPSession, type Page } from '@playwright/test'
-import type { CityNumbers, CityView } from '../../src/engine/city/city-view.ts'
+import type { CDPSession, Page } from '@playwright/test'
+import type { CityNumbers } from '../../src/engine/city/city-view.ts'
 import type { StartingPlace } from '../../src/shared/world.ts'
+import { DEVICES, openChrome, type DeviceName } from './devices.ts'
 import { slowServer } from './slow-server.ts'
 
-const DEVICES = {
-  laptop: { query: 'measure', width: 1920, height: 1080, scale: 1, mobile: false, slower: 1 },
-  webgl: {
-    query: 'measure&renderer=webgl',
-    width: 1920,
-    height: 1080,
-    scale: 1,
-    mobile: false,
-    slower: 1,
-  },
-  /** The size and settings of a phone, with a processor that is four times slower than this computer. */
-  phone: { query: 'measure', width: 412, height: 915, scale: 3, mobile: true, slower: 4 },
-} as const
 /** The flight crosses the river, the densest districts and open land, and ends where it began. */
 const ROUTE = ['mutanabbi', 'kadhimiya', 'qahira', 'sadr', 'shaheed', 'abu-nuwas', 'tahrir']
 const MEGABIT = 1_000_000
 
-declare global {
-  interface Window {
-    city: CityView
-    numbers: CityNumbers[]
-  }
-}
-
-const name = (process.argv[2] ?? 'laptop') as keyof typeof DEVICES
+const name = (process.argv[2] ?? 'laptop') as DeviceName
 const device = DEVICES[name]
 if (!device) throw new Error(`Use one of: ${Object.keys(DEVICES).join(', ')}`)
 const base = process.env['MEASURE_URL'] ?? 'http://localhost:4173'
@@ -43,25 +24,7 @@ async function memory(page: Page, session: CDPSession): Promise<string> {
   return `${(usedSize / 1e6).toFixed(0)} MB, ${await page.evaluate(() => window.numbers.at(-1)?.tiles)} tiles`
 }
 
-const browser = await chromium.launch({
-  channel: 'chrome',
-  args: [
-    ...['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--enable-gpu'],
-    // Laptops often have two graphics chips. Chrome takes the weaker one unless it is told otherwise.
-    ...(process.argv.includes('strong')
-      ? ['--use-angle=d3d11', '--force_high_performance_gpu']
-      : []),
-  ],
-})
-const context = await browser.newContext({
-  viewport: { width: device.width, height: device.height },
-  deviceScaleFactor: device.scale,
-  isMobile: device.mobile,
-  hasTouch: device.mobile,
-})
-const page = await context.newPage()
-const session = await context.newCDPSession(page)
-await session.send('Emulation.setCPUThrottlingRate', { rate: device.slower })
+const { browser, page, session } = await openChrome(name, process.argv.includes('strong'))
 const server = await slowServer(base, 20 * MEGABIT, 40)
 
 const start = Date.now()

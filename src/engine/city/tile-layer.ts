@@ -5,8 +5,9 @@ import type { CityFiles } from '@/engine/world/city-index.ts'
 import { TILE_SIZE, tileIndex, tileKey, type PlaceName } from '@/shared/tile.ts'
 import type { TileMeshes } from './build/tile-build.ts'
 import { leafTree, palmTree } from './build/tree-shapes.ts'
+import type { RideData } from '@/engine/ride/ride-data.ts'
 import type { CityLoader } from './loader.ts'
-import { LAYER, onLayers } from './look/layers.ts'
+import { DRAW_ORDER, LAYER, onLayers } from './look/layers.ts'
 import type { TileMask } from './look/tile-mask.ts'
 import { ballAround, boxGeometry, freeMesh, meshGeometry, treeGeometry } from './shapes.ts'
 
@@ -17,19 +18,6 @@ export interface TileMaterials {
   readonly trees: Material
   readonly opening: Material
 }
-
-/**
- * What lies below the ground is drawn first, then the invisible lids, then everything else.
- * The ground is painted from the lowest layer to the highest: the plain, far parks and roads, detailed tiles.
- */
-export const DRAW_ORDER = {
-  below: -3,
-  openings: -2,
-  city: 0,
-  plain: 1,
-  farGround: 2,
-  ground: 3,
-} as const
 
 /** Metres a tile may be further away than needed before it is removed. Without this, it would load and unload in turns. */
 const KEEP_EXTRA = 260
@@ -118,6 +106,21 @@ export class TileLayer {
         }
       }
     }
+  }
+
+  /** Streets and walls of all tiles on screen. */
+  *rideData(): Iterable<RideData> {
+    for (const { data } of this.tiles.values()) yield data.ride
+  }
+
+  /** True when everything within `radius` metres of a place is there. */
+  hasAround(x: number, y: number, radius: number): boolean {
+    for (let tx = tileIndex(x - radius); tx <= tileIndex(x + radius); tx++)
+      for (let ty = tileIndex(y - radius); ty <= tileIndex(y + radius); ty++) {
+        const key = tileKey(tx, ty)
+        if (this.files.tiles.has(key) && !this.tiles.has(key)) return false
+      }
+    return true
   }
 
   /** The highest roof at a world position, or 0 on a street. */

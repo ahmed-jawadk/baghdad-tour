@@ -1,0 +1,210 @@
+/** Everything a motorcycle can stand on or bump into, made by the worker together with the meshes of a tile. */
+import { ROAD_RANK } from '@/config/city.ts'
+import { isDriven, onTileBorder, roadLayer, surfaceHeight } from '@/engine/city/build/ground.ts'
+import {
+  bridgeRailings,
+  CUT_EDGE,
+  DECK_EDGE,
+  openForRoads,
+  RAILING,
+  runs,
+  underpassRailings,
+  type Railing,
+} from '@/engine/city/build/railings.ts'
+import { beside, ribbon, type RibbonStop } from '@/engine/city/build/ribbon.ts'
+import { DECK } from '@/engine/city/build/structures.ts'
+import type { Tree } from '@/engine/world/planting.ts'
+import { at } from '@/shared/outline.ts'
+import type { RoadPiece, Tile } from '@/shared/tile.ts'
+import { buildGrid, type SegmentGrid } from './segment-grid.ts'
+
+/**
+ * One piece of road: x0, y0, x1, y1, height at both ends, half its width and what it is. Then the direction across
+ * which it begins and ends (x and y each), because in a bend two pieces meet at a slanted line, exactly as drawn.
+ */
+export const ROAD_STRIDE = 12
+/** One piece of wall: x0, y0, x1, y1, then foot and top at the first end, foot and top at the second. */
+export const WALL_STRIDE = 8
+
+/** What a piece of road is, as bits in one number. */
+export const ROAD = {
+  /** Asphalt or a paved street, not earth. */
+  firm: 1,
+  /** Has a raised pavement on both sides. */
+  pavement: 2,
+  /** The street above it goes on: a tunnel or an underpass with a ceiling. */
+  covered: 4,
+  /** Not flat: a ramp, a bridge or an underpass. */
+  sloped: 8,
+  /** Traffic goes only from the first end to the second. */
+  oneway: 16,
+  /** Good for starting a ride: a flat street for vehicles. */
+  start: 32,
+  /** Goes below the street and is open above, so there is no other ground here. */
+  sunken: 64,
+} as const
+
+export interface RideData {
+  readonly roads: SegmentGrid
+  readonly walls: SegmentGrid
+}
+
+/** Water stops you at the bank. Lower than any bridge that crosses it. */
+const BANK_TOP = 0.6
+const BANK_PIECE = 3
+/** From high up, a click may be this far away from the street it means. In metres. */
+const FAR_REACH = 100
+const FAR_CELL = 256
+const DEEP = -10
+const TRUNK = 0.16
+/** Up to this height a street still has its pavement. The same as in the pipeline. */
+const LOW = 0.12
+
+/** Subways for people on foot are not drawn, so nobody may fall into one or touch its walls. */
+const isDrawn = (road: RoadPiece): boolean =>
+  isDriven(road) || (road.level >= 0 && !road.heights?.some((height) => height < 0))
+
+export function buildRideData(
+  whole: Tile,
+  trees: readonly Tree[],
+  piers: readonly number[][],
+): RideData {
+  const tile = { ...whole, roads: whole.roads.filter(isDrawn) }
+  const around = [...tile.roads, ...whole.beyond]
+  const walls: number[] = []
+  const wall = (
+    [ax, ay]: readonly [number, number],
+    [bx, by]: readonly [number, number],
+    [lowA, topA]: readonly [number, number],
+    [lowB, topB]: readonly [number, number],
+  ): void => {
+    walls.push(ax, ay, bx, by, lowA, topA, lowB, topB)
+  }
+  for (const { rings, height } of tile.buildings)
+    for (const ring of rings)
+      for (let i = 0; i < ring.length; i += 2)
+        wall(
+          [at(ring, i), at(ring, i + 1)],
+          [at(ring, i + 2), at(ring, i + 3)],
+          [-0.5, height],
+          [-0.5, height],
+        )
+  for (const road of tile.roads) {
+    for (const part of bridgeRailings(road, around))
+      addRun(wall, part, (height) => [height - (road.level > 0 ? DECK : 0.5), height + RAILING])
+    for (const part of underpassRailings(road, around)) addRun(wall, part, () => [0, RAILING])
+    if (road.heights && road.level <= 0) addSides(road, around, wall)
+  }
+  addBanks(tile, around, wall)
+  for (const { x, y } of trees) {
+    wall([x - TRUNK, y], [x + TRUNK, y], [0, 6], [0, 6])
+    wall([x, y - TRUNK], [x, y + TRUNK], [0, 6], [0, 6])
+  }
+  for (const [ax = 0, ay = 0, bx = 0, by = 0, low = 0, top = 0] of piers)
+    wall([ax, ay], [bx, by], [low, top], [low, top])
+
+  return {
+    walls: buildGrid(walls, WALL_STRIDE, () => 1.2),
+    roads: buildGrid(roadItems(tile), ROAD_STRIDE, () => 20),
+  }
+}
+
+type AddWall = (
+  a: readonly [number, number],
+  b: readonly [number, number],
+  heightsA: readonly [number, number],
+  heightsB: readonly [number, number],
+) => void
+
+type Span = readonly [foot: number, top: number]
+
+function addRun(wall: AddWall, { side, stops }: Railing, span: (height: number) => Span): void {
+  stops.slice(1).forEach((b, i) => {
+    const a = stops[i]
+    if (a) wall(beside(a, side), beside(b, side), span(a.height), span(b.height))
+  })
+}
+
+/** The walls inside an underpass or a tunnel, and the sides of a ramp that is higher than a step. */
+function addSides(road: RoadPiece, roads: readonly RoadPiece[], wall: AddWall): void {
+  const inside = (height: number): Span => [
+    height - 1,
+    road.tunnel ? Math.min(-0.1, height + 4.5) : 0.05,
+  ]
+  const ramp = (height: number): Span => [-0.5, height + 0.05]
+  const stops = ribbon(road.points, road.heights)
+  for (const [wanted, edge, span] of [
+    [(h: number) => h < -0.3, CUT_EDGE, inside],
+    [(h: number) => h > 0.3, DECK_EDGE, ramp],
+  ] as const)
+    for (const side of [road.width / 2 + edge, -road.width / 2 - edge])
+      for (const part of openForRoads(road, stops, side, roads))
+        for (const run of runs(part.stops, (stop) => wanted(stop.height)))
+          addRun(wall, { side, stops: run }, span)
+}
+
+/** The edge of the river, canals and ponds, open where a street crosses them. */
+function addBanks(tile: Tile, around: readonly RoadPiece[], wall: AddWall): void {
+  const crossing = around.filter((r) => r.level >= 0)
+  const crossed = (x: number, y: number): boolean =>
+    crossing.some((road) => {
+      const height = surfaceHeight(road, x, y, -DECK_EDGE)
+      return height !== null && height < BANK_TOP + 0.4
+    })
+  for (const { kind, rings } of tile.areas) {
+    if (kind !== 'water') continue
+    for (const ring of rings)
+      for (let i = 0; i < ring.length; i += 2) {
+        const [ax, ay, bx, by] = [at(ring, i), at(ring, i + 1), at(ring, i + 2), at(ring, i + 3)]
+        if ((ax === bx && onTileBorder(ax)) || (ay === by && onTileBorder(ay))) continue
+        const count = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / BANK_PIECE))
+        for (let k = 0; k < count; k++) {
+          const point = (t: number): [number, number] => [ax + (bx - ax) * t, ay + (by - ay) * t]
+          if (crossed(...point((k + 0.5) / count))) continue
+          const span = [DEEP, BANK_TOP] as const
+          wall(point(k / count), point((k + 1) / count), span, span)
+        }
+      }
+  }
+}
+
+/** The direction of travel at a stop, straight across the line where two pieces meet. */
+function forward({ leftX, leftY }: RibbonStop): [number, number] {
+  const length = Math.hypot(leftX, leftY) || 1
+  return [leftY / length, -leftX / length]
+}
+
+/** The main streets of the whole city, so that somebody high above it can point at one. */
+export const buildFarStreets = (overview: Tile): SegmentGrid =>
+  buildGrid(roadItems(overview), ROAD_STRIDE, () => FAR_REACH, FAR_CELL)
+
+function roadItems({ roads }: Tile): number[] {
+  const items: number[] = []
+  for (const road of roads) {
+    const rank = ROAD_RANK[road.kind]
+    const flat = road.heights === null
+    if (flat && road.level !== 0) continue
+    const code =
+      (road.kind === 'path' || road.kind === 'track' ? 0 : ROAD.firm) |
+      (road.tunnel ? ROAD.covered : 0) |
+      (flat ? 0 : ROAD.sloped) |
+      (road.oneway ? ROAD.oneway : 0) |
+      (flat && rank >= ROAD_RANK.street && !road.link && !road.restricted ? ROAD.start : 0)
+    // Wheels must stand on the surface that you see, which lies a few centimetres higher.
+    const lift = roadLayer(road)
+    // On a bridge the deck is a little wider than the road, and so is the floor of an underpass.
+    const half = road.width / 2 + (flat ? 0 : road.level > 0 ? DECK_EDGE : CUT_EDGE)
+    const stops = ribbon(road.points, road.heights)
+    for (let i = 0; i + 1 < stops.length; i++) {
+      const [a, b] = [stops[i], stops[i + 1]]
+      if (!a || !b) continue
+      const [lowest, highest] = [Math.min(a.height, b.height), Math.max(a.height, b.height)]
+      const sunken = lowest < -0.03 && !road.tunnel ? ROAD.sunken : 0
+      const level = road.level === 0 && lowest > -LOW && highest < LOW
+      const pavement = level && rank >= ROAD_RANK.street ? ROAD.pavement : 0
+      items.push(a.x, a.y, b.x, b.y, a.height + lift, b.height + lift, half)
+      items.push(code | sunken | pavement, ...forward(a), ...forward(b))
+    }
+  }
+  return items
+}

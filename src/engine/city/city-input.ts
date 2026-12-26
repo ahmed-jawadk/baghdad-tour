@@ -1,4 +1,5 @@
 import { CAMERA } from '@/config/city.ts'
+import { CLICK } from '@/config/ride.ts'
 
 export interface CityInputActions {
   drag(dx: number, dy: number): void
@@ -8,6 +9,8 @@ export interface CityInputActions {
   walk(right: number, forward: number, turn: number, seconds: number): void
   /** The first time somebody moves the camera. */
   touched(): void
+  /** A short click or tap without moving. `finger` is less exact than a mouse. */
+  click(x: number, y: number, finger: boolean): void
 }
 
 /** Keys by their place on the keyboard, so they also work with an Arabic layout. */
@@ -32,9 +35,13 @@ const ZOOM_KEYS: Readonly<Record<string, number>> = {
 
 /**
  * Mouse: drag to move, right button or Shift to turn, wheel to zoom.
- * Fingers: one to move, two to zoom, turn and tilt.
+ * Fingers: one to move, two to zoom, turn and tilt. A click or tap without moving chooses a place.
  */
 export class CityInput {
+  /** Where the mouse is while no button is pressed, or null. Fingers don't hover. */
+  hover: { readonly x: number; readonly y: number } | null = null
+  /** A button or finger that may still become a click. */
+  private press: { id: number; x: number; y: number; time: number } | null = null
   private readonly pointers = new Map<number, { x: number; y: number }>()
   private readonly held = new Set<string>()
   private readonly stop = new AbortController()
@@ -47,6 +54,8 @@ export class CityInput {
     const options = { signal: this.stop.signal }
     canvas.addEventListener('pointerdown', (event) => this.down(event), options)
     canvas.addEventListener('pointermove', (event) => this.move(event), options)
+    canvas.addEventListener('pointerup', (event) => this.up(event), options)
+    canvas.addEventListener('pointerleave', () => (this.hover = null), options)
     for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
       canvas.addEventListener(name, (event) => this.pointers.delete(event.pointerId), options)
     canvas.addEventListener('contextmenu', (event) => event.preventDefault(), options)
@@ -72,10 +81,36 @@ export class CityInput {
   private down(event: PointerEvent): void {
     this.canvas.setPointerCapture(event.pointerId)
     this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    this.hover = null
+    const { pointerId: id, clientX: x, clientY: y, timeStamp: time } = event
+    // Only one finger or the left button alone can click. Everything else moves the camera.
+    const plain =
+      this.pointers.size === 1 && event.button === 0 && !event.shiftKey && !event.ctrlKey
+    this.press = plain ? { id, x, y, time } : null
     this.actions.touched()
   }
 
+  private up(event: PointerEvent): void {
+    const { press } = this
+    this.press = null
+    if (press?.id !== event.pointerId || event.timeStamp - press.time > CLICK.longest) return
+    const box = this.canvas.getBoundingClientRect()
+    const finger = event.pointerType !== 'mouse'
+    this.actions.click(event.clientX - box.left, event.clientY - box.top, finger)
+  }
+
   private move(event: PointerEvent): void {
+    if (event.pointerType === 'mouse' && event.buttons === 0) {
+      const box = this.canvas.getBoundingClientRect()
+      this.hover = { x: event.clientX - box.left, y: event.clientY - box.top }
+    }
+    if (this.press) {
+      const { mouse, touch } = CLICK.still
+      const way = Math.hypot(event.clientX - this.press.x, event.clientY - this.press.y)
+      if (way > (event.pointerType === 'mouse' ? mouse : touch)) this.press = null
+      // A finger is never quite still. The city only moves once it is clear that this is not a click.
+      else return
+    }
     const last = this.pointers.get(event.pointerId)
     if (!last) return
     const now = { x: event.clientX, y: event.clientY }

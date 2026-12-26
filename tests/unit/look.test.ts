@@ -63,6 +63,8 @@ describe('trees', () => {
     roads: [road],
     buildings: [building([box(20, 60, 30)])],
     areas: [{ kind, name: null, rings: [box(0, 0, 100)] }],
+    pavements: [],
+    beyond: [],
   })
 
   it('stand in parks, but not on paths, on buildings or in water', () => {

@@ -3,6 +3,7 @@ import {
   Object3D,
   ShadowBaseNode,
   Vector2,
+  Vector3,
   type DirectionalLightShadow,
   type NodeBuilder,
 } from 'three/webgpu'
@@ -39,6 +40,8 @@ const WIDEST = 1400
 const TREES_UNTIL = 800
 /** From this distance on you look at the far city, and one wide ring is enough. */
 const HIGH_UP = 1100
+/** The motorcycle has a small shadow picture of its own, because it is the only thing that always moves. */
+const RIDER = { size: 512, reach: 1.5, away: 14, longest: 5 } as const
 /** Ring sizes change in steps of this much. Otherwise every small zoom would draw all shadows again. */
 const SIZE_STEP = 1.3
 
@@ -88,6 +91,7 @@ class ShadowCaster extends Object3D {
  */
 export class ShadowRings extends ShadowBaseNode {
   private readonly rings: readonly Ring[]
+  private readonly rider: Ring
   private readonly waiting = new Set<number>()
   private pause = 0
   private readonly quality: Quality
@@ -98,11 +102,14 @@ export class ShadowRings extends ShadowBaseNode {
     this.rings = Array.from({ length: quality.shadowRings }, (_, i) =>
       createRing(sun, i, quality.shadowSize),
     )
+    this.rider = createRing(sun, 0, RIDER.size)
+    this.rider.caster.shadow.bias = -0.0008
+    this.rider.caster.shadow.normalBias = 0.008
   }
 
   /** The placeholder lights must be part of the scene, otherwise their position is ignored. */
   addTo(parent: Object3D): void {
-    for (const { caster } of this.rings) parent.add(caster, caster.target)
+    for (const { caster } of [...this.rings, this.rider]) parent.add(caster, caster.target)
   }
 
   /** Call this when buildings appear or disappear. */
@@ -132,6 +139,29 @@ export class ShadowRings extends ShadowBaseNode {
     else if (radius < TREES_UNTIL) layers.enable(LAYER.wideShadow)
     if (distance > HIGH_UP) layers.enable(LAYER.highShadow)
     this.draw(ring, x, z, radius)
+  }
+
+  /** Draws the shadow of the motorcycle at this place, or stops drawing it. */
+  followRider(place: Vector3 | null): void {
+    const { caster, middle, radius } = this.rider
+    radius.value = place ? RIDER.longest : 0
+    if (!place) return
+    const { camera } = caster.shadow
+    camera.layers.set(LAYER.rider)
+    if (camera.far !== RIDER.away * 2) {
+      camera.left = camera.bottom = -RIDER.reach
+      camera.right = camera.top = RIDER.reach
+      camera.near = 1
+      camera.far = RIDER.away * 2
+      camera.updateProjectionMatrix()
+    }
+    // Aim at the middle of the rider, not at the wheels.
+    caster.target.position.set(place.x, place.y + 0.85, place.z)
+    caster.position.copy(caster.target.position).addScaledVector(SUN_DIRECTION, RIDER.away)
+    caster.updateMatrixWorld()
+    caster.target.updateMatrixWorld()
+    caster.shadow.needsUpdate = true
+    middle.value.set(place.x, place.z)
   }
 
   private draw({ caster, middle, radius: used }: Ring, x: number, z: number, radius: number): void {
@@ -168,12 +198,16 @@ export class ShadowRings extends ShadowBaseNode {
           light.assign(mix(node, light, smoothstep(radius.mul(0.86), radius, away)))
         })
       }
+      const { middle, radius, node } = this.rider
+      If(positionWorld.xz.distance(middle).lessThan(radius), () => {
+        light.mulAssign(node)
+      })
       return light
     })()
   }
 
   override dispose(): void {
-    for (const { caster, node } of this.rings) {
+    for (const { caster, node } of [...this.rings, this.rider]) {
       caster.removeFromParent()
       caster.target.removeFromParent()
       node.dispose()

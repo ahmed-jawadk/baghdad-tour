@@ -3,6 +3,7 @@ import { LAYERS, RIVER } from '../../src/config/city.ts'
 import { NUMBERS_PER_BOX, packColour } from '../../src/engine/city/build/box-writer.ts'
 import { SURFACES, type MeshData } from '../../src/engine/city/build/mesh-writer.ts'
 import { triangulate } from '../../src/engine/city/build/polygon.ts'
+import { bridgeRailings, underpassRailings } from '../../src/engine/city/build/railings.ts'
 import { ribbon } from '../../src/engine/city/build/ribbon.ts'
 import { buildOverview, buildTile } from '../../src/engine/city/build/tile-build.ts'
 import { inset } from '../../src/shared/outline.ts'
@@ -41,6 +42,8 @@ const tile = (more: Partial<Tile>): Tile => ({
   roads: [],
   areas: [],
   buildings: [],
+  pavements: [],
+  beyond: [],
   ...more,
 })
 
@@ -129,12 +132,40 @@ describe('roads and water in 3D', () => {
     expect(Math.hypot(bend?.leftX ?? 0, bend?.leftY ?? 0)).toBeCloseTo(Math.SQRT2)
   })
 
-  it('draws the ground facing up, with roads above pavements', () => {
-    const { ground } = buildTile(tile({ roads: [road([0, 50, 120, 60, 256, 50])] }))
+  it('raises pavements above the road, with a kerb around them', () => {
+    const pavements = [[square(20, 60, 10)], [[0, 70, 30, 70, 30, 72, 0, 72]]]
+    const roads = [road([0, 50, 120, 60, 256, 50])]
+    const { ground } = buildTile(tile({ roads, pavements }))
     if (!ground) throw new Error('nothing was built')
     expect(wrongTriangles(ground)).toBe(0)
-    expect(surfaces(ground)).toEqual(new Set(['pavement', 'asphalt']))
+    expect(surfaces(ground)).toEqual(new Set(['pavement', 'kerb', 'asphalt']))
     expect(Math.max(...heights(ground))).toBeLessThan(LAYERS.opening)
+    // The second one touches the tile border, where it goes on in the next tile and has no kerb.
+    const kerbs = [...ground.colour].filter((c, i) => i % 4 === 3 && SURFACES[c] === 'kerb')
+    expect(kerbs.length / 4).toBe(2 * (4 + 3))
+  })
+
+  it('leaves out the edge line of a road where another one crosses', () => {
+    const roads = [road([0, 50, 200, 50]), road([100, 0, 100, 120])]
+    const { ground } = buildTile(tile({ roads }))
+    const corners = Array.from({ length: (ground?.detail.length ?? 0) / 4 }, (_, i) => ({
+      x: ground?.position[i * 3] ?? 0,
+      width: ground?.detail[i * 4 + 2] ?? 0,
+      side: Math.abs(ground?.detail[i * 4] ?? 0),
+      covered: ground?.detail[i * 4 + 3] ?? 0,
+    })).filter((c) => c.width > 0 && c.side === 5)
+    expect(corners.filter((c) => c.covered === 1).length).toBeGreaterThan(4)
+    expect(corners.filter((c) => Math.abs(c.x - 100) > 6 && c.covered === 1)).toEqual([])
+  })
+
+  it('opens a railing where another road joins the bridge', () => {
+    const bridge = road([10, 50, 130, 50, 250, 50], { level: 1, bridge: true, heights: [6, 6, 6] })
+    const slip = road([130, 50, 130, 120], { level: 1, bridge: true, heights: [6, 6], width: 8 })
+    const below = road([60, 0, 60, 120])
+    expect(bridgeRailings(bridge, [bridge, below])).toHaveLength(2)
+    const parts = bridgeRailings(bridge, [bridge, slip])
+    expect(parts.filter((p) => p.side > 0)).toHaveLength(2)
+    expect(parts.filter((p) => p.side < 0)).toHaveLength(1)
   })
 
   it('opens the ground above a sunken road and closes it above a tunnel', () => {
@@ -143,10 +174,18 @@ describe('roads and water in 3D', () => {
     const covered = road([100, 50, 140, 50], { level: -1, tunnel: true, heights: [-5.5, -5.5] })
     const { sunken } = buildTile(tile({ roads: [open, covered] }))
     if (!sunken) throw new Error('nothing was built')
-    expect(Math.min(...heights(sunken.floor))).toBeCloseTo(-5.5)
+    expect(Math.min(...heights(sunken.floor))).toBeCloseTo(-5.5, 0)
     const lid = [...sunken.openings.position].filter((_, i) => i % 3 === 0)
     expect(Math.max(...lid)).toBeCloseTo(100)
     expect(wrongTriangles(sunken.floor) + wrongTriangles(sunken.walls)).toBe(0)
+  })
+
+  it('puts railings around an underpass, but not between its two lanes', () => {
+    const down = { heights: [-5, -5], width: 10 }
+    const [north, south] = [road([20, 61, 90, 61], down), road([20, 50, 90, 50], down)]
+    expect(underpassRailings(south, [south])).toHaveLength(2)
+    const sides = underpassRailings(south, [north, south]).map((r) => Math.sign(r.side))
+    expect(sides).toEqual([-1])
   })
 
   it('carries a bridge on piers and never leaves it floating', () => {

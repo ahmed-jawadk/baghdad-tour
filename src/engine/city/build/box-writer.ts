@@ -39,6 +39,29 @@ export class BoxWriter {
     this.numbers.push(packColour(colour))
   }
 
+  /** The four walls of every box in world metres: x0, y0, x1, y1, foot and top. */
+  get outlines(): number[][] {
+    const walls: number[][] = []
+    for (let i = 0; i < this.numbers.length; i += NUMBERS_PER_BOX) {
+      const [px = 0, pz = 0, length = 0, depth = 0, bottom = 0, height = 0, turn = 0] =
+        this.numbers.slice(i, i + NUMBERS_PER_BOX)
+      const [c, s] = [Math.cos(turn), Math.sin(turn)]
+      const corners = [
+        [-1, -1],
+        [1, -1],
+        [1, 1],
+        [-1, 1],
+      ].map(([p = 0, q = 0]) => {
+        const [along, across] = [(p * length) / 2, (q * depth) / 2]
+        return [px + this.x0 + c * along - s * across, this.y0 - pz + s * along + c * across]
+      })
+      corners.forEach((corner, k) =>
+        walls.push([...corner, ...(corners[(k + 1) % 4] ?? corner), bottom, bottom + height]),
+      )
+    }
+    return walls
+  }
+
   finish(): Float32Array<ArrayBuffer> {
     return new Float32Array(this.numbers)
   }

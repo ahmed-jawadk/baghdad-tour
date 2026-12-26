@@ -122,12 +122,13 @@ export const LAYERS = {
   /** Everything flat outside the detailed tiles. Those layers are kept apart by drawing order, not by height. */
   far: 0.012,
   areas: 0.025,
-  pavement: 0.045,
   roads: 0.06,
   /** Roads of one class get slightly different heights, so crossings don't flicker. */
   roadStep: 0.004,
+  /** The top of a raised pavement: one step up from the street. */
+  pavement: 0.17,
   /** Above everything flat: the invisible lid that opens the ground above the river and sunken roads. */
-  opening: 0.13,
+  opening: 0.185,
 } as const
 
 export const RIVER = { level: -4.6, bank: 7, narrow: 0.32 } as const
@@ -138,6 +139,7 @@ export const GROUND_COLOURS = {
   landDry: '#bbae98',
   built: '#aca08e',
   pavement: '#b4ab9d',
+  kerb: '#c9c2b4',
   asphalt: '#57534f',
   street: '#6d665e',
   dirt: '#a18e72',

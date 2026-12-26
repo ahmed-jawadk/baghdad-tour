@@ -4,10 +4,12 @@ import { CHUNK_SIZE, type FarBox, type FarChunk } from '@/shared/far.ts'
 import { TILE_SIZE, type AreaPiece, type PlaceName, type Tile } from '@/shared/tile.ts'
 import { BoxWriter, NUMBERS_PER_BOX } from './box-writer.ts'
 import { BuildingBuilder } from './buildings.ts'
-import { addAreas, addRoads, onTileBorder } from './ground.ts'
+import { addAreas, addPavements, addRoads, onTileBorder } from './ground.ts'
 import { buffersOf, MeshWriter, type MeshData } from './mesh-writer.ts'
 import { addBridges, addSunken } from './structures.ts'
 import { buildWater, type WaterMeshes } from './water.ts'
+import { buildRideData, type RideData } from '@/engine/ride/ride-data.ts'
+import { buffersOfGrid } from '@/engine/ride/segment-grid.ts'
 
 /** Outlines and heights of buildings, so the camera can stay out of them. */
 export interface Footprints {
@@ -42,6 +44,8 @@ export interface TileMeshes {
   readonly palms: Float32Array<ArrayBuffer>
   readonly footprints: Footprints
   readonly streets: readonly NamedStreet[]
+  /** Streets and walls for the motorcycle. */
+  readonly ride: RideData
 }
 
 const finish = (mesh: MeshWriter): MeshData | null => (mesh.empty ? null : mesh.finish())
@@ -53,11 +57,13 @@ export function buildTile(tile: Tile): TileMeshes {
   const [x0, y0] = [tile.tx * TILE_SIZE, tile.ty * TILE_SIZE]
   const writer = (): MeshWriter => new MeshWriter(x0, y0)
 
+  /** Everything that a wall or a line may have to open for. */
+  const around = [...tile.roads, ...tile.beyond]
   const buildings = writer()
   const boxes = new BoxWriter(x0, y0)
   const piers = new BoxWriter(x0, y0)
   new BuildingBuilder(tile, buildings, boxes).buildAll()
-  addBridges(buildings, piers, tile)
+  addBridges(buildings, piers, tile, around)
 
   const ground = writer()
   addAreas(
@@ -65,10 +71,11 @@ export function buildTile(tile: Tile): TileMeshes {
     tile.areas.filter((a) => a.kind !== 'water' || isPond(a)),
     LAYERS.areas,
   )
-  addRoads(ground, tile.roads, true)
+  addRoads(ground, tile.roads, around)
+  addPavements(ground, tile.pavements)
 
-  const sunken = { floor: writer(), walls: writer(), openings: writer() }
-  addSunken(sunken, tile.roads)
+  const sunken = { floor: writer(), walls: writer(), openings: writer(), railings: buildings }
+  addSunken(sunken, tile.roads, around)
 
   const trees = [...plantTrees(tile), ...plantStreetTrees(tile)]
   const placed = (palm: boolean): Float32Array<ArrayBuffer> =>
@@ -94,6 +101,7 @@ export function buildTile(tile: Tile): TileMeshes {
     trees: placed(false),
     palms: placed(true),
     footprints: footprintsOf(tile),
+    ride: buildRideData(tile, trees, piers.outlines),
     streets: tile.roads.flatMap(({ name, points, width, level }) =>
       name && level >= 0 ? [{ name, points, width }] : [],
     ),
@@ -127,7 +135,7 @@ export function buildOverview(overview: Tile): OverviewMeshes {
     overview.areas.filter((a) => a.kind !== 'water'),
     LAYERS.far,
   )
-  addRoads(ground, overview.roads, false)
+  addRoads(ground, overview.roads, null)
   return { ground: ground.finish(), water: buildWater(overview.areas) }
 }
 
@@ -165,5 +173,7 @@ export function buffersOfTile(tile: TileMeshes): ArrayBuffer[] {
     tile.footprints.heights.buffer,
     tile.footprints.starts.buffer,
     tile.footprints.points.buffer,
+    ...buffersOfGrid(tile.ride.roads),
+    ...buffersOfGrid(tile.ride.walls),
   ]
 }
