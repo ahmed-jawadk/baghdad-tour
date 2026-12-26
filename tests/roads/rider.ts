@@ -7,7 +7,7 @@ import { gunzipSync } from 'node:zlib'
 import { expect } from 'vitest'
 import { STEP } from '../../src/config/ride.ts'
 import { isDriven } from '../../src/engine/city/build/ground.ts'
-import { buildTile } from '../../src/engine/city/build/tile-build.ts'
+import { buildRide } from '../../src/engine/city/build/tile-build.ts'
 import { Motorcycle, standing, type BikeState } from '../../src/engine/ride/motorcycle.ts'
 import type { RideData } from '../../src/engine/ride/ride-data.ts'
 import { CityTerrain } from '../../src/engine/ride/terrain.ts'
@@ -22,12 +22,16 @@ const keys = manifest.tiles.flatMap((run) =>
 )
 export const open = (key: string) => decodeTile(gunzipSync(readFileSync(fileOf(key))))
 
+/** The roads are sorted by place, so tiles that were not needed for a while will not be needed again. */
+const REMEMBERED = 400
 const built = new Map<string, RideData | null>()
 export function ground(key: string): RideData | null {
   let data = built.get(key)
   if (data === undefined) {
-    data = existsSync(fileOf(key)) ? buildTile(open(key)).ride : null
+    data = existsSync(fileOf(key)) ? buildRide(open(key)) : null
     built.set(key, data)
+    const [oldest] = built.keys()
+    if (built.size > REMEMBERED && oldest !== undefined) built.delete(oldest)
   }
   return data
 }
@@ -82,6 +86,13 @@ const lengthOf = ({ points }: RoadPiece): number => {
 export const roads = keys.flatMap((key) =>
   open(key).roads.filter((r) => isDriven(r) && r.width >= 3 && lengthOf(r) > 15),
 )
+
+/** Every bridge, ramp and underpass. In two halves, north and south, because test files run at the same time. */
+export function sloped(half: 'south' | 'north'): RoadPiece[] {
+  const all = roads.filter((road) => road.heights)
+  const middle = Math.ceil(all.length / 2)
+  return half === 'south' ? all.slice(0, middle) : all.slice(middle)
+}
 
 /** Rides all of them and fails when more than this share is blocked. */
 export function report(list: readonly RoadPiece[], most: number): void {
