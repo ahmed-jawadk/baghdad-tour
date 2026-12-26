@@ -1,6 +1,6 @@
 # Architecture
 
-Status: data pipeline and 2D map built in Phase 1, the rest is planned. Versions are pinned in `package.json`.
+Status: data pipeline and flat map (Phase 1) and the 3D city with a free camera (Phase 2) are built, the rest is planned. Versions are pinned in `package.json`.
 
 ## Stack
 
@@ -8,13 +8,15 @@ Status: data pipeline and 2D map built in Phase 1, the rest is planned. Versions
 |---|---|---|
 | UI | Vue, Pinia, vue-i18n | 3.5.48, 4.1.1, 11.6.0 |
 | Build and styles | Vite, Tailwind CSS, TypeScript strict | 8.4.6, 4.3.5, 6.0.3 |
-| 3D | Three.js `WebGPURenderer` | 0.188.0 |
+| 3D | Three.js `WebGPURenderer`, earcut (divides shapes into triangles) | 0.188.0, 3.3.0 |
 | Tests | Vitest, Playwright | 5.1.2, 1.66.1 |
 | Offline data tools | TypeScript run directly by Node 24, with DuckDB | 2.0.1 |
 
 TypeScript stays on 6.0 because typescript-eslint does not support version 7 yet.
 
-**Renderer.** `WebGPURenderer` uses WebGPU when the browser has it and otherwise falls back to WebGL 2 by itself. A `?renderer=webgl` switch (the `forceWebGL` option) lets us test both in every phase. Chrome on Android supports WebGPU on Android 12+ with Qualcomm GPUs ([web.dev](https://web.dev/blog/webgpu-supported-major-browsers)), so the Galaxy S25 Ultra should get it. To be tested in Phase 2.
+**Renderer.** `WebGPURenderer` uses WebGPU when the browser has it and otherwise falls back to WebGL 2 by itself. A `?renderer=webgl` switch (the `forceWebGL` option) lets us test both in every phase. Chrome on Android supports WebGPU on Android 12+ with Qualcomm GPUs ([web.dev](https://web.dev/blog/webgpu-supported-major-browsers)), so the Galaxy S25 Ultra should get it. Both ways draw the same picture on the laptop. The phone itself is still to be tested by the owner, with `npm run phone`.
+
+**Two graphics chips.** On many laptops Chrome uses the weaker built-in chip, and a page can't change that. So the game measures its own speed and adapts: first a softer picture, then a smaller detailed area (`smoothness.ts`).
 
 **No physics engine.** The motorcycle needs ground height, walls, kerbs and simple car contact. A small custom controller does that, downloads less and is easier to tune. Rapier stays as a fallback if Phase 3 proves us wrong.
 
@@ -39,23 +41,40 @@ public/world/ (made offline by data-pipeline/)
 
 - The pipeline projects latitude and longitude to metres using UTM zone 38N, the standard metre grid for this part of Iraq.
 - The world origin (0, 0) is Tahrir Square.
-- Graphics cards lose precision far from the origin, so each tile stores positions relative to its own corner, and the engine keeps the rider near zero.
+- Graphics cards lose precision far from the origin, so each tile stores positions relative to its own corner. The error is about 1 mm at 10 km from Tahrir. Phase 3 should move the origin along with the rider.
+- In the 3D world, up is y and north is −z. `mesh-writer.ts` and `box-writer.ts` do that change, and nothing else has to know.
 
 ## Tiles
 
 A **tile** is a square piece of the city that loads on its own.
 
-| Ring | Distance (starting value) | Content |
+| Ring | Distance on a laptop, on a phone | Content |
 |---|---|---|
-| Near | 0–300 m | Full facades, props, people, traffic |
-| Middle | 300 m – 1.2 km | Simple facades, trees as flat images |
-| Far city | to the horizon | One light merged model per large tile, always loaded |
+| Near | up to 1.3 km, 750 m | Walls with windows, roofs, balconies, water tanks, trees, roads, pavements, bridges, underpasses |
+| Far | up to 7 km, 3.6 km | Every building as one box, main roads, river, parks. Far squares leave out small buildings |
+| Horizon | everything | One plain, coloured by how built up the city is, in dusty air |
+
+People, traffic and richer facades join the near ring in later phases.
 
 - Near tiles are 256 m wide. Far tiles are about 2 km.
-- A tile holds compact data (outlines, heights, facade rule, seed), not finished 3D models. Workers build the geometry, so downloads stay small.
+- A tile holds compact data (outlines, heights, kind), not finished 3D models. Workers build the geometry in 10 to 30 ms per tile, so downloads stay small.
+- **Handover.** A tiny picture has one pixel for each tile and says whether its detailed version is on screen (`tile-mask.ts`). The graphics card hides exactly those far boxes, so there is never a gap or a double building.
 - All files live in a folder named after their content, so browsers can cache them for good. `manifest.json` says which folder is current.
-- Measured: 9,944 tiles, 15.4 MB in total, 8.1 KB for the largest.
-- Roads carry a level (tunnel, ground, bridge). Tahrir Square needs this first, because roads pass under it.
+- Measured: 9,944 near tiles, 15.5 MB in total, 8.2 KB for the largest. 185 far squares, 6.2 MB in total.
+- Roads carry a level (tunnel, ground, bridge) and, where they are not flat, a height for every point. The map only knows "above" or "below", so `data-pipeline/lib/elevation.ts` works out ramps for the whole network at once. No road is steeper than 20%.
+
+## How a picture is made (`src/engine/city/`)
+
+1. **Below the ground first:** river, banks, sunken roads and bridge piers.
+2. **Openings:** invisible lids that only tell the graphics card "something is already here".
+3. **City, then ground.** The ground leaves the openings out, so you look down into the river bed and the underpass. No shape has to be cut.
+4. **The ground is painted in order:** the plain, then far parks and roads, then detailed tiles. The plain and the far ground don't write their depth (how far away each pixel is), because they are only millimetres apart and the graphics card can't measure that precisely over 60 km. Before this, parks flickered while zooming.
+
+- **Windows are not geometry.** The shader works out for every pixel whether it sees the wall, the side of an opening or the glass behind it, and whether the sun reaches it.
+- **Shadows** come in rings around the point you look at. The city stands still, so a ring is drawn again only when you have moved far enough.
+- **Shaders are prepared in the background** when the game starts. Otherwise the first picture freezes for seconds.
+- **Freeing memory:** always remove a mesh with `freeMesh()`. Three.js otherwise keeps every tile you ever visited.
+- **Still objects:** materials wrapped in `standsStill()` are prepared once instead of in every picture.
 
 ## Buildings
 
@@ -76,4 +95,4 @@ The reference site averaged 117 FPS on this laptop but was still loading at 27 s
 
 ## Checks on every phase
 
-Unit tests (projection, road graph, tiles), one Playwright smoke test, and a scripted ride that records FPS, draw calls, memory and download size.
+Unit tests, browser tests on desktop and phone size with WebGPU and WebGL 2, and `npm run measure`: a first visit at 20 Mbps and a flight over the city that records FPS, draw calls, memory and download size.

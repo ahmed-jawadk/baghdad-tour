@@ -1,8 +1,8 @@
 # Progress
 
-**Current phase:** 1, Foundation and data pipeline. The map now looks like the city from above. The owner is reviewing the code, so Phase 1 is **uncommitted on purpose** on branch `phase-1`. Don't commit until the owner says so.
-**Done:** Phase 0 (tag `phase-0`).
-**Next:** Phase 2, First 3D city. Don't start without approval.
+**Current phase:** 3, Motorcycle, on branch `phase-3`. Approved by the owner on 2026-12-26.
+**Done:** Phase 0 (tag `phase-0`), Phase 1 (tag `phase-1-approved`), Phase 2 (tag `phase-2-approved`). The tags have a longer name because branches are called `phase-1` and `phase-2`.
+**Next:** Phase 4a, Facade kit. Don't start without approval.
 
 ## Decisions by the owner
 - Start at ساحة التحرير (Tahrir Square).
@@ -30,9 +30,14 @@
 - Two builds from the same map give the same city, but the build name differs because items are stored in a different order. Fix before launch, so players don't download unchanged tiles again.
 - Monument copyright: the owner accepted the risk on 2026-12-26. Look again if the game ever earns money.
 - Blender is not installed. Needed by Phase 5.
-- WebGPU needs HTTPS on a phone, so Phase 2 needs a way to test on the S25 Ultra.
+- The S25 Ultra is not tested yet. `npm run phone` gives a secure address for it. Ask the owner for the numbers that `?measure` shows.
+- Speed on the laptop's built-in graphics chip is not measured. Chrome uses that chip by default.
+- Names to decide: شارع خير الله طلفاح, its bridge, and سيوف القادسية.
+- Positions are calculated from Tahrir, with an error of about 1 mm at 10 km. Move the origin with the rider in Phase 3.
 
 ## Log
 - 2026-12-26: Phase 0. Reference played, data compared, research written.
 - 2026-12-26: Phase 1. Data pipeline, tile format, 2D map in Arabic and English, tests.
 - 2026-12-26: Phase 1, owner's changes. Realistic view from above, simpler interface, جسر الوليد.
+- 2026-12-26: Phase 2. The city in 3D with a free camera, river, bridges, underpass, shadows and far city. Leaflet was looked at: it only displays maps, and its map is OpenStreetMap, which we already use.
+- 2026-12-26: Phase 2, owner's review. Fixed: flickering parks, banks across the Tigris, trees in lakes. The city files were built again.
