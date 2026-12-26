@@ -7,5 +7,14 @@ Every outside asset is recorded here before it is used.
 | Streets, places, hand-drawn buildings | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | ODbL | Map data |
 | Building shapes | [Overture Maps Foundation](https://overturemaps.org/), including Microsoft ML Buildings | ODbL | Map data |
 | Administrative borders | Iraq Central Statistics Office, [OCHA](https://data.humdata.org/dataset/cod-ab-irq) | CC BY-IGO | Research only |
+| Font: IBM Plex Sans Arabic | IBM | SIL Open Font License 1.1 | Interface and map |
 
-No models, textures, sounds or photos have been added yet.
+## Looked at, not included
+
+| What | Author | Licence | Used for |
+|---|---|---|---|
+| [Tahrir Square from above, 2019](https://commons.wikimedia.org/wiki/File:Tahrir_Square_Saha_Eltahrer.jpg) | Laeth Esam | CC BY-SA 4.0 | Roof, wall, asphalt and tree colours |
+| [Freedom Monument, 2025](https://commons.wikimedia.org/wiki/File:1_Liberation_Square_01.jpg) | Ayat Jaryan | Public domain | Shape and stone colour, for Phase 5 |
+| [Tahrir Square, 1965 postcard](https://commons.wikimedia.org/wiki/File:%D8%B3%D8%A7%D8%AD%D8%A9_%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1_1965.jpg) | Unknown | Public domain | How the garden looked |
+
+All opened on 2026-12-26 from the [Arabic Wikipedia article](https://ar.wikipedia.org/wiki/%D8%B3%D8%A7%D8%AD%D8%A9_%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1_(%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF)). No models, textures, sounds or photos have been added to the game yet.

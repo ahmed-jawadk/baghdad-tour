@@ -1,6 +1,6 @@
 # Map data: what we have and what we choose
 
-Measured on 2026-12-26. Repeat with `node data-pipeline/coverage/compare.mjs`.
+Measured on 2026-12-26 with scripts that are kept in the git tag `phase-0`.
 Sources: [Geofabrik Iraq extract](https://download.geofabrik.de/asia/iraq.html) (OpenStreetMap) and [Overture Maps](https://docs.overturemaps.org/) release 2026-12-16.0.
 
 ## Coverage in nine areas
@@ -38,6 +38,18 @@ Overture here is 44,227 OSM buildings plus 1,443,977 shapes that Microsoft detec
 2. **Buildings where people drew them:** OSM shapes, used as they are.
 3. **Buildings elsewhere:** cut each street block into plots that face the street. Use the machine shapes only as a guide to plot size, density and empty land.
 4. **Heights:** use OSM where present. Otherwise estimate from district, street type and plot size, and store `heightSource: "estimated"` in the tile.
-5. **Unnamed streets:** show the neighbourhood. Codes such as `107-39` (mahalla-street) are real addresses, so we show them as محلة 107، شارع 39 once the format is confirmed in Phase 1. We never invent a name.
+5. **Unnamed streets:** show the neighbourhood. Codes such as `107-39` (mahalla-street) are real addresses, so we show them as محلة 107، شارع 39. Phase 1 confirmed the format against the municipality lists. We never invent a name.
+
+## Result after Phase 1
+
+![Blue: drawn by people. Tan: our plots. Purple: large buildings found by computer.](img/plots.png)
+
+| | Count |
+|---|---:|
+| Buildings drawn by people | 39,017 |
+| Plots we made | 655,201 |
+| Buildings found by computer | 112,599 |
+
+Heights are estimated for more than 99% of them.
 
 Google Maps and Google Earth are not used. Everything shipped from these sources stays under ODbL and carries "© OpenStreetMap contributors".

@@ -1,18 +1,18 @@
 # Architecture
 
-Status: proposed in Phase 0. Versions checked on npm on 2026-12-26.
+Status: data pipeline and 2D map built in Phase 1, the rest is planned. Versions are pinned in `package.json`.
 
 ## Stack
 
 | Part | Choice | Version |
 |---|---|---|
 | UI | Vue, Pinia, vue-i18n | 3.5.48, 4.1.1, 11.6.0 |
-| Build and styles | Vite, Tailwind CSS, TypeScript strict | 8.4.6, 4.3.5, 7.1.2 |
+| Build and styles | Vite, Tailwind CSS, TypeScript strict | 8.4.6, 4.3.5, 6.0.3 |
 | 3D | Three.js `WebGPURenderer` | 0.188.0 |
 | Tests | Vitest, Playwright | 5.1.2, 1.66.1 |
-| Offline data tools | Node scripts with DuckDB | already in use in `data-pipeline/coverage` |
+| Offline data tools | TypeScript run directly by Node 24, with DuckDB | 2.0.1 |
 
-Versions are pinned exactly in Phase 1, after checking that the tools support TypeScript 7.
+TypeScript stays on 6.0 because typescript-eslint does not support version 7 yet.
 
 **Renderer.** `WebGPURenderer` uses WebGPU when the browser has it and otherwise falls back to WebGL 2 by itself. A `?renderer=webgl` switch (the `forceWebGL` option) lets us test both in every phase. Chrome on Android supports WebGPU on Android 12+ with Qualcomm GPUs ([web.dev](https://web.dev/blog/webgpu-supported-major-browsers)), so the Galaxy S25 Ultra should get it. To be tested in Phase 2.
 
@@ -53,7 +53,8 @@ A **tile** is a square piece of the city that loads on its own.
 
 - Near tiles are 256 m wide. Far tiles are about 2 km.
 - A tile holds compact data (outlines, heights, facade rule, seed), not finished 3D models. Workers build the geometry, so downloads stay small.
-- `manifest.json` lists tiles with a content hash, so browsers can cache them for good.
+- All files live in a folder named after their content, so browsers can cache them for good. `manifest.json` says which folder is current.
+- Measured: 9,944 tiles, 15.4 MB in total, 8.1 KB for the largest.
 - Roads carry a level (tunnel, ground, bridge). Tahrir Square needs this first, because roads pass under it.
 
 ## Buildings

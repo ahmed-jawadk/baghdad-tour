@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest'
+import { decodeTile, encodeTile, TILE_SIZE, type Tile } from '../../src/shared/tile.ts'
+
+const tahrir = { ar: 'ساحة التحرير', en: 'Tahrir Square' }
+const tile: Tile = {
+  tx: -8,
+  ty: 5,
+  roads: [
+    {
+      kind: 'primary',
+      oneway: true,
+      bridge: false,
+      tunnel: true,
+      link: false,
+      restricted: false,
+      level: -1,
+      width: 10.5,
+      name: tahrir,
+      points: [-2048, 1280, -2000.05, 1300.5, -1792, 1536],
+    },
+    {
+      kind: 'path',
+      oneway: false,
+      bridge: true,
+      tunnel: false,
+      link: true,
+      restricted: true,
+      level: 2,
+      width: 2,
+      name: null,
+      points: [-1900, 1400, -1899.95, 1400],
+    },
+  ],
+  areas: [
+    {
+      kind: 'park',
+      name: { ar: 'حديقة الأمة', en: '' },
+      rings: [
+        [-2000, 1300, -1900, 1300, -1900, 1400],
+        [-1950, 1310, -1940, 1310, -1940, 1320],
+      ],
+    },
+  ],
+  buildings: [
+    {
+      kind: 'house',
+      source: 'plot',
+      height: 7.7,
+      heightEstimated: true,
+      name: null,
+      rings: [[-2010.5, 1290.25, -2000, 1290, -2000, 1300]],
+    },
+    {
+      kind: 'civic',
+      source: 'traced',
+      height: 171.9,
+      heightEstimated: false,
+      name: tahrir,
+      rings: [[-1800, 1500, -1790, 1500, -1790, 1540]],
+    },
+  ],
+}
+
+describe('tile format', () => {
+  it('gives back exactly what went in', () => {
+    expect(decodeTile(encodeTile(tile))).toEqual(tile)
+  })
+
+  it('handles an empty tile far from the centre', () => {
+    const empty: Tile = { tx: -83, ty: 53, roads: [], areas: [], buildings: [] }
+    expect(decodeTile(encodeTile(empty))).toEqual(empty)
+  })
+
+  it('stores each name once', () => {
+    const [road] = tile.roads
+    if (!road) throw new Error('missing road')
+    const one = encodeTile({ ...tile, roads: [road] }).length
+    const two = encodeTile({ ...tile, roads: [road, road] }).length
+    expect(two - one).toBeLessThan(25)
+  })
+
+  it('refuses damaged data', () => {
+    const bytes = encodeTile(tile)
+    expect(() => decodeTile(bytes.slice(0, -3))).toThrow()
+    expect(() => decodeTile(new Uint8Array([99, 0, 0]))).toThrow('not supported')
+  })
+
+  it('keeps points on a tile border exactly on it', () => {
+    const [road] = decodeTile(encodeTile(tile)).roads
+    expect((road?.points[0] ?? 1) % TILE_SIZE).toBe(-0)
+  })
+})

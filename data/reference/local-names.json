@@ -1,0 +1,12 @@
+{
+  "about": "Names that replace the one in OpenStreetMap. Confirmed by the project owner, who lives in Baghdad. The English name stays empty until a source gives one.",
+  "roads": [
+    {
+      "ids": [4391132, 528231627],
+      "ar": "جسر الوليد",
+      "en": "",
+      "where": "Motorway bridge in the south, 33.2379, 44.3752",
+      "source": "Project owner, 2026-12-26. No online source found."
+    }
+  ]
+}

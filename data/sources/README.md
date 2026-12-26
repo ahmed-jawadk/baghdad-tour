@@ -1,12 +1,13 @@
 # Raw map data
 
-This folder is git-ignored because the files are large. Everything here can be downloaded again.
+This folder is git-ignored because the files are large. `npm run data:download` gets everything again. To get a newer map, delete the file first.
 
-| Folder | What | Version | Licence | How to get it |
-|---|---|---|---|---|
-| `osm/iraq-latest.osm.pbf` | OpenStreetMap, all Iraq (94 MB) | Geofabrik, 2026-12-26 | ODbL | <https://download.geofabrik.de/asia/iraq-latest.osm.pbf> |
-| `osm/osm-*.parquet` | Baghdad cut from the file above | same | ODbL | `node data-pipeline/coverage/extract-osm.mjs` |
-| `overture/baghdad-buildings.parquet` | Overture building shapes | 2026-12-16.0 | ODbL | `node data-pipeline/coverage/fetch-overture.mjs` |
-| `hdx/` | Official governorate, qadha and nahiya borders | COD-AB Iraq, reviewed 2024-12-19 | CC BY-IGO | <https://data.humdata.org/dataset/cod-ab-irq> |
+| File | What | Version | Licence |
+|---|---|---|---|
+| `osm/iraq-latest.osm.pbf` | [OpenStreetMap, all Iraq](https://download.geofabrik.de/asia/iraq.html) | 2026-12-26 | ODbL |
+| `overture/baghdad-buildings.parquet` | [Overture](https://docs.overturemaps.org/) buildings around Baghdad | 2026-12-16.0 | ODbL |
+| `work/` | Our working database, made by `npm run data:build` | | |
 
-Run `npm install` in `data-pipeline/coverage` first. Area covered: 33.13–33.48 N, 44.18–44.62 E.
+Area covered: 33.13–33.48 N, 44.18–44.62 E.
+
+The official borders from [OCHA](https://data.humdata.org/dataset/cod-ab-irq) (CC BY-IGO) were used for research in Phase 0. The game doesn't use them.

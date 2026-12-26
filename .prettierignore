@@ -1,0 +1,8 @@
+dist
+public/world
+data
+docs
+*.md
+package-lock.json
+test-results
+playwright-report

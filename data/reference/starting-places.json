@@ -1,0 +1,30 @@
+{
+  "about": "Positions come from OpenStreetMap. 'hood' means the middle of that neighbourhood. The build moves each one to the nearest real junction.",
+  "places": [
+    { "id": "tahrir", "ar": "ساحة التحرير", "en": "Tahrir Square", "lat": 33.3278, "lon": 44.4087, "default": true },
+    { "id": "mutanabbi", "ar": "شارع المتنبي", "en": "Al-Mutanabbi Street", "lat": 33.3404, "lon": 44.3882 },
+    { "id": "maidan", "ar": "ساحة الميدان", "en": "Al-Maidan Square", "lat": 33.3442, "lon": 44.3853 },
+    { "id": "rusafi", "ar": "ساحة الرصافي", "en": "Al-Rusafi Square", "lat": 33.3413, "lon": 44.3911 },
+    { "id": "firdos", "ar": "ساحة الفردوس", "en": "Al-Firdos Square", "lat": 33.3145, "lon": 44.4195 },
+    { "id": "abu-nuwas", "ar": "شارع أبي نواس", "en": "Abu Nuwas Street", "lat": 33.3154, "lon": 44.4165 },
+    { "id": "adhamiyah", "ar": "الأعظمية", "en": "Al-Adhamiyah", "lat": 33.3717, "lon": 44.359 },
+    { "id": "qahira", "ar": "حي القاهرة", "en": "Hayy Al-Qahira", "hood": "حي القاهرة" },
+    { "id": "ur", "ar": "حي أور", "en": "Hayy Ur", "hood": "حي اور" },
+    { "id": "sadr", "ar": "مدينة الصدر", "en": "Sadr City", "lat": 33.386, "lon": 44.459 },
+    { "id": "jamila", "ar": "جميلة", "en": "Jamila", "hood": "حي جميلة" },
+    { "id": "new-baghdad", "ar": "بغداد الجديدة", "en": "New Baghdad", "hood": "بغداد الجديدة" },
+    { "id": "shaheed", "ar": "نصب الشهيد", "en": "Al-Shaheed Monument", "lat": 33.3429, "lon": 44.4474 },
+    { "id": "kahramana", "ar": "ساحة كهرمانة", "en": "Kahramana Square", "lat": 33.3114, "lon": 44.4241 },
+    { "id": "jadriya", "ar": "الجادرية", "en": "Al-Jadriya", "hood": "الجامعة" },
+    { "id": "zafaraniya", "ar": "الزعفرانية", "en": "Al-Za'franiya", "hood": "حي الزعفرانية" },
+    { "id": "iraq-museum", "ar": "المتحف العراقي", "en": "Iraq Museum", "lat": 33.3282, "lon": 44.385 },
+    { "id": "old-karkh", "ar": "الكرخ القديمة", "en": "Old Karkh", "hood": "حي الكرخ" },
+    { "id": "kadhimiya", "ar": "الكاظمية", "en": "Al-Kadhimiya", "lat": 33.3795, "lon": 44.3405 },
+    { "id": "hurriya", "ar": "الحرية", "en": "Al-Hurriya", "hood": "الحرية" },
+    { "id": "mansour", "ar": "المنصور", "en": "Al-Mansour", "lat": 33.3195, "lon": 44.3521 },
+    { "id": "yarmouk", "ar": "اليرموك", "en": "Al-Yarmouk", "hood": "اليرموك" },
+    { "id": "jihad", "ar": "حي الجهاد", "en": "Hayy Al-Jihad", "hood": "حي الجهاد" },
+    { "id": "dora", "ar": "الدورة", "en": "Al-Dora", "lat": 33.249, "lon": 44.4 },
+    { "id": "zawraa", "ar": "متنزه الزوراء", "en": "Al-Zawraa Park", "lat": 33.3076, "lon": 44.3767 }
+  ]
+}

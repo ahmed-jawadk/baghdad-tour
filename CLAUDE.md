@@ -11,6 +11,19 @@ Read `PROGRESS.md` first. Plans are in `docs/`.
 5. Keep `PROGRESS.md` current. Commit in small steps. Tag each approved phase. Ask before publishing.
 6. Check current docs before using a library API.
 
+## Commands
+- `npm run dev` starts the app. Add `-- --host` to open it on a phone in the same network.
+- `npm run data` downloads the maps, builds the city and checks it. `public/world` is generated and not in git, so run this once after cloning.
+- `npm run data:build -- --from tiles` repeats only the last step. Steps: extract, districts, roads, areas, blocks, buildings, tiles.
+- `npm run data:query -- "SELECT ..."` asks the working database a question.
+- `npm run check` runs types, lint and unit tests. `npm run build && npm run test:e2e` runs the browser tests.
+
+## Owner's decisions
+- Start at ساحة التحرير. The area is called الباب الشرقي.
+- **No cars or taxis in the game.**
+- Monuments may be used. Always name their creator.
+- Views from above look like the real city: clear, no technical details, sources or statistics on screen.
+
 ## Phases
 0 Research, 1 Foundation and data, 2 First 3D city, 3 Motorcycle, 4a Facade kit, 4b One final street, 5 Landmarks, 6a Traffic and tram, 6b People, 7 Interface, 8a City east, 8b City west, 9 Atmosphere, 10 Launch.
 Arabic and RTL from Phase 1. Phone and WebGL 2 checks from Phase 2. Basic engine sound in Phase 3.
