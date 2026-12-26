@@ -21,8 +21,19 @@ const ar = {
   showMap: 'الخريطة',
   showCity: 'المدينة',
   faceNorth: 'اتجه نحو الشمال',
-  hintMouse: 'اسحب للتحرّك، وبالزر الأيمن للدوران، وبالعجلة للتقريب',
-  hintTouch: 'إصبع واحد للتحرّك، وإصبعان للتقريب والدوران والإمالة',
+  hintMouse: 'انقر على أي شارع لتركب من هناك. اسحب للتحرّك، وبالزر الأيمن للدوران، وبالعجلة للتقريب',
+  hintTouch: 'المس أي شارع لتركب من هناك. إصبع واحد للتحرّك، وإصبعان للتقريب والدوران والإمالة',
+  ride: 'اركب الدراجة',
+  landing: 'ننزل إلى الشارع…',
+  fly: 'حلّق فوق المدينة',
+  speedUnit: 'كم/س',
+  throttle: 'بنزين',
+  brake: 'بريك',
+  steer: 'المقود',
+  backToStreet: 'ارجع إلى الشارع',
+  sound: 'الصوت',
+  hintRide: 'الأسهم للقيادة، وزر المسافة للبريك، وزر R للرجوع إلى الشارع',
+  hintRideTouch: 'الإبهام الأيسر للمقود، والأيمن للبنزين والبريك',
 }
 
 const en: typeof ar = {
@@ -48,8 +59,20 @@ const en: typeof ar = {
   showMap: 'Map',
   showCity: 'City',
   faceNorth: 'Face north',
-  hintMouse: 'Drag to move, right button to turn, wheel to zoom',
-  hintTouch: 'One finger to move, two to zoom, turn and tilt',
+  hintMouse:
+    'Click any street to ride from there. Drag to move, right button to turn, wheel to zoom',
+  hintTouch: 'Tap any street to ride from there. One finger to move, two to zoom, turn and tilt',
+  ride: 'Ride the motorcycle',
+  landing: 'Coming down to the street…',
+  fly: 'Fly over the city',
+  speedUnit: 'km/h',
+  throttle: 'Gas',
+  brake: 'Brake',
+  steer: 'Handlebar',
+  backToStreet: 'Back to the street',
+  sound: 'Sound',
+  hintRide: 'Arrow keys to ride, Space to brake, R to get back to the street',
+  hintRideTouch: 'Left thumb to steer, right thumb for gas and brake',
 }
 
 export const messages = { ar, en }

@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { CityView, type CityHere, type CityNumbers } from '@/engine/city/city-view.ts'
+import {
+  CityView,
+  type CityHere,
+  type CityMode,
+  type CityNumbers,
+} from '@/engine/city/city-view.ts'
 import type { CityIndex } from '@/engine/world/city-index.ts'
 import { formatName } from '@/shared/streets.ts'
 import type { StartingPlace } from '@/shared/world.ts'
@@ -13,6 +18,9 @@ import ZoomButtons from '@/ui/shared/ZoomButtons.vue'
 import type { Spot } from '@/ui/shared/spot.ts'
 import CompassButton from './CompassButton.vue'
 import NumbersPanel from './NumbersPanel.vue'
+import RoundButton from './RoundButton.vue'
+import SpeedDisplay from './SpeedDisplay.vue'
+import TouchControls from './TouchControls.vue'
 
 const props = defineProps<{ from: Spot | null }>()
 const emit = defineEmits<{ leave: [spot: Spot | null] }>()
@@ -27,6 +35,9 @@ const error = ref('')
 const menuOpen = ref(false)
 const touched = ref(false)
 const arrived = ref(false)
+const mode = ref<CityMode>('fly')
+/** The hint for riding goes away with the first real speed. */
+const rode = ref(false)
 const fingers = matchMedia('(pointer: coarse)').matches
 // The engine lives outside Vue's reactive state on purpose: watching it would be slow.
 let city: CityView | null = null
@@ -44,14 +55,35 @@ onMounted(() => {
     calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
   })
   city.events.on('ready', (value) => (index.value = value))
-  city.events.on('here', (value) => (here.value = value))
+  city.events.on('here', (value) => {
+    here.value = value
+    if ((value.speed ?? 0) > 25) rode.value = true
+  })
+  city.events.on('mode', (value) => (mode.value = value))
   city.events.on('arrived', () => (arrived.value = true))
   city.events.on('touched', () => (touched.value = true))
   city.events.on('numbers', (value) => (numbers.value = value))
   city.events.on('error', (value) => (error.value = value))
+  city.mute = !settings.sound
   if (query.has('measure')) Object.assign(window, { city })
 })
 onBeforeUnmount(() => city?.dispose())
+watch(
+  () => settings.sound,
+  (on) => {
+    if (city) city.mute = !on
+  },
+)
+
+function ride(): void {
+  city?.ride()
+  // Keys must reach the motorcycle and not the button that was just clicked.
+  canvas.value?.focus()
+}
+function fly(): void {
+  city?.leave()
+  canvas.value?.focus()
+}
 
 const label = computed(() => {
   const { area, street } = here.value ?? {}
@@ -65,7 +97,7 @@ function goTo(place: StartingPlace): void {
 </script>
 
 <template>
-  <main class="relative h-full" :data-arrived="arrived">
+  <main class="relative h-full" :data-arrived="arrived" :data-mode="mode">
     <canvas
       ref="canvas"
       class="block size-full cursor-grab touch-none outline-none active:cursor-grabbing"
@@ -85,9 +117,75 @@ function goTo(place: StartingPlace): void {
     </div>
 
     <div class="absolute end-3 top-3 flex flex-col gap-2 sm:end-4 sm:top-4">
-      <ZoomButtons @zoom="city?.zoomBy($event)" />
-      <CompassButton :heading="here?.heading ?? 0" @click="city?.faceNorth()" />
-      <ViewSwitch to="map" @click="emit('leave', city?.position ?? null)" />
+      <template v-if="mode === 'fly'">
+        <ZoomButtons @zoom="city?.zoomBy($event)" />
+        <CompassButton :heading="here?.heading ?? 0" @click="city?.faceNorth()" />
+        <ViewSwitch to="map" @click="emit('leave', city?.position ?? null)" />
+      </template>
+      <template v-else>
+        <RoundButton :label="t('fly')" @click="fly">
+          <path d="M3 14.5 21 5l-6.5 15-3-6.5zM11.5 13.5 21 5" />
+        </RoundButton>
+        <RoundButton :label="t('backToStreet')" @click="city?.rescue()">
+          <path d="M5 12a7 7 0 1 0 2.2-5.1M4.5 4v4h4" />
+        </RoundButton>
+        <RoundButton
+          :label="t('sound')"
+          :pressed="settings.sound"
+          @click="settings.sound = !settings.sound"
+        >
+          <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" />
+          <path v-if="settings.sound" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
+          <path v-else d="m16 9.5 5 5m0-5-5 5" />
+        </RoundButton>
+      </template>
+    </div>
+
+    <button
+      v-if="index && mode === 'fly'"
+      class="absolute inset-x-0 bottom-16 mx-auto flex w-fit items-center gap-3 rounded-2xl bg-tile px-6 py-3.5 text-lg font-semibold text-paper shadow-xl transition-transform hover:brightness-110 active:scale-[0.97]"
+      data-testid="ride"
+      @click="ride"
+    >
+      <svg
+        viewBox="0 0 32 20"
+        class="h-6 w-9 rtl:-scale-x-100"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.9"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="6" cy="14" r="4.6" />
+        <circle cx="26" cy="14" r="4.6" />
+        <path d="M6 14 11 7h9l6 7M11 7 8.5 5.5M20 7l2-4h3M12 14h7l3-7" />
+      </svg>
+      {{ t('ride') }}
+    </button>
+    <p
+      v-else-if="mode === 'landing'"
+      role="status"
+      class="pointer-events-none absolute inset-x-0 bottom-20 mx-auto w-fit rounded-xl bg-ink/75 px-4 py-2 text-sm text-paper"
+    >
+      {{ t('landing') }}
+    </p>
+
+    <Transition leave-active-class="transition-opacity duration-700" leave-to-class="opacity-0">
+      <p
+        v-if="mode === 'ride' && !rode"
+        class="pointer-events-none absolute inset-x-0 top-24 mx-auto w-fit max-w-[90vw] rounded-xl bg-ink/75 px-4 py-2 text-center text-sm text-paper"
+      >
+        {{ t(fingers ? 'hintRideTouch' : 'hintRide') }}
+      </p>
+    </Transition>
+
+    <div
+      v-if="mode === 'ride'"
+      class="pointer-events-none absolute inset-x-3 bottom-16 flex flex-col gap-3 sm:inset-x-5"
+    >
+      <SpeedDisplay :speed="here?.speed ?? 0" class="self-end" />
+      <TouchControls v-if="fingers" @hands="city?.steer($event)" />
     </div>
 
     <p
@@ -106,8 +204,8 @@ function goTo(place: StartingPlace): void {
     </p>
     <Transition leave-active-class="transition-opacity duration-500" leave-to-class="opacity-0">
       <p
-        v-if="arrived && !touched"
-        class="pointer-events-none absolute inset-x-0 bottom-16 mx-auto w-fit max-w-[90vw] rounded-xl bg-ink/75 px-4 py-2 text-center text-sm text-paper"
+        v-if="arrived && !touched && mode === 'fly'"
+        class="pointer-events-none absolute inset-x-0 bottom-34 mx-auto w-fit max-w-[90vw] rounded-xl bg-ink/75 px-4 py-2 text-center text-sm text-paper"
       >
         {{ t(fingers ? 'hintTouch' : 'hintMouse') }}
       </p>
