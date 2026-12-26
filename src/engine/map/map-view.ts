@@ -1,6 +1,7 @@
 import { HUD_INTERVAL_MS, LIGHT, PICK_RADIUS, TILES, ZOOM } from '@/config/map.ts'
 import { EventBus } from '@/engine/core/events.ts'
-import { CityData, type CityIndex } from '@/engine/world/city-data.ts'
+import { CityData } from '@/engine/world/city-data.ts'
+import type { CityIndex } from '@/engine/world/city-index.ts'
 import { distanceToLine, insideShape } from '@/engine/world/geometry.ts'
 import { locate, type Location } from '@/engine/world/locate.ts'
 import type { Language } from '@/shared/streets.ts'
@@ -82,6 +83,16 @@ export class MapView {
   flyTo(x: number, y: number, zoom: number = ZOOM.start): void {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
     this.camera.flyTo({ x, y, zoom }, performance.now(), calm)
+    this.redraw()
+  }
+
+  /** World position in the middle of the screen, so another view can continue from here. */
+  get position(): { x: number; y: number } {
+    return { x: this.camera.view.x, y: this.camera.view.y }
+  }
+
+  jumpTo(x: number, y: number): void {
+    this.camera.flyTo({ x, y, zoom: ZOOM.start }, performance.now(), true)
     this.redraw()
   }
 
