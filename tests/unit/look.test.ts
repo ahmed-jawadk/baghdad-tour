@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { FabricGrid } from '../../data-pipeline/lib/fabric.ts'
 import { HIDDEN_NAME } from '../../data-pipeline/lib/names.ts'
-import { findPlain } from '../../src/engine/map/building-shapes.ts'
+import { findPlain } from '../../src/engine/world/plain-buildings.ts'
 import { PictureStore } from '../../src/engine/map/pictures.ts'
-import { plantTrees } from '../../src/engine/map/trees.ts'
+import { plantTrees } from '../../src/engine/world/planting.ts'
 import { distanceToLine } from '../../src/engine/world/geometry.ts'
 import type { Building, BuildingKind, RoadPiece, Tile } from '../../src/shared/tile.ts'
 import { FABRIC_FULL } from '../../src/shared/world.ts'
@@ -55,6 +55,7 @@ describe('trees', () => {
     width: 4,
     name: null,
     points: [0, 50, 100, 50],
+    heights: null,
   }
   const tile = (kind: 'park' | 'water'): Tile => ({
     tx: 0,
@@ -72,6 +73,21 @@ describe('trees', () => {
       expect(x > 20 && x < 50 && y > 60 && y < 90).toBe(false)
     }
     expect(plantTrees(tile('water'))).toEqual([])
+  })
+
+  it('leave lakes and squares inside a park free', () => {
+    const park = tile('park')
+    const [lake, square] = [box(0, 0, 40), box(60, 0, 40)]
+    const trees = plantTrees({
+      ...park,
+      areas: [
+        ...park.areas,
+        { kind: 'water', name: null, rings: [lake] },
+        { kind: 'plaza', name: null, rings: [square] },
+      ],
+    })
+    expect(trees.length).toBeGreaterThan(10)
+    expect(trees.filter(({ x, y }) => y < 40 && (x < 40 || x > 60))).toEqual([])
   })
 
   it('are always in the same place', () => {
