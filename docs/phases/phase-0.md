@@ -20,7 +20,7 @@ Main choices:
 3. **Tahrir Square first.** It has roads on two levels, so tiles support levels from the beginning.
 
 ## Try it
-Open `docs/research/img/coverage.png`. To repeat the measurements:
+Open `docs/research/img/coverage.png`. The scripts from this phase are kept in the git tag `phase-0`. To repeat the measurements there:
 
     cd data-pipeline/coverage
     npm install
@@ -36,7 +36,7 @@ Open `docs/research/img/coverage.png`. To repeat the measurements:
 - Several monuments are probably still under copyright in Iraq. Owner's decision needed before Phase 5.
 - Many landmark facts rest on Wikipedia alone and need a second source before they appear on a card.
 - White-and-orange taxis, some dates and the Central Bank tower opening are unverified.
-- 13 of 101 neighbourhood outlines are open, and 18 of 94 names have no direct match.
+- 13 of 101 neighbourhood outlines are open, and 18 of 94 names have no direct match. (Phase 1 found that the open outlines were our own mistake.)
 - Few recent open photos exist of Tahrir after its renewal or of Hayy Al-Qahira.
 - Building heights will be mostly estimates.
 

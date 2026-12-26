@@ -1,0 +1,336 @@
+/**
+ * The tile format: one compact binary file per 256 × 256 m square of the city.
+ * The data pipeline writes it and the game reads it, so both use this one file.
+ *
+ * Points are stored as whole steps of 5 cm, and each point as the difference from the previous one.
+ * Small differences need only one or two bytes.
+ */
+export const TILE_SIZE = 256
+export const UNITS_PER_METRE = 20
+export const TILE_FORMAT_VERSION = 1
+
+export const ROAD_KINDS = [
+  'motorway',
+  'trunk',
+  'primary',
+  'secondary',
+  'tertiary',
+  'street',
+  'service',
+  'track',
+  'pedestrian',
+  'path',
+] as const
+export type RoadKind = (typeof ROAD_KINDS)[number]
+
+export const AREA_KINDS = ['water', 'park', 'grove', 'farmland', 'plaza', 'sport'] as const
+export type AreaKind = (typeof AREA_KINDS)[number]
+
+export const BUILDING_KINDS = [
+  'generic',
+  'house',
+  'shop',
+  'worship',
+  'school',
+  'health',
+  'civic',
+  'industrial',
+  'hotel',
+  'restricted',
+] as const
+export type BuildingKind = (typeof BUILDING_KINDS)[number]
+
+/** traced: drawn by a person in OSM. detected: found by a computer in satellite images. plot: made by our plot maker. */
+export const BUILDING_SOURCES = ['traced', 'detected', 'plot'] as const
+export type BuildingSource = (typeof BUILDING_SOURCES)[number]
+
+export interface PlaceName {
+  readonly ar: string
+  /** Empty when no English name is known. We never invent one. */
+  readonly en: string
+}
+
+/** Flat list of world coordinates in metres: x0, y0, x1, y1, … */
+export type Coordinates = readonly number[]
+
+export interface RoadPiece {
+  readonly kind: RoadKind
+  readonly oneway: boolean
+  readonly bridge: boolean
+  readonly tunnel: boolean
+  readonly link: boolean
+  /** Motor vehicles are not allowed. */
+  readonly restricted: boolean
+  /** 0 is the ground, negative is below it and positive is above it. */
+  readonly level: number
+  readonly width: number
+  readonly name: PlaceName | null
+  readonly points: Coordinates
+}
+
+export interface AreaPiece {
+  readonly kind: AreaKind
+  readonly name: PlaceName | null
+  /** Outer ring first, then holes. Rings are not closed. */
+  readonly rings: readonly Coordinates[]
+}
+
+export interface Building {
+  readonly kind: BuildingKind
+  readonly source: BuildingSource
+  readonly height: number
+  readonly heightEstimated: boolean
+  readonly name: PlaceName | null
+  readonly rings: readonly Coordinates[]
+}
+
+export interface Tile {
+  readonly tx: number
+  readonly ty: number
+  readonly roads: readonly RoadPiece[]
+  readonly areas: readonly AreaPiece[]
+  readonly buildings: readonly Building[]
+}
+
+export const quantise = (metres: number): number => Math.round(metres * UNITS_PER_METRE)
+export const tileKey = (tx: number, ty: number): string => `${tx}_${ty}`
+export const tileIndex = (metres: number): number => Math.floor(metres / TILE_SIZE)
+
+class ByteWriter {
+  private bytes = new Uint8Array(4096)
+  private length = 0
+
+  byte(value: number): void {
+    if (this.length === this.bytes.length) {
+      const bigger = new Uint8Array(this.bytes.length * 2)
+      bigger.set(this.bytes)
+      this.bytes = bigger
+    }
+    this.bytes[this.length++] = value
+  }
+
+  unsigned(value: number): void {
+    if (!Number.isInteger(value) || value < 0) {
+      throw new RangeError(`Not a whole positive number: ${value}`)
+    }
+    let rest = value
+    while (rest > 127) {
+      this.byte((rest % 128) + 128)
+      rest = Math.floor(rest / 128)
+    }
+    this.byte(rest)
+  }
+
+  signed(value: number): void {
+    this.unsigned(value < 0 ? -value * 2 - 1 : value * 2)
+  }
+
+  text(value: string): void {
+    const encoded = new TextEncoder().encode(value)
+    this.unsigned(encoded.length)
+    encoded.forEach((b) => this.byte(b))
+  }
+
+  finish(): Uint8Array<ArrayBuffer> {
+    return this.bytes.slice(0, this.length)
+  }
+}
+
+class ByteReader {
+  private offset = 0
+  private readonly bytes: Uint8Array
+
+  constructor(bytes: Uint8Array) {
+    this.bytes = bytes
+  }
+
+  byte(): number {
+    const value = this.bytes[this.offset++]
+    if (value === undefined) throw new RangeError('Tile data ended too early')
+    return value
+  }
+
+  unsigned(): number {
+    let value = 0
+    let factor = 1
+    for (;;) {
+      const b = this.byte()
+      value += (b & 127) * factor
+      if (b < 128) return value
+      factor *= 128
+    }
+  }
+
+  signed(): number {
+    const value = this.unsigned()
+    return value % 2 === 1 ? -(value + 1) / 2 : value / 2
+  }
+
+  text(): string {
+    const length = this.unsigned()
+    const value = new TextDecoder().decode(this.bytes.subarray(this.offset, this.offset + length))
+    this.offset += length
+    return value
+  }
+
+  get done(): boolean {
+    return this.offset === this.bytes.length
+  }
+}
+
+interface Cursor {
+  x: number
+  y: number
+}
+
+function writePoints(out: ByteWriter, points: Coordinates, cursor: Cursor): void {
+  out.unsigned(points.length / 2)
+  for (let i = 0; i < points.length; i += 2) {
+    const x = quantise(points[i] ?? 0)
+    const y = quantise(points[i + 1] ?? 0)
+    out.signed(x - cursor.x)
+    out.signed(y - cursor.y)
+    cursor.x = x
+    cursor.y = y
+  }
+}
+
+function readPoints(input: ByteReader, cursor: Cursor): number[] {
+  const count = input.unsigned()
+  const points: number[] = []
+  for (let i = 0; i < count; i++) {
+    cursor.x += input.signed()
+    cursor.y += input.signed()
+    points.push(cursor.x / UNITS_PER_METRE, cursor.y / UNITS_PER_METRE)
+  }
+  return points
+}
+
+const bits = (...values: boolean[]): number =>
+  values.reduce((sum, on, i) => sum + (on ? 2 ** i : 0), 0)
+const bit = (value: number, index: number): boolean => (value & (1 << index)) !== 0
+
+function pick<T>(list: readonly T[], index: number): T {
+  const value = list[index]
+  if (value === undefined) throw new RangeError(`Unknown code ${index}`)
+  return value
+}
+
+const startCursor = (tx: number, ty: number): Cursor => ({
+  x: tx * TILE_SIZE * UNITS_PER_METRE,
+  y: ty * TILE_SIZE * UNITS_PER_METRE,
+})
+
+export function encodeTile(tile: Tile): Uint8Array<ArrayBuffer> {
+  const names: PlaceName[] = []
+  const indexes = new Map<string, number>()
+  const nameIndex = (name: PlaceName | null): number => {
+    if (!name) return 0
+    const key = `${name.ar}\n${name.en}`
+    let index = indexes.get(key)
+    if (index === undefined) {
+      names.push(name)
+      index = names.length
+      indexes.set(key, index)
+    }
+    return index
+  }
+
+  const body = new ByteWriter()
+  const cursor = startCursor(tile.tx, tile.ty)
+  const writeRings = (rings: readonly Coordinates[]): void => {
+    body.unsigned(rings.length)
+    rings.forEach((ring) => writePoints(body, ring, cursor))
+  }
+
+  body.unsigned(tile.roads.length)
+  for (const road of tile.roads) {
+    body.byte(ROAD_KINDS.indexOf(road.kind))
+    body.byte(bits(road.oneway, road.bridge, road.tunnel, road.link, road.restricted))
+    body.signed(road.level)
+    body.unsigned(Math.round(road.width * 10))
+    body.unsigned(nameIndex(road.name))
+    writePoints(body, road.points, cursor)
+  }
+  body.unsigned(tile.areas.length)
+  for (const area of tile.areas) {
+    body.byte(AREA_KINDS.indexOf(area.kind))
+    body.unsigned(nameIndex(area.name))
+    writeRings(area.rings)
+  }
+  body.unsigned(tile.buildings.length)
+  for (const building of tile.buildings) {
+    body.byte(BUILDING_KINDS.indexOf(building.kind))
+    body.byte(BUILDING_SOURCES.indexOf(building.source) * 2 + (building.heightEstimated ? 1 : 0))
+    body.unsigned(Math.round(building.height * 10))
+    body.unsigned(nameIndex(building.name))
+    writeRings(building.rings)
+  }
+
+  const out = new ByteWriter()
+  out.byte(TILE_FORMAT_VERSION)
+  out.signed(tile.tx)
+  out.signed(tile.ty)
+  out.unsigned(names.length)
+  for (const name of names) {
+    out.text(name.ar)
+    out.text(name.en)
+  }
+  body.finish().forEach((b) => out.byte(b))
+  return out.finish()
+}
+
+export function decodeTile(bytes: Uint8Array): Tile {
+  const input = new ByteReader(bytes)
+  const version = input.byte()
+  if (version !== TILE_FORMAT_VERSION) throw new Error(`Tile format ${version} is not supported`)
+  const tx = input.signed()
+  const ty = input.signed()
+  const names = Array.from({ length: input.unsigned() }, (): PlaceName => ({
+    ar: input.text(),
+    en: input.text(),
+  }))
+  const readName = (): PlaceName | null => {
+    const index = input.unsigned()
+    return index === 0 ? null : pick(names, index - 1)
+  }
+  const cursor = startCursor(tx, ty)
+  const readRings = (): number[][] =>
+    Array.from({ length: input.unsigned() }, () => readPoints(input, cursor))
+
+  const roads = Array.from({ length: input.unsigned() }, (): RoadPiece => {
+    const kind = pick(ROAD_KINDS, input.byte())
+    const flags = input.byte()
+    return {
+      kind,
+      oneway: bit(flags, 0),
+      bridge: bit(flags, 1),
+      tunnel: bit(flags, 2),
+      link: bit(flags, 3),
+      restricted: bit(flags, 4),
+      level: input.signed(),
+      width: input.unsigned() / 10,
+      name: readName(),
+      points: readPoints(input, cursor),
+    }
+  })
+  const areas = Array.from({ length: input.unsigned() }, (): AreaPiece => ({
+    kind: pick(AREA_KINDS, input.byte()),
+    name: readName(),
+    rings: readRings(),
+  }))
+  const buildings = Array.from({ length: input.unsigned() }, (): Building => {
+    const kind = pick(BUILDING_KINDS, input.byte())
+    const origin = input.byte()
+    return {
+      kind,
+      source: pick(BUILDING_SOURCES, origin >> 1),
+      heightEstimated: (origin & 1) === 1,
+      height: input.unsigned() / 10,
+      name: readName(),
+      rings: readRings(),
+    }
+  })
+  if (!input.done) throw new Error('Tile has unread data')
+  return { tx, ty, roads, areas, buildings }
+}

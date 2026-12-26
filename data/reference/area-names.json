@@ -1,0 +1,6 @@
+{
+  "about": "Everyday names that replace the official neighbourhood name inside a circle. Chosen by the project owner, position from OpenStreetMap.",
+  "areas": [
+    { "ar": "الباب الشرقي", "en": "Bab Al-Sharqi", "lat": 33.32805, "lon": 44.40827, "radius": 420, "source": "OpenStreetMap place 'الباب الشرقي / Bab Al-Sharqi'" }
+  ]
+}

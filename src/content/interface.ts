@@ -1,0 +1,43 @@
+const ar = {
+  title: 'بغداد',
+  subtitle: 'اختر مكان الانطلاق',
+  otherLanguage: 'English',
+  rusafa: 'الرصافة',
+  karkh: 'الكرخ',
+  names: 'إظهار الأسماء',
+  openMenu: 'افتح القائمة',
+  closeMenu: 'أغلق القائمة',
+  close: 'إغلاق',
+  zoomIn: 'تكبير',
+  zoomOut: 'تصغير',
+  map: 'بغداد من الأعلى. تحرّك بالأسهم وكبّر بزر +',
+  loading: 'جارٍ تحميل المدينة…',
+  failed: 'تعذّر تحميل المدينة',
+  outside: 'خارج المدينة',
+  municipality: 'بلدية {name}',
+  unnamedStreet: 'شارع',
+  building: 'مبنى',
+}
+
+const en: typeof ar = {
+  title: 'Baghdad',
+  subtitle: 'Choose where to start',
+  otherLanguage: 'العربية',
+  rusafa: 'Rusafa',
+  karkh: 'Karkh',
+  names: 'Show names',
+  openMenu: 'Open menu',
+  closeMenu: 'Close menu',
+  close: 'Close',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  map: 'Baghdad from above. Move with the arrow keys and zoom with +',
+  loading: 'Loading the city…',
+  failed: 'The city could not be loaded',
+  outside: 'Outside the city',
+  municipality: '{name} municipality',
+  unnamedStreet: 'Street',
+  building: 'Building',
+}
+
+export const messages = { ar, en }
