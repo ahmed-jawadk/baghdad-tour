@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import {
   encodeTile,
@@ -16,17 +16,30 @@ import {
   type RoadPiece,
   type Tile,
 } from '../../src/shared/tile.ts'
-import type { Manifest, TileRun } from '../../src/shared/world.ts'
+import { buildingLook } from '../../src/shared/building-look.ts'
+import {
+  boxAround,
+  chunkIndex,
+  encodeFar,
+  tileInChunk,
+  TILES_PER_CHUNK,
+  type FarBox,
+} from '../../src/shared/far.ts'
+import { inset, orient } from '../../src/shared/outline.ts'
+import type { Manifest } from '../../src/shared/world.ts'
 import { FILES } from '../config.ts'
-import { clipLineToTiles } from '../lib/clip.ts'
+import { clipLineToTiles, type LinePiece } from '../lib/clip.ts'
 import type { Database } from '../lib/db.ts'
 import { FabricGrid } from '../lib/fabric.ts'
+import type { RaisedLine } from '../lib/elevation.ts'
 import { estimateHeight } from '../lib/heights.ts'
 import { log } from '../lib/log.ts'
 import { seededRandom, seedFromPosition } from '../../src/shared/random.ts'
+import { readRaisedRoads } from './elevation.ts'
 import { readDistricts, readStartingPlaces } from './places.ts'
 
 interface RoadRow {
+  readonly id: string
   readonly kind: RoadKind
   readonly oneway: boolean
   readonly bridge: boolean
@@ -61,12 +74,24 @@ interface BuildingRow {
   readonly main_road: boolean
   readonly military: boolean
   readonly municipality: string | null
+  /** The outline of a whole walled site, drawn as if it were one building. */
+  readonly compound: boolean
   readonly shape: string
 }
 
 /** Only public places keep their name on the map. */
-const NAMED_KINDS: readonly BuildingKind[] = ['worship', 'school', 'health', 'hotel', 'civic']
+const NAMED_KINDS: readonly BuildingKind[] = [
+  'worship',
+  'school',
+  'health',
+  'hotel',
+  'civic',
+  'monument',
+]
 const COLUMNS_AT_ONCE = 12
+/** Square metres. Smaller sheds can't be seen in the far city. */
+const SMALLEST_FAR = 25
+const SITE_WALL = { height: 3, thickness: 0.4 } as const
 /** Kerbs and plinths are sometimes mapped as very low buildings. */
 const LOWEST = 0.5
 
@@ -78,12 +103,35 @@ const ringsOf = (shape: string): number[][] =>
     ring.slice(0, -1).flat(),
   )
 
-function toRoad(row: RoadRow, points: readonly number[]): RoadPiece {
+const pointsOf = (line: string): number[] =>
+  (JSON.parse(line) as { coordinates: number[][] }).coordinates.flat()
+
+function toRoad(row: RoadRow, { points, heights }: LinePiece | RaisedLine): RoadPiece {
   const { kind, oneway, bridge, tunnel, link, restricted, level, width } = row
-  return { kind, oneway, bridge, tunnel, link, restricted, level, width, name: nameOf(row), points }
+  const flat = !heights?.some((h) => Math.abs(h) >= 0.05)
+  return {
+    ...{ kind, oneway, bridge, tunnel, link, restricted, level, width },
+    name: nameOf(row),
+    points,
+    heights: flat ? null : heights,
+  }
+}
+
+/** Only the wall around a site. What stands inside is not on the map, so we don't invent it. */
+function toOuterWall(row: BuildingRow): Building {
+  const [outline = []] = orient(ringsOf(row.shape))
+  return {
+    kind: 'restricted',
+    source: row.source,
+    height: SITE_WALL.height,
+    heightEstimated: true,
+    name: null,
+    rings: [outline, inset(outline, SITE_WALL.thickness)],
+  }
 }
 
 function toBuilding(row: BuildingRow): Building {
+  if (row.compound) return toOuterWall(row)
   const rings = ringsOf(row.shape)
   let kind = row.kind
   if (row.military) kind = 'restricted'
@@ -109,7 +157,7 @@ function toBuilding(row: BuildingRow): Building {
 }
 
 const ROAD_COLUMNS =
-  'r.kind, r.oneway, r.bridge, r.tunnel, r.link, r.restricted, r.level, r.width, r.ar, r.en'
+  'r.id::VARCHAR AS id, r.kind, r.oneway, r.bridge, r.tunnel, r.link, r.restricted, r.level, r.width, r.ar, r.en'
 
 /** Writes the finished city into public/world. */
 export async function tiles(db: Database): Promise<void> {
@@ -131,12 +179,12 @@ export async function tiles(db: Database): Promise<void> {
   const roadRows = await db.all<RoadRow>(
     `SELECT ${ROAD_COLUMNS}, ST_AsGeoJSON(r.g) AS line FROM roads r JOIN city c ON ST_DWithin(c.g, r.g, ${TILE_SIZE}) ORDER BY r.id`,
   )
+  const raised = await readRaisedRoads(db)
   for (const row of roadRows) {
-    for (const [key, pieces] of clipLineToTiles(
-      (JSON.parse(row.line) as { coordinates: number[][] }).coordinates.flat(),
-    )) {
+    const { points, heights } = raised.get(row.id) ?? { points: pointsOf(row.line), heights: null }
+    for (const [key, pieces] of clipLineToTiles(points, heights)) {
       const tile = city.get(key)
-      if (tile) pieces.forEach((points) => tile.roads.push(toRoad(row, points)))
+      if (tile) pieces.forEach((piece) => tile.roads.push(toRoad(row, piece)))
     }
   }
   const areaRows =
@@ -149,21 +197,30 @@ export async function tiles(db: Database): Promise<void> {
       ?.areas.push({ kind: row.kind, name: nameOf(row), rings: ringsOf(row.shape) })
   log(`placed ${roadRows.length} roads and ${areaRows.length} area pieces on ${city.size} tiles`)
 
+  const { ids } = JSON.parse(readFileSync(FILES.compounds, 'utf8')) as { ids: number[] }
+  await db.run(`CREATE OR REPLACE TEMP TABLE compounds AS SELECT b.id
+    FROM (SELECT id, ST_Centroid(b.g) AS middle FROM buildings b JOIN building_facts f USING (id) WHERE f.area > 9000) b
+    JOIN (SELECT ST_Centroid(ST_MakePolygon(g)) AS middle FROM ways WHERE id IN (${ids.join(', ')})) w ON ST_Distance(b.middle, w.middle) < 1`)
   const columns = grid.map((t) => t.tx)
   const files = new Map<string, Buffer>()
   const fabric = new FabricGrid(grid)
+  const far = new FarCity()
   const hash = createHash('sha256')
   const tileName = (key: string): string => `tiles/${key}.bin`
   for (let from = Math.min(...columns); from <= Math.max(...columns); from += COLUMNS_AT_ONCE) {
     const rows = await db.all<BuildingRow>(`SELECT * FROM (
         SELECT floor(ST_X(ST_Centroid(b.g)) / ${TILE_SIZE})::INT AS tx, floor(ST_Y(ST_Centroid(b.g)) / ${TILE_SIZE})::INT AS ty, b.id,
-          b.source, b.kind, b.ar, b.en, b.height, f.area, f.main_road, f.military, f.municipality, ST_AsGeoJSON(b.g) AS shape
+          b.source, b.kind, b.ar, b.en, b.height, f.area, f.main_road, f.military, f.municipality, ST_AsGeoJSON(b.g) AS shape,
+          b.id IN (SELECT id FROM compounds) AS compound
         FROM buildings b JOIN building_facts f USING (id) WHERE ST_GeometryType(b.g) = 'POLYGON')
       WHERE tx >= ${from} AND tx < ${from + COLUMNS_AT_ONCE} ORDER BY id`)
     for (const row of rows) {
       const building = toBuilding(row)
-      city.get(tileKey(row.tx, row.ty))?.buildings.push(building)
+      const tile = city.get(tileKey(row.tx, row.ty))
+      if (!tile) continue
+      tile.buildings.push(building)
       fabric.add(building)
+      if (row.area >= SMALLEST_FAR && !row.compound) far.add(row.tx, row.ty, building)
     }
     for (const [key, tile] of city) {
       if (tile.tx < from || tile.tx >= from + COLUMNS_AT_ONCE) continue
@@ -173,7 +230,8 @@ export async function tiles(db: Database): Promise<void> {
   }
   log(`packed ${files.size} tiles`)
 
-  files.set('overview.bin', gzipSync(encodeTile(await readOverview(db)), { level: 9 }))
+  far.files().forEach((bytes, name) => files.set(name, bytes))
+  files.set('overview.bin', gzipSync(encodeTile(await readOverview(db, raised)), { level: 9 }))
   files.set('fabric.bin', gzipSync(fabric.bytes(), { level: 9 }))
   files.set('districts.json', Buffer.from(JSON.stringify(await readDistricts(db))))
   files.set('places.json', Buffer.from(JSON.stringify(await readStartingPlaces(db))))
@@ -183,53 +241,107 @@ export async function tiles(db: Database): Promise<void> {
 
   rmSync(FILES.world, { recursive: true, force: true })
   mkdirSync(`${FILES.world}${build}/tiles`, { recursive: true })
+  mkdirSync(`${FILES.world}${build}/far`)
   for (const [name, bytes] of files) writeFileSync(`${FILES.world}${build}/${name}`, bytes)
   const manifest: Manifest = {
     formatVersion: TILE_FORMAT_VERSION,
     build,
     tileSize: TILE_SIZE,
     mapDate: statSync(FILES.pbf).mtime.toISOString().slice(0, 10),
-    tiles: toRuns(grid),
+    tiles: toRuns(grid).map(({ row, first, count }) => ({ ty: row, tx: first, count })),
     fabric: fabric.layout,
+    far: toRuns(far.places()).map(({ row, first, count }) => ({ cy: row, cx: first, count })),
   }
   writeFileSync(`${FILES.world}manifest.json`, JSON.stringify(manifest))
 
-  const sizes = [...files]
-    .filter(([name]) => name.startsWith('tiles/'))
-    .map(([, bytes]) => bytes.length)
-  const megabytes = (n: number): string => (n / 1e6).toFixed(2)
-  log(
-    `wrote ${readdirSync(`${FILES.world}${build}/tiles`).length} tiles: ${megabytes(sizes.reduce((a, b) => a + b, 0))} MB, largest ${(Math.max(...sizes) / 1000).toFixed(1)} KB`,
-  )
+  for (const folder of ['tiles', 'far']) {
+    const sizes = [...files]
+      .filter(([name]) => name.startsWith(`${folder}/`))
+      .map(([, bytes]) => bytes.length)
+    const total = sizes.reduce((a, b) => a + b, 0)
+    log(
+      `wrote ${sizes.length} ${folder}: ${(total / 1e6).toFixed(2)} MB, largest ${(Math.max(...sizes) / 1000).toFixed(1)} KB`,
+    )
+  }
   for (const name of ['overview.bin', 'fabric.bin', 'districts.json', 'places.json'])
     log(`  ${name}: ${((files.get(name)?.length ?? 0) / 1000).toFixed(0)} KB`)
 }
 
-/** The whole city with only main roads, water and large green areas. The map draws this first. */
-async function readOverview(db: Database): Promise<Tile> {
+/** Metres. Narrower water is a canal, with its own shallow banks. */
+const RIVER_WIDTH = 40
+
+/** The whole city with only main roads, water and large green areas. Drawn first, and in 3D also far away. The river needs a precise edge, because people ride along it. */
+async function readOverview(db: Database, raised: ReadonlyMap<string, RaisedLine>): Promise<Tile> {
   const roads =
     await db.all<RoadRow>(`SELECT ${ROAD_COLUMNS}, ST_AsGeoJSON(ST_Simplify(r.g, 3)) AS line FROM roads r JOIN city c ON ST_DWithin(c.g, r.g, 1500)
     WHERE r.kind IN ('motorway', 'trunk', 'primary', 'secondary', 'tertiary') ORDER BY r.id`)
-  const areas =
-    await db.all<AreaRow>(`SELECT 0 AS tx, 0 AS ty, a.kind, a.ar, a.en, ST_AsGeoJSON(ST_SimplifyPreserveTopology(a.g, 4)) AS shape FROM areas a JOIN city c ON ST_DWithin(c.g, a.g, 1500)
-    WHERE ST_Area(a.g) > CASE a.kind WHEN 'water' THEN 4000 WHEN 'park' THEN 9000 ELSE 40000 END ORDER BY a.id`)
+  // The map cuts the Tigris into pieces. They are joined here, otherwise every cut gets a bank across the river.
+  const areas = await db.all<AreaRow>(`WITH large AS (
+      SELECT a.*, a.kind = 'water' AND 2 * ST_Area(a.g) / ST_Perimeter(a.g) > ${RIVER_WIDTH} AS wide
+      FROM areas a JOIN city c ON ST_DWithin(c.g, a.g, 1500)
+      WHERE ST_Area(a.g) > CASE a.kind WHEN 'water' THEN 4000 WHEN 'park' THEN 9000 ELSE 40000 END),
+    joined AS (
+      SELECT id, kind, ar, en, g FROM large WHERE NOT wide
+      UNION ALL
+      SELECT 0, 'water', '', '', unnest(ST_Dump(ST_Union_Agg(g))).geom FROM large WHERE wide)
+    SELECT 0 AS tx, 0 AS ty, kind, ar, en, ST_AsGeoJSON(ST_SimplifyPreserveTopology(g, CASE kind WHEN 'water' THEN 1 ELSE 4 END)) AS shape
+    FROM joined ORDER BY id, ST_XMin(g), ST_YMin(g)`)
   return {
     tx: 0,
     ty: 0,
     buildings: [],
     roads: roads.map((row) =>
-      toRoad(row, (JSON.parse(row.line) as { coordinates: number[][] }).coordinates.flat()),
+      toRoad(row, raised.get(row.id) ?? { points: pointsOf(row.line), heights: null }),
     ),
     areas: areas.map((row) => ({ kind: row.kind, name: nameOf(row), rings: ringsOf(row.shape) })),
   }
 }
 
-function toRuns(grid: readonly { tx: number; ty: number }[]): TileRun[] {
-  const runs: { ty: number; tx: number; count: number }[] = []
+/** Collects every building as a box, for looking at the city from far away. */
+class FarCity {
+  private readonly chunks = new Map<string, { cx: number; cy: number; tiles: FarBox[][] }>()
+
+  add(tx: number, ty: number, { kind, rings, height }: Building): void {
+    const [cx, cy] = [chunkIndex(tx), chunkIndex(ty)]
+    const key = `${cx}_${cy}`
+    let chunk = this.chunks.get(key)
+    if (!chunk) {
+      chunk = { cx, cy, tiles: Array.from({ length: TILES_PER_CHUNK ** 2 }, () => []) }
+      this.chunks.set(key, chunk)
+    }
+    const outline = rings[0] ?? []
+    const { roof, wall } = buildingLook(kind, outline)
+    chunk.tiles[tileInChunk(tx, ty)]?.push({ ...boxAround(outline), height, roof, wall })
+  }
+
+  places(): { tx: number; ty: number }[] {
+    return [...this.chunks.values()]
+      .map(({ cx, cy }) => ({ tx: cx, ty: cy }))
+      .sort((a, b) => a.ty - b.ty || a.tx - b.tx)
+  }
+
+  files(): Map<string, Buffer> {
+    return new Map(
+      [...this.chunks].map(([key, chunk]) => [
+        `far/${key}.bin`,
+        gzipSync(encodeFar(chunk), { level: 9 }),
+      ]),
+    )
+  }
+}
+
+interface Run {
+  readonly row: number
+  readonly first: number
+  count: number
+}
+
+function toRuns(grid: readonly { tx: number; ty: number }[]): Run[] {
+  const runs: Run[] = []
   for (const { tx, ty } of grid) {
     const last = runs.at(-1)
-    if (last && last.ty === ty && last.tx + last.count === tx) last.count++
-    else runs.push({ ty, tx, count: 1 })
+    if (last && last.row === ty && last.first + last.count === tx) last.count++
+    else runs.push({ row: ty, first: tx, count: 1 })
   }
   return runs
 }

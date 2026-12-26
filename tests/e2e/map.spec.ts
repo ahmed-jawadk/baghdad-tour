@@ -19,7 +19,7 @@ test.describe('Arabic', () => {
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
     page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
-    await page.goto('/')
+    await page.goto('/#map')
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
     await expect(page.getByTestId('centre')).toContainText('الباب الشرقي')
     await expect(page.getByRole('link', { name: 'OpenStreetMap' })).toBeVisible()
@@ -28,7 +28,7 @@ test.describe('Arabic', () => {
   })
 
   test('flies to حي القاهرة and names a building there', async ({ page, isMobile }) => {
-    await page.goto('/')
+    await page.goto('/#map')
     if (isMobile) await page.getByRole('button', { name: 'افتح القائمة' }).click()
     await page.getByRole('button', { name: 'حي القاهرة' }).click()
     await expect(page.getByTestId('centre')).toContainText('حي القاهرة')
@@ -41,7 +41,7 @@ test.describe('Arabic', () => {
   test('loads the picture of the whole city only after zooming out', async ({ page }) => {
     const files: string[] = []
     page.on('response', (response) => files.push(response.url()))
-    await page.goto('/')
+    await page.goto('/#map')
     await expect(page.getByTestId('centre')).toBeVisible()
     expect(files.some((url) => url.endsWith('fabric.bin'))).toBe(false)
     for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'تصغير' }).click()
@@ -54,7 +54,7 @@ test.describe('English', () => {
   test.use({ locale: 'en-US' })
 
   test('switches language and remembers it', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/#map')
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
     await expect(page.getByTestId('centre')).toContainText('Bab Al-Sharqi')
     await page.getByRole('button', { name: 'العربية' }).click()

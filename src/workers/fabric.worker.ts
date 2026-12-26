@@ -1,7 +1,9 @@
 /** Turns the coverage numbers of the whole city into one picture for looking from very high. */
-import { COLOURS, ROOF_COLOURS } from '@/config/map.ts'
+import { COLOURS } from '@/config/map.ts'
+import { ROOF_COLOURS } from '@/shared/building-look.ts'
 import { seededRandom } from '@/shared/random.ts'
 import { FABRIC_FULL, type Fabric } from '@/shared/world.ts'
+import { download, messageOf } from './unpack.ts'
 
 export interface FabricRequest {
   readonly url: string
@@ -15,10 +17,7 @@ const BETWEEN = rgb(COLOURS.street)
 
 async function paint({ url, fabric }: FabricRequest): Promise<FabricResponse> {
   try {
-    const response = await fetch(url)
-    if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    const unpacked = (await response.blob()).stream().pipeThrough(new DecompressionStream('gzip'))
-    const cover = new Uint8Array(await new Response(unpacked).arrayBuffer())
+    const cover = await download(url)
     const { columns, rows } = fabric
     const image = new ImageData(columns, rows)
     const random = seededRandom(1)
@@ -34,7 +33,7 @@ async function paint({ url, fabric }: FabricRequest): Promise<FabricResponse> {
     })
     return { picture: await createImageBitmap(image) }
   } catch (error) {
-    return { error: error instanceof Error ? error.message : String(error) }
+    return { error: messageOf(error) }
   }
 }
 

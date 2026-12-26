@@ -1,6 +1,7 @@
 /** Opens the finished files exactly as the game will, and checks them against reality. Fails loudly when something is wrong. */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
+import { decodeFar, TILES_PER_CHUNK } from '../src/shared/far.ts'
 import { lonLatToWorld } from '../src/shared/geo.ts'
 import { formatName } from '../src/shared/streets.ts'
 import {
@@ -183,6 +184,21 @@ for (const [label, name] of BRIDGES)
     `${label} Bridge crosses water (${Math.round(overWater.get(name) ?? 0)} m)`,
   )
 
+const overview = openTile(`${folder}overview.bin`)
+const TIGRIS: readonly (readonly [string, number, number])[] = [
+  ['Al-Jumhuriya', 33.3245, 44.404],
+  ['Al-A’imma', 33.3745, 44.3555],
+  ['Al-Jadriya', 33.2837, 44.3742],
+]
+const riverAt = TIGRIS.map(([, lat, lon]) => {
+  const { x, y } = lonLatToWorld({ lat, lon })
+  return overview.areas.findIndex((a) => a.kind === 'water' && insideShape(x, y, a.rings))
+})
+check(
+  riverAt[0] !== -1 && new Set(riverAt).size === 1,
+  `The river is one piece from ${TIGRIS.map(([label]) => label).join(' to ')}, without banks across it`,
+)
+
 // 5. Districts and starting places.
 check(districts.municipalities.length === 15, `${districts.municipalities.length} municipalities`)
 check(
@@ -213,7 +229,7 @@ check(
 
 // 6. No name from the former regime is shown.
 const shown = [...tiles.values()].flatMap((t) =>
-  [...t.roads, ...t.areas, ...t.buildings].map((f) => f.name?.ar ?? ''),
+  [...t.roads, ...t.areas, ...t.buildings].flatMap((f) => [f.name?.ar ?? '', f.name?.en ?? '']),
 )
 check(!shown.some((n) => new RegExp(HIDDEN_NAME).test(n)), 'no hidden names are shown')
 check(shown.includes('جسر الوليد'), 'the owner’s name for the southern motorway bridge is shown')
@@ -235,6 +251,80 @@ const cover = home ? builtUp(home.x, home.y) : 0
 const river = lonLatToWorld({ lat: 33.3245, lon: 44.404 })
 check(cover > 25, `the far picture is built up in Hayy Al-Qahira (${cover}%)`)
 check(builtUp(river.x, river.y) < 5, `and empty on the river (${builtUp(river.x, river.y)}%)`)
+
+// 8. Bridges and tunnels have a height, and roads meet at the same height everywhere.
+const heightsAt = new Map<string, number[]>()
+let steep = 0
+let wrongCount = 0
+for (const tile of tiles.values()) {
+  for (const { points, heights, kind } of tile.roads) {
+    if (heights && heights.length !== points.length / 2) wrongCount++
+    const last = points.length / 2 - 1
+    for (let i = 0; i <= last; i++) {
+      const [x, y, h] = [points[i * 2] as number, points[i * 2 + 1] as number, heights?.[i] ?? 0]
+      if (i < last && heights && kind !== 'path' && kind !== 'pedestrian') {
+        const run = Math.hypot((points[i * 2 + 2] as number) - x, (points[i * 2 + 3] as number) - y)
+        // Points are rounded to 5 cm, so very short pieces say nothing about the slope.
+        if (run > 3 && Math.abs((heights[i + 1] as number) - h) / run > 0.2) steep++
+      }
+      if (i !== 0 && i !== last) continue
+      if (quantise(x) % borderLimit !== 0 && quantise(y) % borderLimit !== 0) continue
+      const key = `${quantise(x)},${quantise(y)}`
+      heightsAt.set(key, [...(heightsAt.get(key) ?? []), h])
+    }
+  }
+}
+// A road under a bridge may cross the border at the same point, so two different pairs are fine.
+const steps = [...heightsAt.values()].filter(
+  (list) => list.length === 2 && Math.abs((list[0] as number) - (list[1] as number)) > 0.06,
+).length
+check(wrongCount === 0, `every road point has its height (${wrongCount} roads wrong)`)
+check(steps === 0, `roads have the same height on both sides of a tile border (${steps} steps)`)
+check(steep === 0, `no road is steeper than 20% (${steep} pieces)`)
+
+const heightNear = (label: string, lat: number, lon: number, name: string): number[] => {
+  const { x, y } = lonLatToWorld({ lat, lon })
+  const found = nearbyRoads(x, y, 120).filter((r) => r.name?.ar === name)
+  if (found.length === 0) check(false, `${label} was not found`)
+  return found.flatMap((r) => r.heights ?? [0])
+}
+const underpass = heightNear('the Tahrir underpass', 33.3278, 44.4087, 'نفق السعدون')
+check(Math.min(...underpass) === -5.5, `the Tahrir underpass is ${Math.min(...underpass)} m deep`)
+const bridge = heightNear('Al-Jumhuriya Bridge', 33.3245, 44.404, 'جسر الجمهورية')
+check(Math.max(...bridge) === 6, `Al-Jumhuriya Bridge is ${Math.max(...bridge)} m high`)
+
+// 9. The far city holds the same buildings, in the same tiles.
+let farBoxes = 0
+let farMissing = 0
+let tallestFar = 0
+for (const { cy, cx, count } of manifest.far) {
+  for (let i = 0; i < count; i++) {
+    const chunk = decodeFar(gunzipSync(readFileSync(`${folder}far/${cx + i}_${cy}.bin`)))
+    chunk.tiles.forEach((boxes, t) => {
+      const key = tileKey(
+        chunk.cx * TILES_PER_CHUNK + (t % TILES_PER_CHUNK),
+        chunk.cy * TILES_PER_CHUNK + Math.floor(t / TILES_PER_CHUNK),
+      )
+      farBoxes += boxes.length
+      for (const { height } of boxes) tallestFar = Math.max(tallestFar, height)
+      if (boxes.length > (tiles.get(key)?.buildings.length ?? 0)) farMissing++
+    })
+  }
+}
+const allBuildings = [...tiles.values()].reduce((sum, t) => sum + t.buildings.length, 0)
+check(
+  farMissing === 0 && farBoxes > allBuildings * 0.93,
+  `the far city has ${farBoxes} of ${allBuildings} buildings (${farMissing} tiles don't match)`,
+)
+
+const tallest = [...tiles.values()].reduce(
+  (most, t) => t.buildings.reduce((m, b) => Math.max(m, b.height), most),
+  0,
+)
+check(
+  Math.abs(tallest - tallestFar) <= 0.5,
+  `the tallest building is ${tallest} m close by and ${tallestFar} m from far away`,
+)
 
 const failed = results.filter((r) => !r.ok)
 results.forEach((r) => console.log(`${r.ok ? '  ok ' : 'FAIL '} ${r.text}`))

@@ -1,7 +1,9 @@
-import { COLOURS, LIGHT, ROOF_BY_KIND, ROOF_COLOURS, WALL_COLOURS } from '@/config/map.ts'
+import { COLOURS, LIGHT } from '@/config/map.ts'
 import { insideShape } from '@/engine/world/geometry.ts'
-import { seededRandom, seedFromPosition } from '@/shared/random.ts'
-import type { Building, BuildingKind, Coordinates } from '@/shared/tile.ts'
+import { at, isThin, longestWall, orient, reversed, turn } from '@/shared/outline.ts'
+import { findPlain } from '@/engine/world/plain-buildings.ts'
+import { buildingLook, ROOF_COLOURS, WALL_COLOURS } from '@/shared/building-look.ts'
+import type { Building, Coordinates } from '@/shared/tile.ts'
 import { mixHex, PathsByColour, trace, type ColouredPath } from './paths.ts'
 
 /** Buildings that can be painted together, from the ground up. */
@@ -19,43 +21,6 @@ export interface BuildingGroup {
 
 const FLOOR = 3.2
 const WINDOW = { width: 1.3, gap: 1.9, from: 1.1, to: 2.4 } as const
-/** Simple shapes only, out of respect: no rooftop items or windows. */
-const PLAIN: readonly BuildingKind[] = ['worship', 'restricted']
-
-/** Thinner than this is a wall or a monument, such as the Freedom Monument, and not a building with rooms. */
-const THINNEST_ROOM = 5
-
-const at = (points: Coordinates, i: number): number => points[i % points.length] ?? 0
-
-/** Twice the area; positive when the ring runs anticlockwise. */
-function turn(ring: Coordinates): number {
-  let sum = 0
-  for (let i = 0; i < ring.length; i += 2)
-    sum += at(ring, i) * at(ring, i + 3) - at(ring, i + 2) * at(ring, i + 1)
-  return sum
-}
-
-function reversed(ring: Coordinates): number[] {
-  const out: number[] = []
-  for (let i = ring.length - 2; i >= 0; i -= 2) out.push(at(ring, i), at(ring, i + 1))
-  return out
-}
-
-function isThin(outline: Coordinates): boolean {
-  let around = 0
-  for (let i = 0; i < outline.length; i += 2)
-    around += Math.hypot(
-      at(outline, i + 2) - at(outline, i),
-      at(outline, i + 3) - at(outline, i + 1),
-    )
-  // A long shape has an area of about half its outline times its thickness.
-  return turn(outline) / around < THINNEST_ROOM
-}
-
-/** With the outside anticlockwise and the holes clockwise, the building is always on the left of its edges. */
-const orient = (rings: readonly Coordinates[]): Coordinates[] =>
-  rings.map((ring, i) => (turn(ring) > 0 === (i === 0) ? ring : reversed(ring)))
-
 class GroupBuilder {
   private readonly shadows = new Path2D()
   private readonly walls = new PathsByColour()
@@ -73,12 +38,10 @@ class GroupBuilder {
     const rings = orient(building.rings)
     const outline = rings[0]
     if (!outline || outline.length < 6) return
-    const random = seededRandom(seedFromPosition(at(outline, 0), at(outline, 1)))
-    const pick = (list: readonly string[]): string =>
-      list[Math.floor(random() * list.length)] ?? '#d8c7b5'
-    const roof = pick(ROOF_BY_KIND[building.kind] ?? ROOF_COLOURS)
-    const wall = pick(WALL_COLOURS)
     const { height, kind } = building
+    const look = buildingLook(kind, outline)
+    const roof = ROOF_COLOURS[look.roof] ?? COLOURS.roofRoom
+    const wall = WALL_COLOURS[look.wall] ?? COLOURS.roofRoom
     const fine = this.fine && !plain && !isThin(outline)
     this.shadow(outline, height)
     for (const ring of rings) {
@@ -86,7 +49,7 @@ class GroupBuilder {
       if (fine && kind !== 'industrial') this.addWindows(ring, height)
       trace(this.roofs.get(roof), ring, { dy: height * LIGHT.lean })
     }
-    if (fine) this.addRoofItems(rings, height, random)
+    if (fine) this.addRoofItems(rings, height, look.random)
   }
 
   finish(): BuildingGroup {
@@ -166,16 +129,7 @@ class GroupBuilder {
     const outline = rings[0] ?? []
     const area = turn(outline) / 2
     if (area < 45) return
-    // Items stand in line with the longest wall.
-    let [longest, east, north] = [0, 1, 0]
-    for (let i = 0; i < outline.length; i += 2) {
-      const [dx, dy] = [
-        at(outline, i + 2) - at(outline, i),
-        at(outline, i + 3) - at(outline, i + 1),
-      ]
-      const length = Math.hypot(dx, dy)
-      if (length > longest) [longest, east, north] = [length, dx / length, dy / length]
-    }
+    const { east, north } = longestWall(outline)
     const xs = outline.filter((_, i) => i % 2 === 0)
     const ys = outline.filter((_, i) => i % 2 === 1)
     const [x0, y0] = [Math.min(...xs), Math.min(...ys)]
@@ -203,20 +157,6 @@ class GroupBuilder {
       place(1 + random() * 0.8, 1 + random() * 0.4, 1.1, colour ?? COLOURS.waterTanks[0])
     }
   }
-}
-
-/** Places of worship, and also the walls around a shrine and every building inside those walls. */
-export function findPlain(buildings: readonly Building[]): ReadonlySet<Building> {
-  const surrounds = (outer: Building, inner: Building): boolean =>
-    outer !== inner &&
-    insideShape(at(inner.rings[0] ?? [], 0), at(inner.rings[0] ?? [], 1), outer.rings.slice(0, 1))
-  const worship = buildings.filter((b) => b.kind === 'worship')
-  const walls = buildings.filter((b) => worship.some((inner) => surrounds(b, inner)))
-  return new Set(
-    buildings.filter(
-      (b) => PLAIN.includes(b.kind) || walls.includes(b) || walls.some((w) => surrounds(w, b)),
-    ),
-  )
 }
 
 /** `fine` adds windows and rooftop items. Low buildings are one group, then every tall building alone, from north to south, so front ones cover back ones. */

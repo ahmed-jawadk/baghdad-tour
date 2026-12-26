@@ -31,6 +31,7 @@ export function estimateHeight({
 }: HeightFacts): number {
   if (kind === 'industrial') return 7
   if (kind === 'worship') return 8
+  if (kind === 'monument') return 6
   const centre = municipality === 'rusafa' || municipality === 'karkh'
   const table =
     mainRoad && centre

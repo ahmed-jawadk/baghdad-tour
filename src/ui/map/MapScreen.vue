@@ -2,13 +2,20 @@
 import { onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MapView, type Selection } from '@/engine/map/map-view.ts'
-import type { CityIndex } from '@/engine/world/city-data.ts'
+import type { CityIndex } from '@/engine/world/city-index.ts'
 import type { Location } from '@/engine/world/locate.ts'
 import { formatName } from '@/shared/streets.ts'
 import type { StartingPlace } from '@/shared/world.ts'
 import { useSettings } from '@/stores/settings.ts'
-import MapMenu from './MapMenu.vue'
+import type { Spot } from '@/ui/shared/spot.ts'
+import MapCredit from '@/ui/shared/MapCredit.vue'
+import PlacesMenu from '@/ui/shared/PlacesMenu.vue'
+import ViewSwitch from '@/ui/shared/ViewSwitch.vue'
+import ZoomButtons from '@/ui/shared/ZoomButtons.vue'
 import SelectionCard from './SelectionCard.vue'
+
+const props = defineProps<{ from: Spot | null }>()
+const emit = defineEmits<{ leave: [spot: Spot | null] }>()
 
 const { t } = useI18n()
 const settings = useSettings()
@@ -30,6 +37,7 @@ onMounted(() => {
   map.events.on('error', (value) => (error.value = value))
   map.setLanguage(settings.language)
   map.showNames(settings.names)
+  if (props.from) map.jumpTo(props.from.x, props.from.y)
 })
 onBeforeUnmount(() => map?.dispose())
 watch(
@@ -58,8 +66,9 @@ function goTo(place: StartingPlace): void {
     />
 
     <div class="pointer-events-none absolute inset-0 flex flex-col p-3 pb-14 sm:p-4 sm:pb-16">
-      <MapMenu
+      <PlacesMenu
         v-model:open="menuOpen"
+        name-switch
         :places="city?.places ?? []"
         :municipalities="city?.districts.municipalities ?? []"
         @go="goTo"
@@ -73,22 +82,8 @@ function goTo(place: StartingPlace): void {
     </div>
 
     <div class="absolute end-3 top-3 flex flex-col gap-2 sm:end-4 sm:top-4">
-      <div class="flex flex-col overflow-hidden rounded-xl bg-paper shadow-lg">
-        <button
-          class="size-11 text-xl hover:bg-land"
-          :aria-label="t('zoomIn')"
-          @click="map?.zoomBy(1)"
-        >
-          +
-        </button>
-        <button
-          class="size-11 border-t border-line text-xl hover:bg-land"
-          :aria-label="t('zoomOut')"
-          @click="map?.zoomBy(-1)"
-        >
-          −
-        </button>
-      </div>
+      <ZoomButtons @zoom="map?.zoomBy($event)" />
+      <ViewSwitch to="city" @click="emit('leave', map?.position ?? null)" />
     </div>
 
     <p
@@ -116,14 +111,7 @@ function goTo(place: StartingPlace): void {
       >
         {{ centre.area ? formatName(centre.area, settings.language) : t('outside') }}
       </p>
-      <a
-        class="pointer-events-auto ms-auto shrink-0 rounded bg-paper/80 px-1.5 py-0.5 text-[11px] text-ink hover:underline"
-        dir="ltr"
-        href="https://www.openstreetmap.org/copyright"
-        target="_blank"
-        rel="noopener"
-        >© OpenStreetMap contributors</a
-      >
+      <MapCredit />
     </footer>
   </main>
 </template>

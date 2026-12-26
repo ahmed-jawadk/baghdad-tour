@@ -8,6 +8,7 @@ const KIND = `CASE
   WHEN tags['building'] IN ('school', 'college', 'university', 'kindergarten') OR tags['amenity'] IN ('school', 'college', 'university', 'kindergarten') THEN 'school'
   WHEN tags['building'] IN ('hospital', 'clinic') OR tags['amenity'] IN ('hospital', 'clinic') THEN 'health'
   WHEN tags['tourism'] = 'hotel' OR tags['building'] = 'hotel' THEN 'hotel'
+  WHEN tags['historic'] IN ('monument', 'memorial', 'tomb', 'ruins', 'city_gate', 'citywalls', 'archaeological_site') OR tags['memorial'] IS NOT NULL OR tags['tourism'] = 'artwork' THEN 'monument'
   WHEN tags['building'] IN ('civic', 'public', 'train_station', 'museum', 'government', 'stadium') OR tags['tourism'] = 'museum' OR tags['historic'] IS NOT NULL OR tags['amenity'] IN ('library', 'theatre') THEN 'civic'
   WHEN tags['building'] IN ('industrial', 'warehouse', 'hangar', 'shed') THEN 'industrial'
   WHEN tags['shop'] IS NOT NULL OR tags['building'] IN ('retail', 'commercial', 'office', 'supermarket') OR tags['amenity'] IN ('cafe', 'restaurant', 'marketplace', 'bank') THEN 'shop'

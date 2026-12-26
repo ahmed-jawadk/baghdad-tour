@@ -1,5 +1,6 @@
 /** Downloads and unpacks tiles away from the main thread, so the map never stutters while loading. */
 import { decodeTile, type Tile } from '@/shared/tile.ts'
+import { download, messageOf } from './unpack.ts'
 
 export interface TileRequest {
   readonly key: string
@@ -11,13 +12,9 @@ export type TileResponse =
 
 async function load({ key, url }: TileRequest): Promise<TileResponse> {
   try {
-    const response = await fetch(url)
-    if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    const unpacked = (await response.blob()).stream().pipeThrough(new DecompressionStream('gzip'))
-    const bytes = new Uint8Array(await new Response(unpacked).arrayBuffer())
-    return { key, tile: decodeTile(bytes) }
+    return { key, tile: decodeTile(await download(url)) }
   } catch (error) {
-    return { key, error: error instanceof Error ? error.message : String(error) }
+    return { key, error: messageOf(error) }
   }
 }
 

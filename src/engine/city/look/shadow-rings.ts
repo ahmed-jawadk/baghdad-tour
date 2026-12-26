@@ -1,0 +1,183 @@
+import {
+  type DirectionalLight,
+  Object3D,
+  ShadowBaseNode,
+  Vector2,
+  type DirectionalLightShadow,
+  type NodeBuilder,
+} from 'three/webgpu'
+import {
+  float,
+  Fn,
+  If,
+  mix,
+  positionWorld,
+  renderGroup,
+  shadow,
+  smoothstep,
+  uniform,
+} from 'three/tsl'
+import type { Quality } from '@/config/city.ts'
+import { LAYER } from './layers.ts'
+import type { Float } from './parts.ts'
+import { standsStill } from './still.ts'
+import { SUN_DIRECTION } from './sky.ts'
+
+/** Every ring reaches this many times further than the one inside it. */
+const GROWTH = 3.6
+/** The first ring reaches this far for every metre between the camera and the point it looks at. */
+const REACH = 0.85
+const SMALLEST = 45
+/** Tall buildings throw shadows into a ring from outside it. */
+const TALLEST = 130
+/** A ring is drawn a bit larger than it is used, so it can stay still while you move a little. */
+const MARGIN = 1.14
+
+/** Close to the ground, shadows further away than this are too small to see. */
+const WIDEST = 1400
+/** In a wider ring, one shadow pixel is larger than the shadow of a branch, so trees are left out. */
+const TREES_UNTIL = 800
+/** From this distance on you look at the far city, and one wide ring is enough. */
+const HIGH_UP = 1100
+/** Ring sizes change in steps of this much. Otherwise every small zoom would draw all shadows again. */
+const SIZE_STEP = 1.3
+
+/** Radius of a ring in metres, or 0 when this ring is not needed. */
+function sizedRadius(ring: number, distance: number): number {
+  const inner = Math.max(SMALLEST, distance * REACH)
+  if (ring > 0 && (distance > HIGH_UP || inner * GROWTH ** (ring - 1) >= WIDEST)) return 0
+  const wanted = ring > 0 ? Math.min(WIDEST, inner * GROWTH ** ring) : inner
+  return SIZE_STEP ** Math.ceil(Math.log(wanted) / Math.log(SIZE_STEP))
+}
+
+const createRing = (sun: DirectionalLight, index: number, size: number) => {
+  const own = sun.shadow.clone()
+  own.mapSize.set(size, size)
+  own.autoUpdate = false
+  own.bias = -0.0004
+  own.normalBias = 0.12 * GROWTH ** index
+  const caster = new ShadowCaster(own) as unknown as DirectionalLight
+  const node = shadow(caster, own)
+  standsStill(node.getShadowMaterial())
+  return {
+    caster,
+    node: node as unknown as Float,
+    /** Where the ring was drawn the last time. */
+    middle: uniform(new Vector2(Infinity, Infinity)).setGroup(renderGroup),
+    radius: uniform(0).setGroup(renderGroup),
+  }
+}
+type Ring = ReturnType<typeof createRing>
+
+/** The part of a light that a shadow needs. It gives no light of its own. */
+class ShadowCaster extends Object3D {
+  readonly target = new Object3D()
+  castShadow = true
+  shadow: DirectionalLightShadow
+  constructor(from: DirectionalLightShadow) {
+    super()
+    this.shadow = from
+  }
+}
+
+/**
+ * Sun shadows in rings around the point you look at: sharp close by and softer further away.
+ *
+ * A shadow picture is the city seen from the sun. The city stands still, so a ring is only drawn again when you have
+ * moved far enough or new tiles have arrived, and never two rings in one picture.
+ */
+export class ShadowRings extends ShadowBaseNode {
+  private readonly rings: readonly Ring[]
+  private readonly waiting = new Set<number>()
+  private pause = 0
+  private readonly quality: Quality
+
+  constructor(sun: DirectionalLight, quality: Quality) {
+    super(sun)
+    this.quality = quality
+    this.rings = Array.from({ length: quality.shadowRings }, (_, i) =>
+      createRing(sun, i, quality.shadowSize),
+    )
+  }
+
+  /** The placeholder lights must be part of the scene, otherwise their position is ignored. */
+  addTo(parent: Object3D): void {
+    for (const { caster } of this.rings) parent.add(caster, caster.target)
+  }
+
+  /** Call this when buildings appear or disappear. */
+  changed(): void {
+    this.rings.forEach((_, i) => this.waiting.add(i))
+  }
+
+  /** Follows the view. x and z are the point you look at, and distance is how far away the camera is. */
+  follow(x: number, z: number, distance: number): void {
+    this.rings.forEach(({ middle, radius }, i) => {
+      const wanted = sizedRadius(i, distance)
+      const moved = Math.hypot(middle.value.x - x, middle.value.y - z)
+      if (wanted === 0) {
+        radius.value = 0
+        this.waiting.delete(i)
+      } else if (wanted !== radius.value || moved > wanted * (MARGIN - 1)) this.waiting.add(i)
+    })
+    const next = Math.min(...this.waiting)
+    if (this.pause-- > 0 || !Number.isFinite(next)) return
+    this.pause = this.quality.shadowPause
+    this.waiting.delete(next)
+    const ring = this.rings[next] as Ring
+    const { layers } = ring.caster.shadow.camera
+    layers.set(LAYER.allShadows)
+    const radius = sizedRadius(next, distance)
+    if (next === 0) layers.enable(LAYER.nearShadow)
+    else if (radius < TREES_UNTIL) layers.enable(LAYER.wideShadow)
+    if (distance > HIGH_UP) layers.enable(LAYER.highShadow)
+    this.draw(ring, x, z, radius)
+  }
+
+  private draw({ caster, middle, radius: used }: Ring, x: number, z: number, radius: number): void {
+    const { camera } = caster.shadow
+    const drawn = radius * MARGIN
+    // Seen from a low sun, a circle on the ground is flat, so the picture needs less height than width.
+    const flat = drawn * SUN_DIRECTION.y + TALLEST * Math.sqrt(1 - SUN_DIRECTION.y ** 2) * 0.5
+    camera.left = -drawn
+    camera.right = drawn
+    camera.top = flat
+    camera.bottom = -flat
+    const back = drawn + TALLEST / SUN_DIRECTION.y + 60
+    camera.near = 1
+    camera.far = back * 2
+    camera.updateProjectionMatrix()
+    caster.target.position.set(x, 0, z)
+    caster.position.set(x, 0, z).addScaledVector(SUN_DIRECTION, back)
+    caster.updateMatrixWorld()
+    caster.target.updateMatrixWorld()
+    caster.shadow.needsUpdate = true
+    middle.value.set(x, z)
+    used.value = radius
+  }
+
+  override setup(builder: NodeBuilder): Float {
+    return Fn(() => {
+      this.setupShadowPosition(builder)
+      const light = float(1).toVar()
+      // From the largest ring to the smallest, so the sharpest one wins.
+      for (const { middle, radius, node } of [...this.rings].reverse()) {
+        const away = positionWorld.xz.distance(middle)
+        If(away.lessThan(radius), () => {
+          // Fade out at the edge into whatever the next ring says, or into full sunlight.
+          light.assign(mix(node, light, smoothstep(radius.mul(0.86), radius, away)))
+        })
+      }
+      return light
+    })()
+  }
+
+  override dispose(): void {
+    for (const { caster, node } of this.rings) {
+      caster.removeFromParent()
+      caster.target.removeFromParent()
+      node.dispose()
+    }
+    super.dispose()
+  }
+}

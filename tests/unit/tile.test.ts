@@ -17,6 +17,7 @@ const tile: Tile = {
       width: 10.5,
       name: tahrir,
       points: [-2048, 1280, -2000.05, 1300.5, -1792, 1536],
+      heights: [0, -2.35, -5.5],
     },
     {
       kind: 'path',
@@ -29,6 +30,7 @@ const tile: Tile = {
       width: 2,
       name: null,
       points: [-1900, 1400, -1899.95, 1400],
+      heights: null,
     },
   ],
   areas: [

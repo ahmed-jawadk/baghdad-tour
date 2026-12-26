@@ -7,7 +7,7 @@
  */
 export const TILE_SIZE = 256
 export const UNITS_PER_METRE = 20
-export const TILE_FORMAT_VERSION = 1
+export const TILE_FORMAT_VERSION = 2
 
 export const ROAD_KINDS = [
   'motorway',
@@ -37,6 +37,8 @@ export const BUILDING_KINDS = [
   'industrial',
   'hotel',
   'restricted',
+  /** Monuments, tombs, old gates and ruins. Always a plain shape until it has its own model. */
+  'monument',
 ] as const
 export type BuildingKind = (typeof BUILDING_KINDS)[number]
 
@@ -66,6 +68,8 @@ export interface RoadPiece {
   readonly width: number
   readonly name: PlaceName | null
   readonly points: Coordinates
+  /** Metres above the ground for every point, on bridges, in tunnels and on ramps. Null when the road is flat. */
+  readonly heights: readonly number[] | null
 }
 
 export interface AreaPiece {
@@ -206,6 +210,22 @@ function readPoints(input: ByteReader, cursor: Cursor): number[] {
   return points
 }
 
+function writeHeights(out: ByteWriter, heights: readonly number[]): void {
+  let last = 0
+  for (const height of heights) {
+    out.signed(quantise(height) - last)
+    last = quantise(height)
+  }
+}
+
+function readHeights(input: ByteReader, count: number): number[] {
+  let last = 0
+  return Array.from({ length: count }, () => {
+    last += input.signed()
+    return last / UNITS_PER_METRE
+  })
+}
+
 const bits = (...values: boolean[]): number =>
   values.reduce((sum, on, i) => sum + (on ? 2 ** i : 0), 0)
 const bit = (value: number, index: number): boolean => (value & (1 << index)) !== 0
@@ -246,11 +266,21 @@ export function encodeTile(tile: Tile): Uint8Array<ArrayBuffer> {
   body.unsigned(tile.roads.length)
   for (const road of tile.roads) {
     body.byte(ROAD_KINDS.indexOf(road.kind))
-    body.byte(bits(road.oneway, road.bridge, road.tunnel, road.link, road.restricted))
+    body.byte(
+      bits(
+        road.oneway,
+        road.bridge,
+        road.tunnel,
+        road.link,
+        road.restricted,
+        road.heights !== null,
+      ),
+    )
     body.signed(road.level)
     body.unsigned(Math.round(road.width * 10))
     body.unsigned(nameIndex(road.name))
     writePoints(body, road.points, cursor)
+    if (road.heights) writeHeights(body, road.heights)
   }
   body.unsigned(tile.areas.length)
   for (const area of tile.areas) {
@@ -301,6 +331,10 @@ export function decodeTile(bytes: Uint8Array): Tile {
   const roads = Array.from({ length: input.unsigned() }, (): RoadPiece => {
     const kind = pick(ROAD_KINDS, input.byte())
     const flags = input.byte()
+    const level = input.signed()
+    const width = input.unsigned() / 10
+    const name = readName()
+    const points = readPoints(input, cursor)
     return {
       kind,
       oneway: bit(flags, 0),
@@ -308,10 +342,11 @@ export function decodeTile(bytes: Uint8Array): Tile {
       tunnel: bit(flags, 2),
       link: bit(flags, 3),
       restricted: bit(flags, 4),
-      level: input.signed(),
-      width: input.unsigned() / 10,
-      name: readName(),
-      points: readPoints(input, cursor),
+      level,
+      width,
+      name,
+      points,
+      heights: bit(flags, 5) ? readHeights(input, points.length / 2) : null,
     }
   })
   const areas = Array.from({ length: input.unsigned() }, (): AreaPiece => ({

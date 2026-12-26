@@ -1,0 +1,10 @@
+{
+  "about": "OpenStreetMap outlines of whole walled sites that are tagged as one building. The game shows only their outer wall.",
+  "accessed": "2026-12-26",
+  "source": "https://www.openstreetmap.org/way/ + id",
+  "ids": [
+    1333688115,
+    1333688116,
+    1533225029
+  ]
+}

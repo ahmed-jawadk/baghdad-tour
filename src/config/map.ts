@@ -1,4 +1,4 @@
-import type { AreaKind, BuildingKind, RoadKind } from '@/shared/tile.ts'
+import type { AreaKind, RoadKind } from '@/shared/tile.ts'
 
 /** Zoom is measured in screen pixels per metre. */
 export const ZOOM = {
@@ -48,7 +48,7 @@ export const LIGHT = {
   tall: 14,
 } as const
 
-/** Roof, wall, asphalt and tree colours start from a photo taken above Tahrir Square. See CREDITS.md. */
+/** Asphalt and tree colours start from a photo taken above Tahrir Square. See CREDITS.md. Roofs and walls are in shared/building-look.ts. */
 export const COLOURS = {
   land: '#b5a68e',
   pavement: '#c3b6a0',
@@ -82,23 +82,6 @@ export const AREA_COLOURS: Readonly<Record<AreaKind, string>> = {
   plaza: '#c6b89f',
   sport: '#7c9150',
 }
-
-export const ROOF_COLOURS: readonly string[] = [
-  '#d8c7b5',
-  '#c8b8a4',
-  '#d3bfa9',
-  '#c8c0b4',
-  '#e3d8ca',
-  '#b9a994',
-  '#e0ceb7',
-  '#ad9e8d',
-  '#c3b0a0',
-]
-export const ROOF_BY_KIND: Readonly<Partial<Record<BuildingKind, readonly string[]>>> = {
-  industrial: ['#a69685', '#9e8e7d', '#b4aca2', '#c9c4bc'],
-  worship: ['#e6dcc8', '#dccfb8'],
-}
-export const WALL_COLOURS: readonly string[] = ['#d6bd94', '#e0d0b4', '#c9b8a2', '#ccab79']
 
 /** Shade of trees from dark to sunny. */
 export const TREES = {

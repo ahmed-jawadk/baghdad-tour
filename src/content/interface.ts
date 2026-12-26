@@ -17,6 +17,12 @@ const ar = {
   municipality: 'بلدية {name}',
   unnamedStreet: 'شارع',
   building: 'مبنى',
+  city: 'بغداد بالأبعاد الثلاثة. تحرّك بالأسهم، ودُر بزرّي Q وE، وكبّر بزر +',
+  showMap: 'الخريطة',
+  showCity: 'المدينة',
+  faceNorth: 'اتجه نحو الشمال',
+  hintMouse: 'اسحب للتحرّك، وبالزر الأيمن للدوران، وبالعجلة للتقريب',
+  hintTouch: 'إصبع واحد للتحرّك، وإصبعان للتقريب والدوران والإمالة',
 }
 
 const en: typeof ar = {
@@ -38,6 +44,12 @@ const en: typeof ar = {
   municipality: '{name} municipality',
   unnamedStreet: 'Street',
   building: 'Building',
+  city: 'Baghdad in 3D. Move with the arrow keys, turn with Q and E, and zoom with +',
+  showMap: 'Map',
+  showCity: 'City',
+  faceNorth: 'Face north',
+  hintMouse: 'Drag to move, right button to turn, wheel to zoom',
+  hintTouch: 'One finger to move, two to zoom, turn and tilt',
 }
 
 export const messages = { ar, en }

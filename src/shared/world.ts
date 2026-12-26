@@ -21,6 +21,13 @@ export interface Fabric {
 }
 export const FABRIC_FULL = 8
 
+/** A row of large squares of the far city, like TileRun. */
+export interface ChunkRun {
+  readonly cy: number
+  readonly cx: number
+  readonly count: number
+}
+
 export interface Manifest {
   readonly formatVersion: number
   /** Changes whenever the city changes. Files live in a folder with this name, so browsers can keep them for good. */
@@ -29,6 +36,7 @@ export interface Manifest {
   readonly mapDate: string
   readonly tiles: readonly TileRun[]
   readonly fabric: Fabric
+  readonly far: readonly ChunkRun[]
 }
 
 export interface Municipality extends PlaceName {

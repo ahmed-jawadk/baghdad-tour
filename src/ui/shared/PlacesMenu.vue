@@ -8,6 +8,8 @@ import { useSettings } from '@/stores/settings.ts'
 const props = defineProps<{
   places: readonly StartingPlace[]
   municipalities: readonly Municipality[]
+  /** The flat map can hide its names. */
+  nameSwitch?: boolean
 }>()
 const emit = defineEmits<{ go: [place: StartingPlace] }>()
 const open = defineModel<boolean>('open', { required: true })
@@ -65,6 +67,7 @@ const banks = computed(() =>
         </ul>
       </template>
       <label
+        v-if="nameSwitch"
         class="mt-3 flex min-h-11 cursor-pointer items-center gap-2.5 border-t border-line pt-2"
       >
         <input v-model="settings.names" type="checkbox" class="size-4 accent-tile" />

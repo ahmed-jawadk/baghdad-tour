@@ -3,7 +3,8 @@ import type { Tile } from '@/shared/tile.ts'
 import { buildBuildings, type BuildingGroup } from './building-shapes.ts'
 import type { Bounds } from './camera.ts'
 import type { ColouredPath } from './paths.ts'
-import { buildTrees, plantTrees, type TreeShapes } from './trees.ts'
+import { plantTrees } from '@/engine/world/planting.ts'
+import { buildTrees, type TreeShapes } from './trees.ts'
 
 type Context = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 
