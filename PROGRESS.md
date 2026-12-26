@@ -20,7 +20,7 @@
 - The motorway bridge at 33.2379, 44.3752 is called جسر الوليد (`data/reference/local-names.json`).
 - Streets show the name that people say. The owner decides in `data/reference/spoken-names.json`.
 - Shop names are invented. Street names are real. Famous places get their real name in Phase 5.
-- Some houses in البتاوين have a shanasheel.
+- Some houses in البتاوين have a shanasheel. The game keeps the official name السعدون there.
 - The game calls the Tahrir area الباب الشرقي, not حي الكيلاني.
 
 ## Open issues
@@ -34,7 +34,6 @@
 - The owner has to read the shop signs in `src/content/shop-signs.ts` and judge the garden walls of حي القاهرة.
 - 195 second street names wait for the owner's yes or no in `data/reference/spoken-names.json`.
 - The "دليل المحلات والشوارع لمدينة بغداد 2025" of أمانة بغداد could fill missing street names. We don't have it yet.
-- Should the game call the area البتاوين instead of its official name السعدون? Asked, not answered yet.
 - The street for Phase 4b: suggested is شارع الرشيد from ساحة الرصافي to ساحة الميدان.
 - The page crashed once on the built-in graphics chip with little free memory. Cause unknown, not seen again.
 - Draw calls reach 468 to 486 of 500. New props need to share the existing materials.
