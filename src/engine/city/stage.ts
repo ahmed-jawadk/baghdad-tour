@@ -26,25 +26,35 @@ import {
 import { texture } from 'three/tsl'
 import { CAMERA, SKY, SUN, type Quality } from '@/config/city.ts'
 import type { CityFiles } from '@/engine/world/city-index.ts'
+import { NUMBERS_PER_FAR_BOX } from '@/shared/far.ts'
 import { ROOF_COLOURS, WALL_COLOURS } from '@/shared/building-look.ts'
 import { FABRIC_FULL } from '@/shared/world.ts'
 import type { OverviewMeshes } from './build/tile-build.ts'
 import { NUMBERS_PER_BOX } from './build/box-writer.ts'
 import { rgb } from './build/mesh-writer.ts'
 import { leafTree } from './build/tree-shapes.ts'
-import { createBoxMaterial, createFarMaterial } from './look/boxes.ts'
+import { createFarMaterial } from './look/boxes.ts'
 import { createFacadeMaterial } from './look/facade.ts'
 import { createGroundMaterial, createLandMaterial, createOpeningMaterial } from './look/ground.ts'
+import { createKitMaterial, createRailingMaterial } from './look/kit-boxes.ts'
 import { DRAW_ORDER } from './look/layers.ts'
 import { createNoise } from './look/noise.ts'
 import { time } from './look/parts.ts'
 import { ShadowRings } from './look/shadow-rings.ts'
+import { createSignSheet } from './look/sign-sheet.ts'
 import { standsStill } from './look/still.ts'
 import { haze, skyBackground, SUN_DIRECTION } from './look/sky.ts'
 import { TileMask } from './look/tile-mask.ts'
 import { createLeafPicture, createTreeMaterial } from './look/trees.ts'
 import { createWaterMaterial } from './look/water.ts'
-import { ballAround, boxGeometry, meshGeometry, sampleMesh, treeGeometry } from './shapes.ts'
+import {
+  ballAround,
+  boxGeometry,
+  farGeometry,
+  meshGeometry,
+  sampleMesh,
+  treeGeometry,
+} from './shapes.ts'
 import type { TileMaterials } from './tile-layer.ts'
 
 /** Metres. Larger than anybody can see through the haze. */
@@ -78,6 +88,7 @@ export class Stage {
   private readonly farGround: Material
   private readonly land: Material
   private readonly noise = createNoise()
+  private readonly signs = createSignSheet()
   private readonly textures: Texture[]
   private readonly cover = texture(new DataTexture(new Uint8Array(4), 1, 1, RedFormat))
   /** Milliseconds the graphics card worked on the last picture. Only when measuring, and 0 when it can't tell. */
@@ -122,11 +133,12 @@ export class Stage {
     this.mask = new TileMask(files.manifest.tiles)
     const leaves = createLeafPicture()
     const palette = createPalette()
-    this.textures = [this.noise, leaves, palette]
+    this.textures = [this.noise, leaves, palette, this.signs.picture]
     this.tileMaterials = {
       facade: standsStill(createFacadeMaterial(this.noise)),
       ground: standsStill(createGroundMaterial(this.noise, null)),
-      boxes: standsStill(createBoxMaterial(this.noise)),
+      boxes: standsStill(createKitMaterial(this.noise, this.signs.picture)),
+      railings: standsStill(createRailingMaterial()),
       trees: standsStill(createTreeMaterial(leaves)),
       opening: standsStill(createOpeningMaterial()),
     }
@@ -154,8 +166,9 @@ export class Stage {
       return mesh
     }
     const box = (): BufferGeometry => boxGeometry(new Float32Array(NUMBERS_PER_BOX), ball)
+    const tower = farGeometry(new Float32Array(NUMBERS_PER_FAR_BOX), ball)
     const flat = (): BufferGeometry => meshGeometry(sampleMesh(), ball)
-    const { facade, ground, boxes, trees, opening } = this.tileMaterials
+    const { facade, ground, boxes, railings, trees, opening } = this.tileMaterials
     const compile = (...samples: Mesh[]): Promise<void> => {
       const group = new Group().add(...samples)
       // Three.js forgets a shader when nothing uses it any more, so the samples stay until the end.
@@ -168,11 +181,19 @@ export class Stage {
       sample(flat(), opening, false),
       sample(flat(), this.farGround, false),
       sample(flat(), ground, false),
-      sample(box(), this.farMaterial),
+      sample(tower, this.farMaterial),
     )
     const leaf = treeGeometry(leafTree(1, 1), new Float32Array(4), ball)
-    const near = far
-      .then(() => compile(sample(flat(), facade), sample(box(), boxes), sample(leaf, trees)))
+    // A picture on the graphics card can't change behind the back of still objects, so the signs come first.
+    const near = Promise.all([far, this.signs.ready])
+      .then(() =>
+        compile(
+          sample(flat(), facade),
+          sample(box(), boxes),
+          sample(box(), railings),
+          sample(leaf, trees),
+        ),
+      )
       .then(() => this.prepareHidden(motorcycle))
     return { far, near }
   }

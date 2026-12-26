@@ -10,7 +10,6 @@ import {
   mix,
   modelWorldMatrix,
   normalGeometry,
-  normalWorld,
   positionGeometry,
   positionWorld,
   select,
@@ -22,52 +21,27 @@ import {
   vec3,
   vec4,
 } from 'three/tsl'
-import { FACADE } from '@/config/city.ts'
+import { FACADE } from '@/config/facade.ts'
 import { CHUNK_SIZE, TILES_PER_CHUNK } from '@/shared/far.ts'
 import { TILE_SIZE } from '@/shared/tile.ts'
-import {
-  patches,
-  rectangle,
-  unpackColour,
-  wrapped,
-  type Float,
-  type Vec3,
-  type Vec4,
-} from './parts.ts'
+import { patches, rectangle, type Float, type Vec3, type Vec4 } from './parts.ts'
 import type { TileMask } from './tile-mask.ts'
 
-/** Names of the two groups of four numbers that every box brings along. */
+/** Names of the groups of four numbers that a box brings along. Boxes of the far city have only the first two. */
 export const BOX_PLACE = 'boxPlace'
 export const BOX_SHAPE = 'boxShape'
-const place = attribute(BOX_PLACE, 'vec4') as unknown as Vec4
-const shape = attribute(BOX_SHAPE, 'vec4') as unknown as Vec4
+export const BOX_MORE = 'boxMore'
+export const place = attribute(BOX_PLACE, 'vec4') as unknown as Vec4
+export const shape = attribute(BOX_SHAPE, 'vec4') as unknown as Vec4
 
 /** Turns a point or direction around the up axis. The angle runs anticlockwise from east, seen from above. */
-const turned = Fn(([point, angle]: [Vec3, Float]) => {
+export const turned = Fn(([point, angle]: [Vec3, Float]) => {
   const [c, s] = [cos(angle), sin(angle)]
   return vec3(point.x.mul(c).add(point.z.mul(s)), point.y, point.z.mul(c).sub(point.x.mul(s)))
 })
 
-const turnNormal = (angle: Float): Vec3 =>
+export const turnNormal = (angle: Float): Vec3 =>
   transformNormalToView(turned(normalGeometry, angle).toVarying('boxNormal')).normalize()
-
-/** Small things: water tanks, stair rooms, balconies, awnings and bridge piers. */
-export function createBoxMaterial(noise: Texture): MeshLambertNodeMaterial {
-  const material = new MeshLambertNodeMaterial()
-  material.name = 'boxes'
-  const [bottom, height, angle, packed] = [shape.x, shape.y, shape.z, shape.w]
-  const size = vec3(place.z, height, place.w)
-  material.positionNode = turned(positionGeometry.mul(size), angle).add(
-    vec3(place.x, bottom, place.y),
-  )
-  material.normalNode = turnNormal(angle)
-  const colour = unpackColour(packed).toVarying('boxColour')
-  material.colorNode = Fn(() => {
-    const spots = patches(noise, wrapped(normalWorld.y), 2.7)
-    return colour.mul(spots.r.mul(0.3).add(0.82)).mul(spots.g.mul(0.2).add(0.9))
-  })()
-  return material
-}
 
 /**
  * The far city. Boxes in a tile whose detailed version is on screen shrink to nothing.

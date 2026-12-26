@@ -27,7 +27,11 @@
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {
+    "@fontsource/aref-ruqaa": "6.0.0",
+    "@fontsource/changa": "6.0.0",
     "@fontsource/ibm-plex-sans-arabic": "6.0.0",
+    "@fontsource/lalezar": "6.0.0",
+    "@fontsource/reem-kufi": "6.0.0",
     "earcut": "3.3.0",
     "pinia": "4.1.1",
     "three": "0.188.0",
