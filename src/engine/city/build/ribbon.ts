@@ -57,3 +57,24 @@ export const beside = (stop: RibbonStop, distance: number): [number, number] => 
   stop.x + stop.leftX * distance,
   stop.y + stop.leftY * distance,
 ]
+
+/** Adds stops until none is further than `piece` metres from the next. */
+export function divided(stops: readonly RibbonStop[], piece: number): RibbonStop[] {
+  return stops.flatMap((stop, i) => {
+    const next = stops[i + 1]
+    if (!next) return [stop]
+    const count = Math.max(1, Math.ceil((next.along - stop.along) / piece))
+    return Array.from({ length: count }, (_, k) => {
+      const t = k / count
+      const mix = (a: number, b: number): number => a + (b - a) * t
+      return {
+        x: mix(stop.x, next.x),
+        y: mix(stop.y, next.y),
+        height: mix(stop.height, next.height),
+        along: mix(stop.along, next.along),
+        leftX: mix(stop.leftX, next.leftX),
+        leftY: mix(stop.leftY, next.leftY),
+      }
+    })
+  })
+}

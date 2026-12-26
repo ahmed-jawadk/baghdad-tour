@@ -14,6 +14,7 @@ export const SURFACES = [
   'sport',
   'pond',
   'pavement',
+  'kerb',
   'asphalt',
   'street',
   'dirt',

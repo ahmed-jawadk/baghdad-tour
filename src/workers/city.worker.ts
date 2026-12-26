@@ -8,6 +8,8 @@ import {
   type TileMeshes,
 } from '@/engine/city/build/tile-build.ts'
 import { buffersOf } from '@/engine/city/build/mesh-writer.ts'
+import { buildFarStreets } from '@/engine/ride/ride-data.ts'
+import { buffersOfGrid, type SegmentGrid } from '@/engine/ride/segment-grid.ts'
 import { decodeFar } from '@/shared/far.ts'
 import { decodeTile } from '@/shared/tile.ts'
 import { download, messageOf } from './unpack.ts'
@@ -21,7 +23,12 @@ export interface CityRequest {
 export type CityResponse =
   | { readonly kind: 'tile'; readonly key: string; readonly tile: TileMeshes }
   | { readonly kind: 'far'; readonly key: string; readonly boxes: Float32Array<ArrayBuffer> }
-  | { readonly kind: 'overview'; readonly key: string; readonly overview: OverviewMeshes }
+  | {
+      readonly kind: 'overview'
+      readonly key: string
+      readonly overview: OverviewMeshes
+      readonly streets: SegmentGrid
+    }
   | { readonly kind: 'cover'; readonly key: string; readonly cover: Uint8Array<ArrayBuffer> }
   | { readonly kind: 'error'; readonly key: string; readonly error: string }
 
@@ -34,11 +41,16 @@ async function answer({ kind, key, url }: CityRequest): Promise<[CityResponse, A
       return [{ kind, key, boxes }, [boxes.buffer]]
     }
     if (kind === 'overview') {
-      const overview = buildOverview(decodeTile(bytes))
+      const tile = decodeTile(bytes)
+      const overview = buildOverview(tile)
+      const streets = buildFarStreets(tile)
       const { surface, banks, openings } = overview.water
       return [
-        { kind, key, overview },
-        [overview.ground, surface, banks, openings].flatMap(buffersOf),
+        { kind, key, overview, streets },
+        [
+          ...[overview.ground, surface, banks, openings].flatMap(buffersOf),
+          ...buffersOfGrid(streets),
+        ],
       ]
     }
     const tile = buildTile(decodeTile(bytes))

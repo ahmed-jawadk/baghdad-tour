@@ -112,7 +112,9 @@ export function createGroundMaterial(
       const half = width.mul(0.5)
       const lanes = width.div(3.5).round().max(1)
       const lane = width.div(lanes)
-      const dust = smoothstep(half.sub(0.9), half, side)
+      // Where another street crosses, the edge of this one has no line and no dust.
+      const free = smoothstep(0.75, 0.25, detail.w)
+      const dust = smoothstep(half.sub(0.9), half, side).mul(free)
       worn.assign(mix(worn, color(GROUND_COLOURS.landDry), dust.mul(0.42)))
       // Tyres keep two tracks in every lane clean and dark.
       const inLane = across.add(half).div(lane).fract().sub(0.5).abs().mul(lane)
@@ -124,7 +126,7 @@ export function createGroundMaterial(
           .div(pixel)
           .add(0.5)
           .clamp(0, 1)
-      const edge = paint(side.sub(half.sub(0.4)), 0.14)
+      const edge = paint(side.sub(half.sub(0.4)), 0.14).mul(free)
       const between = across.add(half).div(lane)
       const nearest = between.sub(between.round()).mul(lane)
       const inner = side.lessThan(half.sub(1.2))
@@ -141,15 +143,19 @@ export function createGroundMaterial(
   const pavement = Fn(() => {
     const place = positionWorld.xz
     const spots = patches(noise, place, 9)
-    const joints = lines(detail.x, float(0.4), float(0.014)).max(
-      lines(detail.y, float(0.4), float(0.014)),
+    const joints = lines(place.x, float(0.4), float(0.014)).max(
+      lines(place.y, float(0.4), float(0.014)),
     )
     const plain = surfaceColour.mul(spots.r.mul(0.3).add(0.82)).mul(spots.g.mul(0.18).add(0.9))
-    const kerb = detail.x.abs().sub(detail.z.mul(0.5))
-    const stone = smoothstep(0.24, 0.2, kerb)
-    const paved = plain.mul(joints.mul(0.25).oneMinus())
-    // The kerb is lighter on top and throws a thin dark line onto the road.
-    return mix(paved, plain.mul(1.22), stone).mul(smoothstep(0, 0.05, kerb).mul(0.35).add(0.65))
+    return plain.mul(joints.mul(0.25).oneMinus())
+  })
+
+  /** Kerb stones of one metre, dirty at the foot where the street touches them. */
+  const kerb = Fn(() => {
+    const spots = patches(noise, positionWorld.xz, 3.1)
+    const joints = lines(detail.y, float(1), float(0.012))
+    const foot = smoothstep(0.02, 0.1, positionWorld.y).mul(0.35).add(0.65)
+    return surfaceColour.mul(spots.r.mul(0.24).add(0.84)).mul(joints.mul(0.35).oneMinus()).mul(foot)
   })
 
   const planted = Fn(() => {
@@ -189,6 +195,9 @@ export function createGroundMaterial(
     })
       .ElseIf(isSurface('pavement'), () => {
         result.assign(pavement())
+      })
+      .ElseIf(isSurface('kerb'), () => {
+        result.assign(kerb())
       })
       .ElseIf(isSurface('street'), () => {
         const [spots, fine] = [patches(noise, place, 13), patches(noise, place, 1.9)]

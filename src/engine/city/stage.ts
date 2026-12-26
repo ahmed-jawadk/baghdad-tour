@@ -20,6 +20,7 @@ import {
   WebGPURenderer,
   type BufferGeometry,
   type Material,
+  type Object3D,
   type Texture,
 } from 'three/webgpu'
 import { texture } from 'three/tsl'
@@ -34,6 +35,7 @@ import { leafTree } from './build/tree-shapes.ts'
 import { createBoxMaterial, createFarMaterial } from './look/boxes.ts'
 import { createFacadeMaterial } from './look/facade.ts'
 import { createGroundMaterial, createLandMaterial, createOpeningMaterial } from './look/ground.ts'
+import { DRAW_ORDER } from './look/layers.ts'
 import { createNoise } from './look/noise.ts'
 import { time } from './look/parts.ts'
 import { ShadowRings } from './look/shadow-rings.ts'
@@ -43,7 +45,7 @@ import { TileMask } from './look/tile-mask.ts'
 import { createLeafPicture, createTreeMaterial } from './look/trees.ts'
 import { createWaterMaterial } from './look/water.ts'
 import { ballAround, boxGeometry, meshGeometry, sampleMesh, treeGeometry } from './shapes.ts'
-import { DRAW_ORDER, type TileMaterials } from './tile-layer.ts'
+import type { TileMaterials } from './tile-layer.ts'
 
 /** Metres. Larger than anybody can see through the haze. */
 const PLAIN_SIZE = 120_000
@@ -142,7 +144,7 @@ export class Stage {
    * Translates all shaders for this graphics card in the background. The first use of a shader would otherwise stop
    * everything for up to a few seconds. `far` is ready first: sky, ground, river and the far city.
    */
-  prepare(): { far: Promise<void>; near: Promise<void> } {
+  prepare(motorcycle: Object3D): { far: Promise<void>; near: Promise<void> } {
     const ball = ballAround(1, 1)
     const sample = (geometry: BufferGeometry, material: Material, casts = true): Mesh => {
       const mesh = new Mesh(geometry, material)
@@ -169,10 +171,18 @@ export class Stage {
       sample(box(), this.farMaterial),
     )
     const leaf = treeGeometry(leafTree(1, 1), new Float32Array(4), ball)
-    const near = far.then(() =>
-      compile(sample(flat(), facade), sample(box(), boxes), sample(leaf, trees)),
-    )
+    const near = far
+      .then(() => compile(sample(flat(), facade), sample(box(), boxes), sample(leaf, trees)))
+      .then(() => this.prepareHidden(motorcycle))
     return { far, near }
+  }
+
+  /** An object that is already part of the scene but not visible yet. */
+  private async prepareHidden(object: Object3D): Promise<void> {
+    object.visible = true
+    const ready = this.renderer.compileAsync(object, this.camera, this.scene)
+    object.visible = false
+    await ready
   }
 
   /** The river and the main roads of the whole city. */

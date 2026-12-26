@@ -1,17 +1,27 @@
-import {
-  AREA_COLOURS_3D,
-  GROUND_COLOURS,
-  LAYERS,
-  PAVEMENT_WIDTH,
-  ROAD_RANK,
-} from '@/config/city.ts'
+import { AREA_COLOURS_3D, GROUND_COLOURS, LAYERS, ROAD_RANK } from '@/config/city.ts'
 import { seededRandom, seedFromPosition } from '@/shared/random.ts'
-import { TILE_SIZE, type AreaKind, type AreaPiece, type RoadPiece } from '@/shared/tile.ts'
-import { rgb, type Corner, type MeshWriter, type Rgb, type Surface } from './mesh-writer.ts'
+import { at, inset, orient } from '@/shared/outline.ts'
+import {
+  TILE_SIZE,
+  type AreaKind,
+  type AreaPiece,
+  type Coordinates,
+  type RoadPiece,
+  type Tile,
+} from '@/shared/tile.ts'
+import {
+  rgb,
+  type Corner,
+  type Detail,
+  type MeshWriter,
+  type Rgb,
+  type Surface,
+} from './mesh-writer.ts'
 import { triangulate } from './polygon.ts'
-import { beside, ribbon, type RibbonStop } from './ribbon.ts'
+import { beside, divided, ribbon, type RibbonStop } from './ribbon.ts'
 
 const UP: Corner = [0, 0, 1]
+const NOTHING: Detail = [0, 0, 0, 0]
 const AREA_SURFACES: Readonly<Record<AreaKind, Surface>> = {
   water: 'pond',
   park: 'grass',
@@ -38,16 +48,177 @@ function surfaceOf({ kind }: RoadPiece): readonly [Surface, Rgb] {
 }
 
 /** Roads of the same class get slightly different heights, so they never flicker where they cross. */
-function roadLayer({ kind, points }: RoadPiece): number {
+export function roadLayer({ kind, points }: RoadPiece): number {
   const chance = seededRandom(seedFromPosition(points[0] ?? 0, points[1] ?? 0))()
   return LAYERS.roads + (ROAD_RANK[kind] + chance * 0.9) * LAYERS.roadStep
+}
+
+/** Width of the stones along the edge of a pavement, in metres. */
+const KERB = 0.17
+
+/** Raised pavements with a stone edge. Their shapes are already open at junctions: see pavements.ts in the pipeline. */
+export function addPavements(mesh: MeshWriter, pavements: Tile['pavements']): void {
+  const paint = rgb(GROUND_COLOURS.pavement)
+  const stone = rgb(GROUND_COLOURS.kerb)
+  const top = LAYERS.pavement
+  for (const shape of pavements) {
+    const rings = orient(shape)
+    const { points, index } = triangulate(rings)
+    const corners: number[] = []
+    for (let i = 0; i < points.length; i += 2)
+      corners.push(
+        mesh.corner([points[i] ?? 0, points[i + 1] ?? 0, top], UP, paint, 'pavement', NOTHING),
+      )
+    for (let i = 0; i < index.length; i += 3)
+      mesh.triangle(
+        corners[index[i] as number] as number,
+        corners[index[i + 1] as number] as number,
+        corners[index[i + 2] as number] as number,
+      )
+    for (const ring of rings) addKerb(mesh, ring, stone)
+  }
+}
+
+function addKerb(mesh: MeshWriter, ring: Coordinates, stone: Rgb): void {
+  const inner = inset(ring, KERB)
+  // A touch above the slabs, so the two don't flicker.
+  const top = LAYERS.pavement + 0.006
+  let along = 0
+  for (let i = 0; i < ring.length; i += 2) {
+    const [ax, ay, bx, by] = [at(ring, i), at(ring, i + 1), at(ring, i + 2), at(ring, i + 3)]
+    const length = Math.hypot(bx - ax, by - ay)
+    const cut = (onTileBorder(ax) && ax === bx) || (onTileBorder(ay) && ay === by)
+    // The pavement goes on in the next tile.
+    if (cut || length < 0.05) continue
+    const out: Corner = [(by - ay) / length, (ax - bx) / length, 0]
+    const [start, end]: [Detail, Detail] = [
+      [0, along, 0, 0],
+      [0, along + length, 0, 0],
+    ]
+    mesh.quad(
+      [
+        [ax, ay, 0],
+        [bx, by, 0],
+        [bx, by, top],
+        [ax, ay, top],
+      ],
+      out,
+      stone,
+      'kerb',
+      [start, end, end, start],
+    )
+    mesh.quad(
+      [
+        [ax, ay, top],
+        [bx, by, top],
+        [at(inner, i + 2), at(inner, i + 3), top],
+        [at(inner, i), at(inner, i + 1), top],
+      ],
+      UP,
+      stone,
+      'kerb',
+      [start, end, end, start],
+    )
+    along += length
+  }
+}
+
+type Box = readonly [west: number, south: number, east: number, north: number]
+const boxes = new WeakMap<RoadPiece, Box>()
+
+/** The rectangle around the middle line of a road. It is asked for thousands of times, so it is kept. */
+function boxOf(road: RoadPiece): Box {
+  let box = boxes.get(road)
+  if (!box) {
+    const { points } = road
+    let [west, south, east, north] = [Infinity, Infinity, -Infinity, -Infinity]
+    for (let i = 0; i < points.length; i += 2) {
+      const [x, y] = [points[i] ?? 0, points[i + 1] ?? 0]
+      west = Math.min(west, x)
+      east = Math.max(east, x)
+      south = Math.min(south, y)
+      north = Math.max(north, y)
+    }
+    box = [west, south, east, north]
+    boxes.set(road, box)
+  }
+  return box
+}
+
+/** Height of a road surface at a point on it, or null when the point lies beside the road. */
+export function surfaceHeight(
+  road: RoadPiece,
+  x: number,
+  y: number,
+  margin: number,
+): number | null {
+  const { points, heights, width } = road
+  let best = width / 2 - margin
+  const [west, south, east, north] = boxOf(road)
+  if (x < west - best || x > east + best || y < south - best || y > north + best) return null
+  let height: number | null = null
+  for (let i = 0; i + 3 < points.length; i += 2) {
+    const ax = points[i] ?? 0
+    const ay = points[i + 1] ?? 0
+    const dx = (points[i + 2] ?? 0) - ax
+    const dy = (points[i + 3] ?? 0) - ay
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)))
+    const away = Math.hypot(ax + dx * t - x, ay + dy * t - y)
+    if (away >= best) continue
+    best = away
+    const from = heights?.[i / 2] ?? 0
+    height = from + ((heights?.[i / 2 + 1] ?? 0) - from) * t
+  }
+  return height
+}
+
+/** Metres between two places where the edge of a road is checked for a junction. */
+const EDGE_PIECE = 3
+/** How far another road must cover an edge before its line disappears. */
+const COVERED = 0.5
+
+/** A stop that knows on which sides another road lies on top of the edge: 1 is covered and 0 is free. */
+interface MarkedStop extends RibbonStop {
+  readonly left: number
+  readonly right: number
+}
+
+/** Finds the parts of a road where its edge lines would run across another street. */
+export function markJunctions(
+  road: RoadPiece,
+  stops: readonly RibbonStop[],
+  roads: readonly RoadPiece[],
+): MarkedStop[] {
+  const half = road.width / 2
+  const near = roads.filter((other) => other !== road && isDriven(other))
+  const covered = (stop: RibbonStop, side: number): number => {
+    const [x, y] = beside(stop, side * (half - 0.3))
+    return near.some((other) => {
+      const height = surfaceHeight(other, x, y, COVERED)
+      return height !== null && Math.abs(height - stop.height) < 0.6
+    })
+      ? 1
+      : 0
+  }
+  const own = new Set(stops.map((stop) => stop.along))
+  const marked = divided(stops, EDGE_PIECE).map((stop) => ({
+    ...stop,
+    left: covered(stop, 1),
+    right: covered(stop, -1),
+  }))
+  // Between two junctions one long piece is enough.
+  return marked.filter((stop, i) => {
+    const [before, after] = [marked[i - 1], marked[i + 1]]
+    if (!before || !after || own.has(stop.along)) return true
+    return [before, after].some((s) => s.left !== stop.left || s.right !== stop.right)
+  })
 }
 
 /** Draws one strip. `details.width` of 0 means a surface without lane marks. */
 export function addStrip(
   mesh: MeshWriter,
-  stops: readonly RibbonStop[],
-  { half, lift, width, seed }: { half: number; lift: number; width: number; seed: number },
+  stops: readonly (RibbonStop & Partial<MarkedStop>)[],
+  { half, lift, width }: { half: number; lift: number; width: number },
   colour: Rgb,
   surface: Surface,
 ): void {
@@ -58,7 +229,7 @@ export function addStrip(
         side,
         stop.along,
         width,
-        seed,
+        (side > 0 ? stop.left : stop.right) ?? 0,
       ]),
     ) as [number, number]
     if (last) {
@@ -129,33 +300,29 @@ export function addAreas(mesh: MeshWriter, areas: readonly AreaPiece[], lift: nu
 
 /**
  * Roads on the ground, on ramps and on bridges. Sunken parts are left out: see structures.ts.
+ * `around` also holds the roads beyond the border, and is null for the far ground, which has no lane marks.
  * Big roads and bridges come last, because in the far ground whatever is drawn later lies on top.
  */
-export function addRoads(mesh: MeshWriter, roads: readonly RoadPiece[], pavements: boolean): void {
+export function addRoads(
+  mesh: MeshWriter,
+  roads: readonly RoadPiece[],
+  around: readonly RoadPiece[] | null,
+): void {
   const upwards = roads.toSorted(
     (a, b) => a.level - b.level || ROAD_RANK[a.kind] - ROAD_RANK[b.kind],
   )
   for (const road of upwards) {
     if (road.level < 0) continue
     const [surface, colour] = surfaceOf(road)
-    const seed = seededRandom(seedFromPosition(road.points[0] ?? 0, road.points[1] ?? 0))()
     const half = road.width / 2
-    const lift = pavements ? roadLayer(road) : LAYERS.far
+    const lift = around ? roadLayer(road) : LAYERS.far
     for (const stops of aboveGround(ribbon(road.points, road.heights))) {
       const [first, last] = [stops[0], stops.at(-1)]
       if (!first || !last) continue
-      const flat = road.heights === null
-      if (pavements && flat && ROAD_RANK[road.kind] >= ROAD_RANK.street) {
-        const wide = half + PAVEMENT_WIDTH
-        const paint = rgb(GROUND_COLOURS.pavement)
-        const strip = { half: wide, lift: LAYERS.pavement, width: road.width, seed }
-        addStrip(mesh, stops, strip, paint, 'pavement')
-        addRoundEnd(mesh, first, -1, wide, LAYERS.pavement, paint, 'pavement')
-        addRoundEnd(mesh, last, 1, wide, LAYERS.pavement, paint, 'pavement')
-      }
       // From far away, lane marks would only flicker.
-      const marks = pavements && surface === 'asphalt' && !road.link ? road.width : 0
-      addStrip(mesh, stops, { half, lift, width: marks, seed }, colour, surface)
+      const marks = around && surface === 'asphalt' && !road.link ? road.width : 0
+      const strip = around && marks > 0 ? markJunctions(road, stops, around) : stops
+      addStrip(mesh, strip, { half, lift, width: marks }, colour, surface)
       if (road.level > 0) continue
       addRoundEnd(mesh, first, -1, half, lift, colour, surface)
       addRoundEnd(mesh, last, 1, half, lift, colour, surface)
