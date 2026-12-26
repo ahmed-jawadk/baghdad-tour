@@ -1,6 +1,6 @@
 # Architecture
 
-Status: data pipeline and flat map (Phase 1) and the 3D city with a free camera (Phase 2) are built, the rest is planned. Versions are pinned in `package.json`.
+Status: data pipeline and flat map (Phase 1), the 3D city with a free camera (Phase 2) and the motorcycle (Phase 3) are built, the rest is planned. Versions are pinned in `package.json`.
 
 ## Stack
 
@@ -18,7 +18,7 @@ TypeScript stays on 6.0 because typescript-eslint does not support version 7 yet
 
 **Two graphics chips.** On many laptops Chrome uses the weaker built-in chip, and a page can't change that. So the game measures its own speed and adapts: first a softer picture, then a smaller detailed area (`smoothness.ts`).
 
-**No physics engine.** The motorcycle needs ground height, walls, kerbs and simple car contact. A small custom controller does that, downloads less and is easier to tune. Rapier stays as a fallback if Phase 3 proves us wrong.
+**No physics engine.** The motorcycle needs ground height, walls and kerbs. A small custom controller does that, downloads less and is easier to tune. Phase 3 confirmed it: Rapier is not needed.
 
 ## Two worlds, one bridge
 
@@ -41,7 +41,7 @@ public/world/ (made offline by data-pipeline/)
 
 - The pipeline projects latitude and longitude to metres using UTM zone 38N, the standard metre grid for this part of Iraq.
 - The world origin (0, 0) is Tahrir Square.
-- Graphics cards lose precision far from the origin, so each tile stores positions relative to its own corner. The error is about 1 mm at 10 km from Tahrir. Phase 3 should move the origin along with the rider.
+- Graphics cards lose precision far from the origin, so each tile stores positions relative to its own corner. The error is about 1 mm at 10 km from Tahrir. Calculated for the camera behind the motorcycle, the picture trembles by 0.07 pixels on average at 11.5 km and 0.11 at 20 km, which nobody can see. So the origin stays at Tahrir and doesn't move along with the rider.
 - In the 3D world, up is y and north is −z. `mesh-writer.ts` and `box-writer.ts` do that change, and nothing else has to know.
 
 ## Tiles
@@ -76,6 +76,32 @@ People, traffic and richer facades join the near ring in later phases.
 - **Freeing memory:** always remove a mesh with `freeMesh()`. Three.js otherwise keeps every tile you ever visited.
 - **Still objects:** materials wrapped in `standsStill()` are prepared once instead of in every picture.
 
+## How the ride works (`src/engine/ride/`)
+
+`Ride` ties everything together. In every picture: read the hands → simulate in fixed steps of 1/60 s → blend the last two steps → move model, camera and sound.
+
+| File | Job |
+|---|---|
+| `ride-data.ts` | Runs in the worker. Lists every piece of road with its height, and every wall: buildings, railings, ramps, river banks, trees, piers |
+| `segment-grid.ts` | Sorts these lines into squares of 16 m, so only the few nearby ones are looked at |
+| `terrain.ts` | Answers two questions: "how high is the ground here?" and "do I touch a wall?". Streets can lie above each other, so it needs the height of the bike |
+| `street-picker.ts` | Finds the street under a click: follows the line of sight until it meets a bridge, the ground or a house in between |
+| `motorcycle.ts` | The physics. Only numbers, no Three.js, so it is tested without a graphics card |
+| `chase-camera.ts` | Rolls behind the bike on the same road: tilts with ramps, swallows bumps and sudden stops, steps aside from walls |
+| `engine-sound.ts` | Calculates the sound of a one-cylinder engine, wind and knocks |
+| `model/` | Motorcycle and rider, built from curves, and one shader for paint, chrome, rubber and cloth |
+
+- **The ground is exactly the drawn road.** Pieces of a road meet at the same slanted lines in `ribbon.ts` and in `terrain.ts`. When every piece also counted as ground a few metres before its beginning, the rider jumped 30 cm every 8 m on each ramp, and nothing of it was visible.
+- **Ramps are round** at both ends (`data-pipeline/lib/round-slopes.ts`), and heights are stored in steps of 5 mm. With 5 cm, a smooth ramp becomes a washboard.
+- **Springs** (`settle` in `motorcycle.ts`) also start softly. A value that only slows down at the end feels like a jump.
+- **What isn't drawn can't be touched.** Subways for people on foot are left out, otherwise the bike hits invisible walls.
+- **Walls open where roads join.** `railings.ts` decides this once, for what you see and for what you touch.
+- **Roads beyond the border.** Every tile also holds the pieces of road up to 14 m outside it. They are not drawn. Without them, a tile would put a railing into a lane of its neighbour.
+- **Pavements** are cut out in the pipeline (`steps/pavements.ts`), because only the whole map knows which roads meet behind a tile border.
+- **The bike's shadow** has its own small shadow picture, drawn every time. All other shadows stand still.
+- **The bike is drawn before the lids** above underpasses, otherwise its lower half disappears behind them.
+- **The sound device is opened while the city loads.** It stops the picture for 0.2 s.
+
 ## Buildings
 
 1. **Hand-traced areas** (Tahrir, old Rusafa): use the OSM outline.
@@ -95,4 +121,4 @@ The reference site averaged 117 FPS on this laptop but was still loading at 27 s
 
 ## Checks on every phase
 
-Unit tests, browser tests on desktop and phone size with WebGPU and WebGL 2, and `npm run measure`: a first visit at 20 Mbps and a flight over the city that records FPS, draw calls, memory and download size.
+Unit tests, browser tests on desktop and phone size with WebGPU and WebGL 2, `npm run measure` (a first visit at 20 Mbps and a flight over the city: FPS, draw calls, memory, download size), `npm run measure:ride` (time until you ride, and FPS while riding) and `npm run test:roads` (rides along every bridge and underpass and a sample of streets, without graphics, and lists where something blocks the way. It also checks that the rider stays calm on Al-Jumhuriya Bridge and in the Tahrir underpass: less than 0.6 g up and down, less than 14° per second of nodding).
