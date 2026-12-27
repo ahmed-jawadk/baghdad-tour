@@ -1,6 +1,7 @@
 /** Everything a motorcycle can stand on or bump into, made by the worker together with the meshes of a tile. */
 import { LAYERS, ROAD_RANK } from '@/config/city.ts'
 import { ARCADE } from '@/config/facade.ts'
+import { PROMENADE } from '@/config/promenade.ts'
 import { isDriven, onTileBorder, roadLayer, surfaceHeight } from '@/engine/city/build/ground.ts'
 import {
   bridgeRailings,
@@ -14,6 +15,8 @@ import {
 } from '@/engine/city/build/railings.ts'
 import { beside, ribbon, type RibbonStop } from '@/engine/city/build/ribbon.ts'
 import { layOutLots, type Lot } from '@/engine/city/build/lots.ts'
+import { layOutPromenades, type Promenade } from '@/engine/city/build/promenade.ts'
+import { outlineOf, type Prop } from '@/engine/city/build/props/lay-out-props.ts'
 import { DECK } from '@/engine/city/build/structures.ts'
 import { distanceToLine } from '@/engine/world/geometry.ts'
 import type { Tree } from '@/engine/world/planting.ts'
@@ -65,6 +68,13 @@ const TRUNK = 0.16
 /** Up to this height a street still has its pavement. The same as in the pipeline. */
 const LOW = 0.12
 
+/** What the picture and the ride share. Worked out once for both. */
+interface Shared {
+  readonly lots: readonly Lot[]
+  readonly promenades: readonly Promenade[]
+  readonly props: readonly Prop[]
+}
+
 /** Subways for people on foot are not drawn, so nobody may fall into one or touch its walls. */
 const isDrawn = (road: RoadPiece): boolean =>
   isDriven(road) || (road.level >= 0 && !road.heights?.some((height) => height < 0))
@@ -73,7 +83,11 @@ export function buildRideData(
   whole: Tile,
   trees: readonly Tree[],
   piers: readonly number[][],
-  lots: readonly Lot[] = layOutLots(whole),
+  { lots, promenades, props }: Shared = {
+    lots: layOutLots(whole),
+    promenades: layOutPromenades(whole),
+    props: [],
+  },
 ): RideData {
   const tile = { ...whole, roads: whole.roads.filter(isDrawn) }
   const around = [...tile.roads, ...whole.beyond]
@@ -87,6 +101,12 @@ export function buildRideData(
     walls.push(ax, ay, bx, by, lowA, topA, lowB, topB)
   }
   for (const lot of lots) addLot(lot, wall)
+  for (const prop of props) {
+    const ring = outlineOf(prop)
+    const span = [-0.5, prop.up + prop.height] as const
+    for (let i = 0; i < ring.length; i += 2)
+      wall([at(ring, i), at(ring, i + 1)], [at(ring, i + 2), at(ring, i + 3)], span, span)
+  }
   for (const road of tile.roads) {
     for (const part of bridgeRailings(road, around))
       addRun(wall, part, (height) => [height - (road.level > 0 ? DECK : 0.5), height + RAILING])
@@ -103,7 +123,11 @@ export function buildRideData(
 
   return {
     walls: buildGrid(walls, WALL_STRIDE, () => 1.2),
-    roads: buildGrid([...roadItems(tile), ...lots.flatMap(walkItems)], ROAD_STRIDE, () => 20),
+    roads: buildGrid(
+      [...roadItems(tile), ...lots.flatMap(walkItems), ...promenades.flatMap(slabItems)],
+      ROAD_STRIDE,
+      () => 20,
+    ),
   }
 }
 
@@ -132,6 +156,22 @@ function walkItems({ arcade }: Lot): number[] {
     const half = distanceToLine(ax, ay, [outer.ax, outer.ay, outer.bx, outer.by])
     const { pavement } = LAYERS
     return [ax, ay, bx, by, pavement, pavement, half, ROAD.walk, 0, 0, 0, 0]
+  })
+}
+
+/** The slabs beside a promenade, as strips from the kerb to the shops. */
+function slabItems({ half, pavements }: Promenade): number[] {
+  const wide = PROMENADE.reach / 2
+  return pavements.flatMap(({ side, stops }) => {
+    // The picture needs many short pieces, but for riding a few long ones say the same.
+    const few = stops.filter((_, i) => i % 4 === 0 || i === stops.length - 1)
+    return few.slice(1).flatMap((to, i) => {
+      const from = few[i]
+      if (!from) return []
+      const [a, b] = [from, to].map((stop) => beside(stop, side * (half + wide)))
+      const { pavement } = LAYERS
+      return [...(a ?? []), ...(b ?? []), pavement, pavement, wide, ROAD.walk, 0, 0, 0, 0]
+    })
   })
 }
 
@@ -227,7 +267,9 @@ function roadItems({ roads }: Tile): number[] {
       const [lowest, highest] = [Math.min(a.height, b.height), Math.max(a.height, b.height)]
       const sunken = lowest < -0.03 && !road.tunnel ? ROAD.sunken : 0
       const level = road.level === 0 && lowest > -LOW && highest < LOW
-      const pavement = level && rank >= ROAD_RANK.street ? ROAD.pavement : 0
+      // A promenade brings its own slabs, which are wider.
+      const beside = level && rank >= ROAD_RANK.street && road.kind !== 'promenade'
+      const pavement = beside ? ROAD.pavement : 0
       items.push(a.x, a.y, b.x, b.y, a.height + lift, b.height + lift, half)
       items.push(code | sunken | pavement, ...forward(a), ...forward(b))
     }

@@ -261,7 +261,11 @@ export class TileLayer {
     const kit = (list: TileMeshes['boxes'], material: Material): Mesh[] =>
       list.length > 0 ? [add(boxGeometry(list, ball), material, close)] : []
     const small = kit(data.boxes, boxes)
-    const fine = [...kit(data.fine, boxes), ...kit(data.railings, railings)]
+    const fine = [
+      ...kit(data.fine, boxes),
+      ...kit(data.railings, railings),
+      ...(data.props ? [add(meshGeometry(data.props, null), facade, close)] : []),
+    ]
     const planted = [
       [SHAPES.leaf, data.trees],
       [SHAPES.palm, data.palms],
