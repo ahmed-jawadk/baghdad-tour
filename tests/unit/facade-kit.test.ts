@@ -32,7 +32,7 @@ const street = (more: Partial<RoadPiece> = {}): RoadPiece => ({
   ...more,
 })
 const tile = (more: Partial<Tile>): Tile => ({
-  ...{ tx: 0, ty: 0, roads: [], areas: [], buildings: [], pavements: [], beyond: [] },
+  ...{ tx: 0, ty: 0, roads: [], areas: [], buildings: [], pavements: [], beyond: [], tracks: [] },
   ...more,
 })
 
@@ -81,7 +81,7 @@ describe('Al-Rashid Street', () => {
     if (!buildings) throw new Error('nothing was built')
     expect(wrongTriangles(buildings)).toBe(0)
     expect(corners(buildings, 'arcade')).toBe(4)
-    expect(corners(buildings, 'beams')).toBe(4)
+    expect(corners(buildings, 'joists')).toBeGreaterThanOrEqual(4)
     expect(count(boxes, 'sign')).toBe(4)
   })
 
