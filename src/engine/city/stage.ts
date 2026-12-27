@@ -37,6 +37,7 @@ import { createFarMaterial } from './look/boxes.ts'
 import { createFacadeMaterial } from './look/facade.ts'
 import { createGroundMaterial, createLandMaterial, createOpeningMaterial } from './look/ground.ts'
 import { createKitMaterial, createRailingMaterial } from './look/kit-boxes.ts'
+import { createGoodsPicture } from './look/goods-picture.ts'
 import { DRAW_ORDER } from './look/layers.ts'
 import { createNoise } from './look/noise.ts'
 import { time } from './look/parts.ts'
@@ -133,9 +134,10 @@ export class Stage {
     this.mask = new TileMask(files.manifest.tiles)
     const leaves = createLeafPicture()
     const palette = createPalette()
-    this.textures = [this.noise, leaves, palette, this.signs.picture]
+    const goods = createGoodsPicture()
+    this.textures = [this.noise, leaves, palette, goods, this.signs.picture]
     this.tileMaterials = {
-      facade: standsStill(createFacadeMaterial(this.noise)),
+      facade: standsStill(createFacadeMaterial(this.noise, goods)),
       ground: standsStill(createGroundMaterial(this.noise, null)),
       boxes: standsStill(createKitMaterial(this.noise, this.signs.picture)),
       railings: standsStill(createRailingMaterial()),

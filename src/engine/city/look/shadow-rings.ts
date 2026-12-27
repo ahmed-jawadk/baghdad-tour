@@ -40,6 +40,8 @@ const WIDEST = 1400
 const TREES_UNTIL = 800
 /** From this distance on you look at the far city, and one wide ring is enough. */
 const HIGH_UP = 1100
+/** How far the edge of a shadow is blurred, in pixels of its picture. Without it, thin shadows get saw teeth. */
+const SOFTNESS = 2.4
 /** The motorcycle has a small shadow picture of its own, because it is the only thing that always moves. */
 const RIDER = { size: 512, reach: 1.5, away: 14, longest: 5 } as const
 /** Ring sizes change in steps of this much. Otherwise every small zoom would draw all shadows again. */
@@ -57,6 +59,7 @@ const createRing = (sun: DirectionalLight, index: number, size: number) => {
   const own = sun.shadow.clone()
   own.mapSize.set(size, size)
   own.autoUpdate = false
+  own.radius = SOFTNESS
   own.bias = -0.0004
   own.normalBias = 0.12 * GROWTH ** index
   const caster = new ShadowCaster(own) as unknown as DirectionalLight

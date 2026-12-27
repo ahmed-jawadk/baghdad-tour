@@ -22,6 +22,8 @@ export const ARCADE = {
   spacing: 3.7,
   /** Metres between the edge of the building and the middle of a column. */
   edge: 0.42,
+  /** The least between a kerb and the middle of a column on a promenade. */
+  fromKerb: 0.75,
   radius: 0.27,
   /** The beam that the columns carry. */
   beam: 0.42,
@@ -56,6 +58,27 @@ export const YARD = {
   palms: 0.36,
 } as const
 
+/** How the houses on Al-Rashid Street look since their restoration. Colours are read from photos of 2025 and 2026. */
+export const RASHID = {
+  /** Share of houses whose columns carry a bell of leaves, and share of balconies with white bars. */
+  leafy: 0.45,
+  whiteIron: 0.4,
+  columns: ['#e9ddc0', '#e4d6b6', '#ece4d0'],
+  pipe: '#3b3c40',
+  whitePaint: '#e6e0d0',
+  wood: '#6a3f2a',
+  /** Plaster between the iron beams below a balcony. */
+  vault: '#b7a788',
+  /** Light writing on dark boards. */
+  signs: [
+    { board: '#2c211b', writing: '#efe2c4' },
+    { board: '#35241b', writing: '#e6c274' },
+    { board: '#232424', writing: '#f1ede2' },
+    { board: '#41201b', writing: '#f0dcb0' },
+    { board: '#1d2f2e', writing: '#eadfc4' },
+  ] as readonly SignPaint[],
+} as const
+
 export const BALCONY = { depth: 1, rail: 0.95, slab: 0.14 } as const
 
 /** A sign above a shop, and a small one that stands out from the wall. */
@@ -70,7 +93,11 @@ export const SIGN = {
 } as const
 
 /** Board and writing of a painted sign. */
-export const SIGN_PAINTS = [
+export interface SignPaint {
+  readonly board: string
+  readonly writing: string
+}
+export const SIGN_PAINTS: readonly SignPaint[] = [
   { board: '#7d231d', writing: '#fbeccb' },
   { board: '#12504d', writing: '#fff6e0' },
   { board: '#1d3c66', writing: '#fff8e8' },
@@ -80,7 +107,7 @@ export const SIGN_PAINTS = [
   { board: '#efe9dc', writing: '#1c3f6b' },
   { board: '#28583a', writing: '#fdf3d3' },
   { board: '#5a3a24', writing: '#f3dfb2' },
-] as const
+]
 
 export const AWNING_COLOURS = [
   '#8c3b2e',
@@ -107,6 +134,7 @@ export const WOOD_COLOURS = [
   '#7f7464',
 ] as const
 export const IRON_COLOUR = '#2e2c2a'
+export const LAMP_COLOUR = '#ffc979'
 export const TANK_COLOURS = [
   '#ddd8cc',
   '#cfc9bd',

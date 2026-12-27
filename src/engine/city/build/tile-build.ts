@@ -4,9 +4,14 @@ import { CHUNK_SIZE, NUMBERS_PER_FAR_BOX, type FarBox, type FarChunk } from '@/s
 import { TILE_SIZE, type AreaPiece, type PlaceName, type Tile } from '@/shared/tile.ts'
 import { BoxWriter } from './box-writer.ts'
 import { BuildingBuilder } from './buildings.ts'
+import { Dresser } from './dress.ts'
 import { addAreas, addPavements, addRoads, addWalks, onTileBorder } from './ground.ts'
 import { layOutLots, type Lot } from './lots.ts'
 import { buffersOf, MeshWriter, type MeshData } from './mesh-writer.ts'
+import { addPromenadePavements, addTracks, layOutPromenades } from './promenade.ts'
+import { buildProps, bushesOf } from './props/build-props.ts'
+import { addCableLamps } from './props/cable-lamps.ts'
+import { layOutProps } from './props/lay-out-props.ts'
 import { addBridges, addSunken } from './structures.ts'
 import { buildWater, type WaterMeshes } from './water.ts'
 import { buildRideData, type RideData } from '@/engine/ride/ride-data.ts'
@@ -35,6 +40,8 @@ export interface TileMeshes {
   readonly boxes: Float32Array<ArrayBuffer>
   /** Small parts that are only worth drawing close to the camera. */
   readonly fine: Float32Array<ArrayBuffer>
+  /** Lamps, planters, tables and goods. Only the finished streets have them. */
+  readonly props: MeshData | null
   /** Iron bars that you can look through. */
   readonly railings: Float32Array<ArrayBuffer>
   /** Bridge piers, drawn before the ground opens above the river. */
@@ -79,18 +86,22 @@ function plan(mapped: Tile) {
     ...plantStreetTrees(mapped),
     ...lots.flatMap(({ yard }) => yard?.tree ?? []),
   ]
-  return { lots, tile, around, buildings, piers, trees }
+  const promenades = layOutPromenades(tile)
+  const dresser = new Dresser(tile, lots)
+  const props = layOutProps(tile, lots, promenades, dresser)
+  return { lots, tile, around, buildings, piers, trees, promenades, dresser, props }
 }
 
-const rideOf = ({ tile, trees, piers, lots }: ReturnType<typeof plan>): RideData =>
-  buildRideData(tile, trees, piers.outlines, lots)
+const rideOf = ({ tile, trees, piers, ...city }: ReturnType<typeof plan>): RideData =>
+  buildRideData(tile, trees, piers.outlines, city)
 
 /** Only the streets and walls of a tile, without anything to look at. The road test rides through the whole city. */
 export const buildRide = (mapped: Tile): RideData => rideOf(plan(mapped))
 
 export function buildTile(mapped: Tile): TileMeshes {
   const planned = plan(mapped)
-  const { lots, tile, around, buildings, piers, trees } = planned
+  const { lots, tile, around, buildings, piers, promenades, dresser } = planned
+  const trees = [...planned.trees, ...bushesOf(planned.props)]
   const [x0, y0] = [tile.tx * TILE_SIZE, tile.ty * TILE_SIZE]
   const writer = (): MeshWriter => new MeshWriter(x0, y0)
 
@@ -99,7 +110,10 @@ export function buildTile(mapped: Tile): TileMeshes {
     BoxWriter,
     BoxWriter,
   ]
-  new BuildingBuilder(tile, lots, buildings, { boxes, fine, railings }).buildAll()
+  new BuildingBuilder(lots, dresser, buildings, { boxes, fine, railings }).buildAll()
+  const props = writer()
+  buildProps(planned.props, { mesh: props, boxes: fine })
+  addCableLamps(props, promenades, lots)
 
   const ground = writer()
   addAreas(
@@ -110,6 +124,8 @@ export function buildTile(mapped: Tile): TileMeshes {
   addRoads(ground, tile.roads, around)
   addPavements(ground, tile.pavements)
   addWalks(ground, lots)
+  addPromenadePavements(ground, promenades)
+  addTracks(ground, tile)
 
   const sunken = { floor: writer(), walls: writer(), openings: writer(), railings: buildings }
   addSunken(sunken, tile.roads, around)
@@ -127,6 +143,7 @@ export function buildTile(mapped: Tile): TileMeshes {
     ground: finish(ground),
     boxes: boxes.finish(),
     fine: fine.finish(),
+    props: finish(props),
     railings: railings.finish(),
     piers: piers.finish(),
     sunken: sunken.floor.empty
@@ -201,6 +218,7 @@ export function buffersOfTile(tile: TileMeshes): ArrayBuffer[] {
   return [
     ...buffersOf(tile.buildings),
     ...buffersOf(tile.ground),
+    ...buffersOf(tile.props),
     ...buffersOf(tile.sunken?.floor ?? null),
     ...buffersOf(tile.sunken?.walls ?? null),
     ...buffersOf(tile.sunken?.openings ?? null),

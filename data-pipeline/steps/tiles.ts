@@ -219,8 +219,11 @@ export async function tiles(db: Database): Promise<void> {
     grid.map(({ tx, ty }) => {
       const key = tileKey(tx, ty)
       const [roads, areas, buildings]: [RoadPiece[], AreaPiece[], Building[]] = [[], [], []]
-      const beyond: RoadPiece[] = []
-      return [key, { tx, ty, roads, areas, buildings, pavements: pavements.get(key) ?? [], beyond }]
+      const [beyond, tracks]: [RoadPiece[], number[][]] = [[], []]
+      return [
+        key,
+        { tx, ty, roads, areas, buildings, pavements: pavements.get(key) ?? [], beyond, tracks },
+      ]
     }),
   )
 
@@ -238,6 +241,11 @@ export async function tiles(db: Database): Promise<void> {
     for (const [dx, dy] of NEIGHBOURS)
       for (const road of city.get(tileKey(tile.tx + dx, tile.ty + dy))?.roads ?? [])
         if (road.kind !== 'path') tile.beyond.push(...nearTile(road, tile.tx, tile.ty))
+  for (const { line } of await db.all<{ line: string }>(
+    'SELECT ST_AsGeoJSON(g) AS line FROM tracks ORDER BY id',
+  ))
+    for (const [key, pieces] of clipLineToTiles(pointsOf(line), null))
+      city.get(key)?.tracks.push(...pieces.map(({ points }) => points))
   const areaRows =
     await db.all<AreaRow>(`SELECT tx::INT AS tx, ty::INT AS ty, kind, ar, en, ST_AsGeoJSON(part) AS shape FROM (
       SELECT t.tx, t.ty, a.id, a.kind, a.ar, a.en, unnest(ST_Dump(ST_Intersection(a.g, t.g))).geom AS part FROM areas a JOIN grid t ON ST_Intersects(a.g, t.g))
@@ -347,6 +355,7 @@ async function readOverview(db: Database, raised: ReadonlyMap<string, RaisedLine
     buildings: [],
     pavements: [],
     beyond: [],
+    tracks: [],
     roads: roads.map((row) =>
       toRoad(row, raised.get(row.id) ?? { points: pointsOf(row.line), heights: null }),
     ),

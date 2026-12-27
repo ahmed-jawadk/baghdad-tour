@@ -26,7 +26,7 @@ function roadColour({ kind }: RoadPiece): string {
   if (kind === 'motorway' || kind === 'tertiary' || MAIN_ROADS.includes(kind))
     return COLOURS.asphalt
   if (DIRT_ROADS.includes(kind)) return COLOURS.dirt
-  return kind === 'pedestrian' ? COLOURS.paving : COLOURS.street
+  return kind === 'pedestrian' || kind === 'promenade' ? COLOURS.paving : COLOURS.street
 }
 
 function minimumPixels({ kind }: RoadPiece): number {

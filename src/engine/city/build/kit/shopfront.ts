@@ -1,37 +1,35 @@
-import { AWNING_COLOURS, FACADE, IRON_COLOUR, SIGN, SIGN_PAINTS } from '@/config/facade.ts'
-import { badgePicture, signPicture } from '@/content/shop-signs.ts'
+import { AWNING_COLOURS, IRON_COLOUR, RASHID, SIGN, SIGN_PAINTS } from '@/config/facade.ts'
+import { badgePicture } from '@/content/shop-signs.ts'
 import type { ShopStreet } from '@/shared/tile.ts'
 import { rgb } from '../mesh-writer.ts'
+import type { Shop } from '../shops.ts'
 import { pickFrom, shade, type WallFrame } from './wall-frame.ts'
 
 /** Signs and awnings of the shops along one wall. In a covered walk there is no sun, so nobody needs an awning. */
 export function addShopfronts(
   frame: WallFrame,
+  shops: readonly Shop[],
   street: ShopStreet,
   {
     covered,
+    restored,
     height,
     balcony,
   }: {
     readonly covered: boolean
+    /** On the promenade all signs are of one family: light writing on dark boards. */
+    readonly restored: boolean
     readonly height: number
     /** The part of the wall under a shanasheel, where no small sign fits. */
     readonly balcony: readonly [from: number, to: number] | null
   },
   random: () => number,
 ): void {
-  const { length } = frame.wall
-  const bays = Math.max(1, Math.floor(length / FACADE.bays.shop))
-  const width = length / bays
-  let last = -1
-  for (let bay = 0; bay < bays; bay++) {
-    const middle = (bay + 0.5) * width
-    const paint = pickFrom(SIGN_PAINTS, random)
+  for (const { from, to, picture } of shops) {
+    const width = to - from
+    const middle = (from + to) / 2
+    const paint = pickFrom(restored ? RASHID.signs : SIGN_PAINTS, random)
     const [board, accent] = [rgb(paint.board), rgb(paint.writing)]
-    // Two shops of the same kind side by side would look like a copy.
-    let picture = signPicture(street, random())
-    if (picture === last) picture = signPicture(street, random())
-    last = picture
     // A narrow shop gets a lower sign, so the writing is never squeezed.
     const wide = Math.min(width * 0.95, SIGN.height * SIGN.shape)
     frame.add(

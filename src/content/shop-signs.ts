@@ -5,6 +5,7 @@
  * How often each trade appears follows the shops that OpenStreetMap knows in Baghdad: most are groceries, mobile
  * phones, clothes, bakeries and sweets.
  */
+import type { Trade } from '@/config/goods.ts'
 import type { ShopStreet } from '@/shared/tile.ts'
 
 /** Letters painted by hand, printed in bold, geometric, or plain and modern. */
@@ -16,67 +17,69 @@ export interface Sign {
   /** A smaller line below it. */
   readonly line: string
   readonly hand: SignHand
+  /** What the shop sells. The goods behind the door and in front of it follow from this. */
+  readonly trade: Trade
 }
 
 const MIXED: readonly Sign[] = [
-  { name: 'أسواق النخلة', line: 'مواد غذائية', hand: 'bold' },
-  { name: 'أسواق السنبلة', line: 'كل ما يحتاجه البيت', hand: 'bold' },
-  { name: 'أسواق الخير', line: 'جملة ومفرد', hand: 'plain' },
-  { name: 'أسواق الميزان', line: 'مواد غذائية ومنزلية', hand: 'ruqaa' },
-  { name: 'موبايلات القمر', line: 'بيع وتصليح', hand: 'bold' },
-  { name: 'موبايلات البرق', line: 'أجهزة وإكسسوارات', hand: 'plain' },
-  { name: 'عالم الموبايل', line: 'صيانة جميع الأجهزة', hand: 'bold' },
-  { name: 'كهربائيات الضياء', line: 'أجهزة منزلية', hand: 'plain' },
-  { name: 'أزياء الياسمين', line: 'ملابس نسائية', hand: 'ruqaa' },
-  { name: 'أزياء السندباد', line: 'ملابس رجالية', hand: 'bold' },
-  { name: 'ألبسة الطفولة', line: 'ملابس أطفال', hand: 'bold' },
-  { name: 'أحذية الخطوة', line: 'رجالي ونسائي وأطفال', hand: 'plain' },
-  { name: 'أفران التنور', line: 'خبز وصمون حار', hand: 'bold' },
-  { name: 'صمون الصباح', line: 'صمون حجري', hand: 'ruqaa' },
-  { name: 'حلويات الوردة', line: 'بقلاوة وزلابية', hand: 'ruqaa' },
-  { name: 'حلويات العسل', line: 'كيك ومعجنات', hand: 'bold' },
-  { name: 'كاهي وگيمر', line: 'ريوگ بغدادي', hand: 'ruqaa' },
-  { name: 'مرطبات الشمس', line: 'عصائر طبيعية', hand: 'bold' },
-  { name: 'شربت الزبيب', line: 'بارد ولذيذ', hand: 'ruqaa' },
-  { name: 'كباب الشط', line: 'كباب وتكة', hand: 'bold' },
-  { name: 'مطعم السفينة', line: 'مشويات وأكلات عراقية', hand: 'ruqaa' },
-  { name: 'فلافل العصفور', line: 'فلافل وعمبة', hand: 'bold' },
-  { name: 'گهوة العصرية', line: 'چاي وحامض', hand: 'ruqaa' },
-  { name: 'مقهى النارنج', line: 'چاي مهيل', hand: 'ruqaa' },
-  { name: 'عطارة الهيل', line: 'بهارات وأعشاب', hand: 'ruqaa' },
-  { name: 'تمور البرحي', line: 'تمور ودبس', hand: 'ruqaa' },
-  { name: 'فواكه البستان', line: 'فواكه وخضراوات', hand: 'bold' },
-  { name: 'قصابة المرعى', line: 'لحم غنم وعجل', hand: 'plain' },
-  { name: 'حلاقة الأناقة', line: 'حلاقة رجالية', hand: 'plain' },
-  { name: 'صالون اللؤلؤة', line: 'للسيدات', hand: 'ruqaa' },
-  { name: 'قرطاسية القلم', line: 'كتب وأدوات مدرسية', hand: 'plain' },
-  { name: 'أقمشة الحرير', line: 'أقمشة وستائر', hand: 'ruqaa' },
-  { name: 'خياطة الإبرة', line: 'خياطة وتعديل', hand: 'ruqaa' },
-  { name: 'مفروشات البيت', line: 'أثاث وموبيليا', hand: 'plain' },
-  { name: 'عدد يدوية', line: 'أدوات وصبغ', hand: 'plain' },
-  { name: 'ساعات الزمن', line: 'بيع وتصليح الساعات', hand: 'kufi' },
-  { name: 'مجوهرات الفيروز', line: 'ذهب وفضة', hand: 'ruqaa' },
-  { name: 'تصوير الذكرى', line: 'ستوديو وطباعة', hand: 'kufi' },
-  { name: 'زهور النرجس', line: 'ورد طبيعي', hand: 'ruqaa' },
-  { name: 'صيدلية العافية', line: 'أدوية ومستلزمات', hand: 'kufi' },
+  { name: 'أسواق النخلة', line: 'مواد غذائية', hand: 'bold', trade: 'groceries' },
+  { name: 'أسواق السنبلة', line: 'كل ما يحتاجه البيت', hand: 'bold', trade: 'groceries' },
+  { name: 'أسواق الخير', line: 'جملة ومفرد', hand: 'plain', trade: 'groceries' },
+  { name: 'أسواق الميزان', line: 'مواد غذائية ومنزلية', hand: 'ruqaa', trade: 'groceries' },
+  { name: 'موبايلات القمر', line: 'بيع وتصليح', hand: 'bold', trade: 'phones' },
+  { name: 'موبايلات البرق', line: 'أجهزة وإكسسوارات', hand: 'plain', trade: 'phones' },
+  { name: 'عالم الموبايل', line: 'صيانة جميع الأجهزة', hand: 'bold', trade: 'phones' },
+  { name: 'كهربائيات الضياء', line: 'أجهزة منزلية', hand: 'plain', trade: 'electric' },
+  { name: 'أزياء الياسمين', line: 'ملابس نسائية', hand: 'ruqaa', trade: 'clothes' },
+  { name: 'أزياء السندباد', line: 'ملابس رجالية', hand: 'bold', trade: 'clothes' },
+  { name: 'ألبسة الطفولة', line: 'ملابس أطفال', hand: 'bold', trade: 'clothes' },
+  { name: 'أحذية الخطوة', line: 'رجالي ونسائي وأطفال', hand: 'plain', trade: 'shoes' },
+  { name: 'أفران التنور', line: 'خبز وصمون حار', hand: 'bold', trade: 'bread' },
+  { name: 'صمون الصباح', line: 'صمون حجري', hand: 'ruqaa', trade: 'bread' },
+  { name: 'حلويات الوردة', line: 'بقلاوة وزلابية', hand: 'ruqaa', trade: 'sweets' },
+  { name: 'حلويات العسل', line: 'كيك ومعجنات', hand: 'bold', trade: 'sweets' },
+  { name: 'كاهي وگيمر', line: 'ريوگ بغدادي', hand: 'ruqaa', trade: 'sweets' },
+  { name: 'مرطبات الشمس', line: 'عصائر طبيعية', hand: 'bold', trade: 'drinks' },
+  { name: 'شربت الزبيب', line: 'بارد ولذيذ', hand: 'ruqaa', trade: 'drinks' },
+  { name: 'كباب الشط', line: 'كباب وتكة', hand: 'bold', trade: 'food' },
+  { name: 'مطعم السفينة', line: 'مشويات وأكلات عراقية', hand: 'ruqaa', trade: 'food' },
+  { name: 'فلافل العصفور', line: 'فلافل وعمبة', hand: 'bold', trade: 'food' },
+  { name: 'گهوة العصرية', line: 'چاي وحامض', hand: 'ruqaa', trade: 'cafe' },
+  { name: 'مقهى النارنج', line: 'چاي مهيل', hand: 'ruqaa', trade: 'cafe' },
+  { name: 'عطارة الهيل', line: 'بهارات وأعشاب', hand: 'ruqaa', trade: 'spices' },
+  { name: 'تمور البرحي', line: 'تمور ودبس', hand: 'ruqaa', trade: 'dates' },
+  { name: 'فواكه البستان', line: 'فواكه وخضراوات', hand: 'bold', trade: 'fruit' },
+  { name: 'قصابة المرعى', line: 'لحم غنم وعجل', hand: 'plain', trade: 'meat' },
+  { name: 'حلاقة الأناقة', line: 'حلاقة رجالية', hand: 'plain', trade: 'barber' },
+  { name: 'صالون اللؤلؤة', line: 'للسيدات', hand: 'ruqaa', trade: 'barber' },
+  { name: 'قرطاسية القلم', line: 'كتب وأدوات مدرسية', hand: 'plain', trade: 'stationery' },
+  { name: 'أقمشة الحرير', line: 'أقمشة وستائر', hand: 'ruqaa', trade: 'fabric' },
+  { name: 'خياطة الإبرة', line: 'خياطة وتعديل', hand: 'ruqaa', trade: 'fabric' },
+  { name: 'مفروشات البيت', line: 'أثاث وموبيليا', hand: 'plain', trade: 'furniture' },
+  { name: 'عدد يدوية', line: 'أدوات وصبغ', hand: 'plain', trade: 'tools' },
+  { name: 'ساعات الزمن', line: 'بيع وتصليح الساعات', hand: 'kufi', trade: 'watches' },
+  { name: 'مجوهرات الفيروز', line: 'ذهب وفضة', hand: 'ruqaa', trade: 'gold' },
+  { name: 'تصوير الذكرى', line: 'ستوديو وطباعة', hand: 'kufi', trade: 'photos' },
+  { name: 'زهور النرجس', line: 'ورد طبيعي', hand: 'ruqaa', trade: 'flowers' },
+  { name: 'صيدلية العافية', line: 'أدوية ومستلزمات', hand: 'kufi', trade: 'medicine' },
 ]
 
 const BOOKS: readonly Sign[] = [
-  { name: 'مكتبة الورّاق', line: 'كتب قديمة وحديثة', hand: 'ruqaa' },
-  { name: 'مكتبة الحروف', line: 'كتب ومجلات', hand: 'kufi' },
-  { name: 'دار القصيدة', line: 'شعر وأدب', hand: 'ruqaa' },
-  { name: 'مكتبة المحبرة', line: 'قرطاسية ولوازم خط', hand: 'ruqaa' },
-  { name: 'كتب الأطفال', line: 'قصص ورسوم', hand: 'bold' },
-  { name: 'مكتبة السطر', line: 'كتب جامعية', hand: 'plain' },
-  { name: 'بيت المخطوط', line: 'مخطوطات وخرائط', hand: 'ruqaa' },
-  { name: 'مكتبة الصفحة', line: 'بيع وشراء الكتب', hand: 'kufi' },
+  { name: 'مكتبة الورّاق', line: 'كتب قديمة وحديثة', hand: 'ruqaa', trade: 'books' },
+  { name: 'مكتبة الحروف', line: 'كتب ومجلات', hand: 'kufi', trade: 'books' },
+  { name: 'دار القصيدة', line: 'شعر وأدب', hand: 'ruqaa', trade: 'books' },
+  { name: 'مكتبة المحبرة', line: 'قرطاسية ولوازم خط', hand: 'ruqaa', trade: 'books' },
+  { name: 'كتب الأطفال', line: 'قصص ورسوم', hand: 'bold', trade: 'books' },
+  { name: 'مكتبة السطر', line: 'كتب جامعية', hand: 'plain', trade: 'books' },
+  { name: 'بيت المخطوط', line: 'مخطوطات وخرائط', hand: 'ruqaa', trade: 'books' },
+  { name: 'مكتبة الصفحة', line: 'بيع وشراء الكتب', hand: 'kufi', trade: 'books' },
 ]
 
 const COPPER: readonly Sign[] = [
-  { name: 'نحاسيات المطرقة', line: 'صناعة يدوية', hand: 'ruqaa' },
-  { name: 'دلال وأباريق', line: 'نحاس أصفر وأحمر', hand: 'ruqaa' },
-  { name: 'صواني النقش', line: 'نقش على النحاس', hand: 'kufi' },
-  { name: 'فوانيس بغداد', line: 'نحاسيات وتحف', hand: 'ruqaa' },
+  { name: 'نحاسيات المطرقة', line: 'صناعة يدوية', hand: 'ruqaa', trade: 'copper' },
+  { name: 'دلال وأباريق', line: 'نحاس أصفر وأحمر', hand: 'ruqaa', trade: 'copper' },
+  { name: 'صواني النقش', line: 'نقش على النحاس', hand: 'kufi', trade: 'copper' },
+  { name: 'فوانيس بغداد', line: 'نحاسيات وتحف', hand: 'ruqaa', trade: 'copper' },
 ]
 
 /** One or two short words for small square signs. */

@@ -95,7 +95,8 @@ export class LabelPainter {
     for (const tile of tiles) {
       const longest = new Map<string, Best>()
       for (const road of tile.roads) {
-        const main = MAIN_ROADS.includes(road.kind) || road.kind === 'pedestrian'
+        const main =
+          MAIN_ROADS.includes(road.kind) || road.kind === 'pedestrian' || road.kind === 'promenade'
         // Address codes such as 311-10 are too many for a clear view. A click on the street shows them.
         if (!road.name || road.level < 0 || parseStreetCode(road.name)) continue
         if (!main && this.camera.view.zoom < ZOOM.streetLabels) continue

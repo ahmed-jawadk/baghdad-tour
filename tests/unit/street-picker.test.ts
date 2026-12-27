@@ -21,7 +21,7 @@ const tower: Building = {
   rings: [[90, 60, 110, 60, 110, 80, 90, 80]],
 }
 const tile = (more: Partial<Tile>): Tile => ({
-  ...{ tx: 0, ty: 0, roads: [], areas: [], buildings: [], pavements: [], beyond: [] },
+  ...{ tx: 0, ty: 0, roads: [], areas: [], buildings: [], pavements: [], beyond: [], tracks: [] },
   ...more,
 })
 function picker(more: Partial<Tile>, detailed = true): StreetPicker {

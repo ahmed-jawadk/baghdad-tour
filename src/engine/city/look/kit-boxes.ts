@@ -17,7 +17,17 @@ import {
 } from 'three/tsl'
 import { FINISHES, type Finish } from '../build/box-writer.ts'
 import { BOX_MORE, place, shape, turned, turnNormal } from './boxes.ts'
-import { lines, patches, unpackColour, wrapped, type Float, type Vec3, type Vec4 } from './parts.ts'
+import {
+  lines,
+  patches,
+  shine,
+  unpackColour,
+  wrapped,
+  type Float,
+  type Vec3,
+  type Vec4,
+} from './parts.ts'
+import { LAMP_LIGHT } from './facade.ts'
 import { BADGE_COLUMNS, BADGE_TOP, SHEET, SIGN_COLUMNS } from './sign-layout.ts'
 
 /** Puts a box in its place and tells the shader where on it a pixel lies. */
@@ -102,7 +112,24 @@ export function createKitMaterial(noise: Texture, signs: Texture): MeshLambertNo
     return mix(trimmed, colour.mul(0.25), split)
   })
 
+  /** The cover of a book: a frame, a title and a picture. All of it is made of a few rectangles. */
+  const cover = Fn(() => {
+    const [x, y] = [along.div(width), up.div(extent.z)]
+    const pixel = fwidth(along).add(fwidth(up)).mul(5)
+    const near = smoothstep(0.55, 0.2, pixel)
+    const inside = (from: Float, to: Float, wide: number): Float =>
+      smoothstep(from.sub(0.01), from.add(0.01), y)
+        .mul(smoothstep(to.add(0.01), to.sub(0.01), y))
+        .mul(smoothstep(wide + 0.015, wide - 0.015, x.abs())) as unknown as Float
+    const top = picture.mul(0.2).add(-0.38)
+    const title = inside(top, top.add(0.09), 0.3).max(inside(top.add(0.13), top.add(0.17), 0.2))
+    const image = inside(float(0.02), float(0.34), 0.3).mul(select(picture.greaterThan(0.45), 1, 0))
+    const drawn = mix(colour, accent, title.max(image.mul(0.55)))
+    return mix(mix(colour, accent, 0.18), drawn, near)
+  })
+
   material.colorNode = Fn(() => {
+    shine.assign(vec3(0))
     const spots = patches(noise, wrapped(normalWorld.y), 2.7)
     const paint = colour.toVar()
     If(is('sign').or(is('badge')), () => {
@@ -114,6 +141,16 @@ export function createKitMaterial(noise: Texture, signs: Texture): MeshLambertNo
       .ElseIf(is('wood'), () => {
         const boards = lines(along.add(picture), float(0.16), float(0.008))
         paint.mulAssign(boards.mul(0.4).oneMinus())
+      })
+      .ElseIf(is('slats'), () => {
+        const gaps = lines(along.add(9), float(0.052), float(0.009))
+        paint.mulAssign(gaps.mul(0.72).oneMinus())
+      })
+      .ElseIf(is('glow'), () => {
+        shine.assign(paint.mul(LAMP_LIGHT))
+      })
+      .ElseIf(is('book').and(face.y.greaterThan(0.5)), () => {
+        paint.assign(cover())
       })
       .ElseIf(is('cloth'), () => {
         const striped = smoothstep(-0.02, 0.02, along.div(0.62).fract().sub(0.5).abs().sub(0.25))
@@ -134,6 +171,7 @@ export function createKitMaterial(noise: Texture, signs: Texture): MeshLambertNo
       })
     return paint.mul(spots.r.mul(0.3).add(0.82)).mul(spots.g.mul(0.2).add(0.9)) as Vec3
   })()
+  material.emissiveNode = shine
 
   return material
 }

@@ -1,8 +1,8 @@
 # Progress
 
-**Current phase:** none is running. 4a, Facade kit, was approved by the owner on 2026-12-26 and merged into `main`.
-**Done:** Phase 0 (tag `phase-0`), then Phase 1, 2, 3 and 4a (tags `phase-1-approved` to `phase-3-approved`, and `phase-4a-approved`). The tags have a longer name because branches are called `phase-1` and so on.
-**Next:** Phase 4b, One final street. Don't start without approval.
+**Current phase:** none is running. 4b, One final street, was approved by the owner on 2026-12-27 and merged into `main`.
+**Done:** Phase 0 (tag `phase-0`), then Phase 1, 2, 3, 4a and 4b (tags `phase-1-approved` to `phase-3-approved`, `phase-4a-approved` and `phase-4b-approved`). The tags have a longer name because branches are called `phase-1` and so on.
+**Next:** Phase 5, Landmarks. Don't start without approval.
 
 ## Decisions by the owner
 - Start at ساحة التحرير (Tahrir Square).
@@ -34,13 +34,12 @@
 - The owner has to read the shop signs in `src/content/shop-signs.ts` and judge the garden walls of حي القاهرة.
 - 195 second street names wait for the owner's yes or no in `data/reference/spoken-names.json`.
 - The "دليل المحلات والشوارع لمدينة بغداد 2025" of أمانة بغداد could fill missing street names. We don't have it yet.
-- The street for Phase 4b: suggested is شارع الرشيد from ساحة الرصافي to ساحة الميدان.
+- The owner has to judge شارع الرشيد and شارع المتنبي: tea stands, strings of lights, and which other streets get the same treatment. See `docs/phases/phase-4b.md`.
 - The page crashed once on the built-in graphics chip with little free memory. Cause unknown, not seen again.
-- Draw calls reach 468 to 486 of 500. New props need to share the existing materials.
+- Draw calls reach 478 of 500 for short moments while the city loads. New things need to share the existing materials.
 - Which house has a shanasheel, a balcony or a garden is our guess, and so are the borders of the old quarters.
 - Blender is not installed. Needed by Phase 5.
 - The S25 Ultra is not tested yet. `npm run phone` gives a secure address for it. Ask the owner for the numbers that `?measure` shows.
-- Speed on the laptop's built-in graphics chip, which Chrome uses by default, is only known while the owner's own tab is busy too: 17 to 24 FPS, and Phase 3 had 20 to 28.
 - Names to decide: شارع خير الله طلفاح, its bridge, and سيوف القادسية.
 - May the motorcycle ride through streets that are closed to vehicles, such as Al-Mutanabbi Street?
 - The owner has to judge the engine sound and the words on the ride buttons.
@@ -56,3 +55,5 @@
 - 2026-12-26: Phase 4a. Four building styles from map facts, columns on Al-Rashid Street, shanasheel, garden walls and gates, 67 Arabic signs. Fixed: small houses had no windows since Phase 2.
 - 2026-12-26: Data, from the 2025 report of أمانة بغداد that the owner found: four neighbourhoods moved to their real municipality, شارع الصليخ, everyday street names, and old houses in البتاوين.
 - 2026-12-26: Phase 4a approved and merged.
+- 2026-12-27: Phase 4b. شارع الرشيد as it is since its restoration, book tables on شارع المتنبي, shops that sell what their sign says, warmer shade. No overhead wires, because photos show that they are gone there. Measured without a second tab, the built-in graphics chip reaches 113 FPS.
+- 2026-12-27: Phase 4b approved and merged.

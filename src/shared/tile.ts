@@ -9,7 +9,7 @@ export const TILE_SIZE = 256
 export const UNITS_PER_METRE = 20
 /** Heights need smaller steps of 5 mm. On a smooth ramp, 5 cm would be a bump. */
 const HEIGHT_UNITS = 200
-export const TILE_FORMAT_VERSION = 4
+export const TILE_FORMAT_VERSION = 5
 
 export const ROAD_KINDS = [
   'motorway',
@@ -22,6 +22,8 @@ export const ROAD_KINDS = [
   'track',
   'pedestrian',
   'path',
+  /** Only for people, paved from house to house, with a tram in the middle. */
+  'promenade',
 ] as const
 export type RoadKind = (typeof ROAD_KINDS)[number]
 
@@ -110,6 +112,8 @@ export interface Tile {
   readonly pavements: readonly (readonly Coordinates[])[]
   /** Roads of other tiles that come close to the border. They are not drawn here, but walls must open for them. */
   readonly beyond: readonly RoadPiece[]
+  /** The middle of every tram track. */
+  readonly tracks: readonly Coordinates[]
 }
 
 export const quantise = (metres: number): number => Math.round(metres * UNITS_PER_METRE)
@@ -328,6 +332,7 @@ export function encodeTile(tile: Tile): Uint8Array<ArrayBuffer> {
   tile.pavements.forEach(writeRings)
   body.unsigned(tile.beyond.length)
   tile.beyond.forEach(writeRoad)
+  writeRings(tile.tracks)
 
   const out = new ByteWriter()
   out.byte(TILE_FORMAT_VERSION)
@@ -403,6 +408,7 @@ export function decodeTile(bytes: Uint8Array): Tile {
   })
   const pavements = Array.from({ length: input.unsigned() }, readRings)
   const beyond = Array.from({ length: input.unsigned() }, readRoad)
+  const tracks = readRings()
   if (!input.done) throw new Error('Tile has unread data')
-  return { tx, ty, roads, areas, buildings, pavements, beyond }
+  return { tx, ty, roads, areas, buildings, pavements, beyond, tracks }
 }
