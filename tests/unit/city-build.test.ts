@@ -47,6 +47,7 @@ const tile = (more: Partial<Tile>): Tile => ({
   buildings: [],
   pavements: [],
   beyond: [],
+  tracks: [],
   ...more,
 })
 

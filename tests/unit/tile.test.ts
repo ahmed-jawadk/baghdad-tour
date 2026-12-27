@@ -74,6 +74,7 @@ const tile: Tile = {
       heights: [0.5, 1.25],
     },
   ],
+  tracks: [[-1790, 1410, -1780.05, 1420]],
 }
 
 describe('tile format', () => {
@@ -90,6 +91,7 @@ describe('tile format', () => {
       buildings: [],
       pavements: [],
       beyond: [],
+      tracks: [],
     }
     expect(decodeTile(encodeTile(empty))).toEqual(empty)
   })

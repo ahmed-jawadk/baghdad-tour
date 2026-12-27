@@ -85,7 +85,7 @@ export async function readStartingPlaces(db: Database): Promise<StartingPlace[]>
     can_start: boolean
     main: boolean
   }>(`SELECT r.refs::VARCHAR[] AS refs, ST_AsGeoJSON(r.g) AS line, r.ar <> '' AS named, r.level = 0 AND r.kind <> 'motorway' AS can_start,
-      r.kind IN ('primary', 'secondary', 'tertiary', 'pedestrian') AS main
+      r.kind IN ('primary', 'secondary', 'tertiary', 'pedestrian', 'promenade') AS main
     FROM roads r JOIN city c ON ST_Intersects(c.g, r.g) WHERE NOT r.restricted AND r.kind NOT IN ('path', 'track')`)
   const graph = buildGraph(
     rows.map((r): GraphRoad => ({

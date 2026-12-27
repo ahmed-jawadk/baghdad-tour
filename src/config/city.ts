@@ -105,9 +105,10 @@ export const SUN = {
   height: degrees(33),
   colour: '#ffdcb4',
   strength: 6.2,
-  sky: '#a8c6ee',
-  ground: '#b7a58c',
-  ambient: 2.1,
+  /** Light in the shade comes from the sky, and even more from sunny yellow walls, so it is hardly blue. */
+  sky: '#c6cfda',
+  ground: '#cbb08a',
+  ambient: 2.45,
 } as const
 
 export const SKY = {
@@ -149,6 +150,15 @@ export const GROUND_COLOURS = {
   dirt: '#a18e72',
   paving: '#bfae93',
   concrete: '#b8ad9c',
+  /** The promenade: setts, smooth stones along the kerb, slabs beside the shops, and steel. */
+  /** Slabs of a street of shops where nobody drives, and the dark bands along both sides. */
+  flagstone: '#aca394',
+  band: '#6b6862',
+  setts: '#8d857b',
+  strip: '#a39b8e',
+  slabs: '#8f897f',
+  kerbstone: '#9b958a',
+  rail: '#8f8a83',
 } as const
 
 export const AREA_COLOURS_3D: Readonly<Record<AreaKind, string>> = {
@@ -167,6 +177,7 @@ export const ROAD_RANK: Readonly<Record<RoadKind, number>> = {
   service: 1,
   pedestrian: 1,
   street: 2,
+  promenade: 2,
   tertiary: 3,
   secondary: 4,
   primary: 5,

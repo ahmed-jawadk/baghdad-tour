@@ -86,7 +86,7 @@ export async function readRaisedRoads(db: Database): Promise<Map<string, RaisedL
   )
   const roads = rows.map((row): ElevationRoad => {
     const fact = facts.get(row.id)
-    const foot = row.kind === 'path' || row.kind === 'pedestrian'
+    const foot = ['path', 'pedestrian', 'promenade'].includes(row.kind)
     return {
       id: row.id,
       refs: row.refs,

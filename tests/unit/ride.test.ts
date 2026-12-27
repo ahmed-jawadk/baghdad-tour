@@ -37,7 +37,7 @@ const tower: Building = {
 }
 const city = (more: Partial<Tile>): CityTerrain => {
   const tile: Tile = {
-    ...{ tx: 0, ty: 0, roads: [], areas: [], buildings: [], pavements: [], beyond: [] },
+    ...{ tx: 0, ty: 0, roads: [], areas: [], buildings: [], pavements: [], beyond: [], tracks: [] },
     ...more,
   }
   const data = buildRideData(tile, [], [])
