@@ -1,37 +1,33 @@
-import { ARCADE, FACADE, PARAPET, SHANASHEEL, TANK_COLOURS, UNIT_COLOUR } from '@/config/facade.ts'
+import {
+  ARCADE,
+  FACADE,
+  PARAPET,
+  RASHID,
+  SHANASHEEL,
+  TANK_COLOURS,
+  UNIT_COLOUR,
+} from '@/config/facade.ts'
 import { insideShape } from '@/engine/world/geometry.ts'
-import { findPlain } from '@/engine/world/plain-buildings.ts'
 import { buildingLook, ROOF_COLOURS, WALL_COLOURS } from '@/shared/building-look.ts'
-import { at, inset, isThin, lengthAround, longestWall, orient, turn } from '@/shared/outline.ts'
-import type { Building, Coordinates, ShopStreet, Tile } from '@/shared/tile.ts'
-import { addArcade, addBeam } from './kit/arcade.ts'
-import { addConcreteBalcony, addIronBalcony } from './kit/balcony.ts'
+import { at, inset, lengthAround, longestWall, orient, turn } from '@/shared/outline.ts'
+import type { Building, Coordinates } from '@/shared/tile.ts'
+import { BLANK, type Dress, type Dresser } from './dress.ts'
+import { addArcade, addBeam, addDownpipe, addLantern } from './kit/arcade.ts'
+import { addConcreteBalcony, addIronBalcony, addLongBalcony } from './kit/balcony.ts'
 import { addShanasheel } from './kit/shanasheel.ts'
 import { addShopfronts } from './kit/shopfront.ts'
 import { pickFrom, shade, WallFrame, type KitBoxes } from './kit/wall-frame.ts'
 import { addPorch, addYard } from './kit/yard.ts'
-import { shopStreets, type Arcade, type Lot } from './lots.ts'
+import { frontAbove, wallsBehindColumns, type Arcade, type Lot } from './lots.ts'
 import { rgb, type Corner, type MeshWriter, type Rgb, type Surface } from './mesh-writer.ts'
 import { addFreedomMonument, isFreedomMonument } from './monuments.ts'
-import { Neighbours, Streets, wallsOf, type Wall } from './neighbours.ts'
+import { wallsOf, type Wall } from './neighbours.ts'
 import { triangulate } from './polygon.ts'
+import { packShop, shopsAlong, type Shop } from './shops.ts'
 
 /** Walls start a little below the ground, so there is never a gap. */
 const FOOT = -0.4
-/** Lower than this is a plinth or a kerb, and has no low wall around its roof. */
-const LOWEST_ROOF = 2.6
-/** Metres between a shop window and the edge of its street. */
-const SHOP_REACH = 14
 const UP: Corner = [0, 0, 1]
-const PUBLIC = ['school', 'health', 'hotel', 'civic']
-
-/** What a wall shows at street level and above it. */
-interface Dress {
-  readonly ground: Surface
-  readonly upper: Surface
-  readonly shops: ShopStreet
-}
-const BLANK: Dress = { ground: 'plain', upper: 'plain', shops: 'none' }
 
 /** Everything about one building that its parts need to know. */
 interface Job {
@@ -42,23 +38,29 @@ interface Job {
   readonly random: () => number
 }
 
+/** What all shops along one wall have in common. */
+interface ShopWalls {
+  /** Height of the wall with the shops, and of the whole building. */
+  readonly top: number
+  readonly height: number
+  readonly colour: Rgb
+  readonly look: number
+  readonly covered: boolean
+  readonly restored: boolean
+}
+
 /** Turns the buildings of one tile into walls, roofs and all parts of the facade kit. */
 export class BuildingBuilder {
   private readonly lots: readonly Lot[]
-  private readonly neighbours: Neighbours
-  private readonly plain: ReadonlySet<Building>
-  private readonly shopping: Streets
+  private readonly dresser: Dresser
   private readonly mesh: MeshWriter
   private readonly kit: KitBoxes
 
-  constructor(tile: Tile, lots: readonly Lot[], mesh: MeshWriter, kit: KitBoxes) {
-    const buildings = lots.map((lot) => lot.building)
+  constructor(lots: readonly Lot[], dresser: Dresser, mesh: MeshWriter, kit: KitBoxes) {
     this.lots = lots
     this.mesh = mesh
     this.kit = kit
-    this.neighbours = new Neighbours(buildings)
-    this.plain = findPlain(buildings)
-    this.shopping = new Streets(shopStreets([...tile.roads, ...tile.beyond]))
+    this.dresser = dresser
   }
 
   buildAll(): void {
@@ -78,7 +80,7 @@ export class BuildingBuilder {
     const seed = Math.min(0.999, random())
     const colour = rgb(WALL_COLOURS[wall] ?? '#d6bd94')
     const roofColour = rgb(ROOF_COLOURS[roof] ?? '#d8c7b5')
-    const simple = this.plain.has(building) || isThin(outline) || height < LOWEST_ROOF
+    const simple = this.dresser.isSimple(building, outline)
     const area = turn(outline) / 2
     const job: Job = { building, colour, look: wall + seed, random }
 
@@ -86,9 +88,13 @@ export class BuildingBuilder {
     else
       for (const ring of rings)
         for (const piece of wallsOf(ring)) {
-          const dress = simple ? BLANK : this.dressOf(building, area, piece)
-          this.addWalls(job, piece, dress)
-          if (dress !== BLANK) this.addWallItems(job, piece, dress)
+          const dress = simple ? BLANK : this.dresser.of(building, outline, piece)
+          const shops =
+            dress.ground === 'shop'
+              ? shopsAlong(piece, dress.shops, this.dresser.isRestored(piece))
+              : []
+          this.addWalls(job, piece, dress, shops)
+          if (dress !== BLANK) this.addWallItems(job, piece, dress, shops)
         }
     if (yard) {
       addYard(yard, (line) => this.frame(line), colour, random)
@@ -104,28 +110,56 @@ export class BuildingBuilder {
     return new WallFrame(wall, this.kit)
   }
 
-  /** Walls against a neighbour stay blank, as they are in Baghdad. Shops only open towards a street with shops. */
-  private dressOf(building: Building, area: number, wall: Wall): Dress {
-    if (wall.length < 2.2 || this.neighbours.touches(wall, building, 1.6)) return BLANK
-    const { kind, height, style } = building
-    const same = (surface: Surface): Dress => ({ ground: surface, upper: surface, shops: 'none' })
-    if (kind === 'industrial') return same('industrial')
-    const large = height > 16 || area > 1100
-    const upper = style === 'old' ? 'old' : large || PUBLIC.includes(kind) ? 'office' : 'house'
-    if (kind === 'school' || kind === 'health') return same(upper)
-    const shops = this.shopping.facing(wall, SHOP_REACH)?.road.shops
-    if (!shops) return same(upper)
-    return { ground: 'shop', upper: upper === 'house' ? 'shop' : upper, shops }
-  }
-
-  private addWalls({ building, colour, look }: Job, wall: Wall, { ground, upper }: Dress): void {
+  private addWalls(
+    { building, colour, look }: Job,
+    wall: Wall,
+    { ground, upper }: Dress,
+    shops: readonly Shop[],
+  ): void {
     const { height } = building
+    if (shops.length > 0) {
+      const top = height < FACADE.floor + 1 ? height : FACADE.floor
+      const restored = this.dresser.isRestored(wall)
+      this.addShopWalls(wall, shops, { top, height, colour, look, covered: false, restored })
+      if (top < height) this.addWall(wall, top, height, colour, upper, look)
+      return
+    }
     if (ground === upper || height < FACADE.floor + 1) {
       this.addWall(wall, FOOT, height, colour, ground, look)
       return
     }
     this.addWall(wall, FOOT, FACADE.floor, colour, ground, look, height)
     this.addWall(wall, FACADE.floor, height, colour, upper, look)
+  }
+
+  /** One piece of wall for each shop, because every shop tells the shader what it sells. */
+  private addShopWalls(
+    { ax, ay, bx, by, length, out }: Wall,
+    shops: readonly Shop[],
+    of: ShopWalls,
+  ): void {
+    const at = (along: number, up: number): Corner => {
+      // Exactly the corner of the house, otherwise light shines through a crack as thin as a hair.
+      if (length - along < 0.001) return [bx, by, up]
+      const share = along / length
+      return [ax + (bx - ax) * share, ay + (by - ay) * share, up]
+    }
+    for (const shop of shops) {
+      const { from, to } = shop
+      const whole = packShop(shop, of.height, of)
+      this.mesh.quad(
+        [at(from, FOOT), at(to, FOOT), at(to, of.top), at(from, of.top)],
+        out,
+        of.colour,
+        'shop',
+        [
+          [from, length, whole, of.look],
+          [to, length, whole, of.look],
+          [to, length, whole, of.look],
+          [from, length, whole, of.look],
+        ],
+      )
+    }
   }
 
   private addWall(
@@ -161,63 +195,130 @@ export class BuildingBuilder {
   private addArcadeHouse(job: Job, arcade: Arcade, outline: Coordinates): void {
     const { building, colour, look, random } = job
     const { height } = building
-    addArcade(this.mesh, arcade)
-    const key = ({ ax, ay }: Wall): string => `${ax.toFixed(2)} ${ay.toFixed(2)}`
-    const inner = new Set(arcade.fronts.map((front) => key(front.inner)))
-    const outer = new Set(arcade.fronts.map((front) => key(front.outer)))
-    for (const wall of wallsOf(arcade.ground)) {
-      const shop = inner.has(key(wall)) && wall.length > 2
-      this.addWall(wall, FOOT, ARCADE.height, colour, shop ? 'shop' : 'plain', look)
-      const shops = this.shopping.facing(wall, SHOP_REACH)?.road.shops ?? 'mixed'
-      if (shop)
-        addShopfronts(this.frame(wall), shops, { covered: true, height, balcony: null }, random)
+    addArcade(this.mesh, arcade, random() < RASHID.leafy)
+    for (const { wall, shops: open } of wallsBehindColumns(arcade)) {
+      if (!open) {
+        this.addWall(wall, FOOT, ARCADE.height, colour, 'plain', look)
+        continue
+      }
+      const street = this.dresser.shopStreet(wall)?.shops ?? 'mixed'
+      const restored = this.dresser.isRestored(wall)
+      const shops = shopsAlong(wall, street, restored)
+      const frame = this.frame(wall)
+      this.addShopWalls(wall, shops, {
+        ...{ top: ARCADE.height, height, colour, look, covered: true, restored },
+      })
+      addShopfronts(
+        frame,
+        shops,
+        street,
+        { covered: true, restored, height, balcony: null },
+        random,
+      )
+      for (const { to } of shops.slice(0, -1)) if (random() < 0.5) addLantern(frame, to, 2.35)
     }
-    const area = turn(outline) / 2
-    const balconies = random() < 0.8
+    /** From nothing at all to one long balcony in front of the whole house. */
+    const taste = random()
+    const white = random() < RASHID.whiteIron
     for (const wall of wallsOf(outline)) {
-      const front = outer.has(key(wall))
-      const surface = front ? 'arcade' : this.dressOf(building, area, wall).upper
+      const front = frontAbove(arcade, wall)
+      const surface = front ? 'arcade' : this.dresser.of(building, outline, wall).upper
       this.addWall(wall, ARCADE.height, height, colour, surface, look)
       if (!front) continue
       const frame = this.frame(wall)
-      addBeam(frame, colour)
+      addBeam(frame, front.edge, colour)
       frame.add(wall.length / 2, 0.16, height - 0.32, [wall.length, 0.46, 0.2], shade(colour, 1.08))
-      if (balconies) this.addIronBalconies(frame, job)
+      const light = shade(colour, 1.1)
+      for (let floor = ARCADE.height + FACADE.floor; floor < height - 1.6; floor += FACADE.floor)
+        frame.add(wall.length / 2, 0.06, floor - 0.05, [wall.length, 0.16, 0.16], light)
+      if (wall.length > 5) addDownpipe(frame, 0.22, height)
+      if (taste > 0.85 || wall.length < 3) continue
+      if (taste < 0.36 && wall.length > 6) this.addLongBalconies(frame, job, white)
+      else this.addIronBalconies(frame, job, white)
     }
   }
 
-  private addIronBalconies(frame: WallFrame, { building, colour, random }: Job): void {
+  private balconyFloors({ building }: Job): number[] {
+    const count = Math.floor((building.height - 0.4 - ARCADE.height) / FACADE.floor)
+    return Array.from({ length: Math.max(0, count) }, (_, i) => {
+      return ARCADE.height + i * FACADE.floor + 0.24
+    })
+  }
+
+  private addLongBalconies(frame: WallFrame, job: Job, white: boolean): void {
+    const { length } = frame.wall
+    // The lowest one is always there. Above it, some houses have a second one.
+    const [first, ...others] = this.balconyFloors(job)
+    const floors = job.random() < 0.4 ? [first, ...others] : [first]
+    for (const floor of floors)
+      if (floor !== undefined)
+        addLongBalcony(
+          this.mesh,
+          frame,
+          { along: length / 2, width: length - 0.7, floor },
+          job.colour,
+          white,
+        )
+    this.addWallLanterns(frame, job)
+  }
+
+  /** Lanterns between some windows of the first floor. */
+  private addWallLanterns(frame: WallFrame, { random }: Job): void {
+    const { length } = frame.wall
+    const bays = Math.max(1, Math.floor(length / FACADE.bays.arcade))
+    for (let bay = 1; bay < bays; bay += 2)
+      if (random() < 0.6) addLantern(frame, (bay * length) / bays, ARCADE.height + 2.1)
+  }
+
+  private addIronBalconies(frame: WallFrame, job: Job, white: boolean): void {
+    const { colour, random } = job
     const { length } = frame.wall
     const bays = Math.max(1, Math.floor(length / FACADE.bays.arcade))
     const width = length / bays
-    const floors = Math.floor((building.height - 0.4 - ARCADE.height) / FACADE.floor)
     // Every second or third window has one, in the same place on every floor.
     const every = 2 + Math.floor(random() * 2)
     const first = Math.floor(random() * every)
     for (let bay = first; bay < bays; bay += every)
-      for (let floor = 0; floor < floors; floor++)
+      for (const floor of this.balconyFloors(job))
         addIronBalcony(
           frame,
-          {
-            along: (bay + 0.5) * width,
-            width: Math.min(2.5, width * 0.82),
-            floor: ARCADE.height + floor * FACADE.floor + 0.24,
-          },
+          { along: (bay + 0.5) * width, width: Math.min(2.5, width * 0.82), floor },
           colour,
+          white,
         )
+    this.addWallLanterns(frame, job)
   }
 
   /** What stands out from a wall, so that the sun gives it real shadows. */
-  private addWallItems(job: Job, wall: Wall, { ground, upper, shops }: Dress): void {
+  private addWallItems(
+    job: Job,
+    wall: Wall,
+    { ground, upper, shops: street }: Dress,
+    shops: readonly Shop[],
+  ): void {
     const { building, colour, random } = job
     const { height } = building
     const frame = this.frame(wall)
     const floors = Math.floor((height - 0.4) / FACADE.floor)
     const balcony =
       upper === 'old' && floors > 1 && random() < SHANASHEEL.share
-        ? addShanasheel(this.mesh, frame, building, this.neighbours, ground === 'shop', random)
+        ? addShanasheel(
+            this.mesh,
+            frame,
+            building,
+            this.dresser.neighbours,
+            ground === 'shop',
+            random,
+          )
         : null
-    if (ground === 'shop') addShopfronts(frame, shops, { covered: false, height, balcony }, random)
+    if (ground === 'shop')
+      addShopfronts(
+        frame,
+        shops,
+        street,
+        { covered: false, restored: this.dresser.isRestored(wall), height, balcony },
+        random,
+      )
     if (upper === 'office') this.addSunBreakers(frame, job, ground === 'shop' ? 1 : 0)
     if (upper !== 'shop' && upper !== 'house' && upper !== 'old') return
     const bays = Math.max(1, Math.floor(wall.length / FACADE.bays[upper]))

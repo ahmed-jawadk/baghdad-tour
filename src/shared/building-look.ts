@@ -22,7 +22,7 @@ export const ROOF_COLOURS: readonly string[] = [
   ...INDUSTRIAL_ROOFS,
   ...WORSHIP_ROOFS,
 ]
-/** Plaster, pale concrete, grey concrete, yellow brick, limestone and cream paint. */
+/** Plaster, pale concrete, grey concrete, yellow brick, limestone, cream paint and pale brick. */
 export const WALL_COLOURS: readonly string[] = [
   '#d6bd94',
   '#e0d0b4',
@@ -30,15 +30,17 @@ export const WALL_COLOURS: readonly string[] = [
   '#ccab79',
   '#dccfb6',
   '#e6d7b8',
+  '#d8c396',
 ]
 export const BRICK_WALL = 3
 export const STONE_WALL = 4
+export const PALE_BRICK_WALL = 6
 
 /** Positions in WALL_COLOURS. A wall that is listed more often is used more often. */
 const WALLS: Readonly<Record<BuildingStyle, readonly number[]>> = {
   modern: [0, 1, 2, 3, 5],
   old: [3, 3, 3, 3, 0, 5],
-  arcade: [3, 3, 5, 5, 1, 0],
+  arcade: [6, 6, 6, 3, 5, 1],
   villa: [4, 4, 5, 3, 1, 0],
 }
 

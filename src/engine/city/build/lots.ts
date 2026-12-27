@@ -10,20 +10,28 @@ import type { Tree } from '@/engine/world/planting.ts'
 import { lengthAround, moveEdges, orient, turn } from '@/shared/outline.ts'
 import { seededRandom, seedFromPosition } from '@/shared/random.ts'
 import type { Building, Coordinates, RoadPiece, Tile } from '@/shared/tile.ts'
-import { Neighbours, Streets, wallBetween, type Wall } from './neighbours.ts'
+import { Neighbours, Streets, wallBetween, wallsOf, type Wall } from './neighbours.ts'
 
-/** A covered walk: the ground floor stands back and columns carry the floors above. */
 /** The paved floor in front of the shops: behind the columns, and on to the street in front of them. */
 export interface Walk {
   readonly outer: Wall
   readonly inner: Wall
 }
 
+export interface ArcadeFront {
+  /** The wall above the columns, and the wall with the shops behind them. */
+  readonly outer: Wall
+  readonly inner: Wall
+  /** Metres from the outer wall back to the middle of the columns. */
+  readonly edge: number
+}
+
+/** A covered walk: the ground floor stands back and columns carry the floors above. */
 export interface Arcade {
   /** The outline of the ground floor. */
   readonly ground: Coordinates
   /** For each front: where the columns stand, and where the shops behind them are. */
-  readonly fronts: readonly { readonly outer: Wall; readonly inner: Wall }[]
+  readonly fronts: readonly ArcadeFront[]
   readonly walks: readonly Walk[]
   readonly columns: readonly (readonly [x: number, y: number])[]
 }
@@ -69,6 +77,20 @@ export function layOutLots({ buildings, roads, beyond }: Tile): Lot[] {
   })
 }
 
+const cornerOf = ({ ax, ay }: Wall): string => `${ax.toFixed(2)} ${ay.toFixed(2)}`
+
+/** The walls of the ground floor behind the columns, and whether each one has shops. */
+export function wallsBehindColumns({ ground, fronts }: Arcade): { wall: Wall; shops: boolean }[] {
+  const inner = new Set(fronts.map((front) => cornerOf(front.inner)))
+  return [...wallsOf(ground)].map((wall) => ({
+    wall,
+    shops: wall.length > 2 && inner.has(cornerOf(wall)),
+  }))
+}
+/** The front that a wall of the upper floors belongs to, or null when no columns stand below it. */
+export const frontAbove = ({ fronts }: Arcade, wall: Wall): ArcadeFront | null =>
+  fronts.find((front) => cornerOf(front.outer) === cornerOf(wall)) ?? null
+
 const edgesOf = (ring: Coordinates): Wall[] =>
   Array.from({ length: ring.length / 2 }, (_, i) => {
     const next = ((i + 1) * 2) % ring.length
@@ -102,21 +124,42 @@ function buildArcade(building: Building, streets: Streets, neighbours: Neighbour
   if (!moved || turn(moved.ring) < turn(outline) * 0.4) return null
   const fronts = edges.flatMap((outer, i) => {
     const inner = moved.edges[i]
-    return joined[i] && inner ? [{ outer, inner: wallBetween(...inner) }] : []
+    return joined[i] && inner
+      ? [{ outer, inner: wallBetween(...inner), edge: columnEdge(outer, streets) }]
+      : []
   })
-  const columns = fronts.flatMap(({ outer }) => {
+  const columns = fronts.flatMap(({ outer, edge }) => {
     if (outer.length < SHORT) return []
     const spaces = Math.max(1, Math.round(outer.length / ARCADE.spacing))
     return Array.from({ length: spaces }, (_, i): [number, number] => {
       const along = (i + 0.5) / spaces
       return [
-        fraction(outer.ax, outer.bx, along) - outer.out[0] * ARCADE.edge,
-        fraction(outer.ay, outer.by, along) - outer.out[1] * ARCADE.edge,
+        fraction(outer.ax, outer.bx, along) - outer.out[0] * edge,
+        fraction(outer.ay, outer.by, along) - outer.out[1] * edge,
       ]
     })
   })
-  const walks = fronts.map(({ outer, inner }) => ({ inner, outer: towardsStreet(outer, streets) }))
+  // On a promenade the slabs already reach from the kerb to the shops.
+  const walks = fronts
+    .filter(({ outer }) => streets.facing(outer, REACH.arcade)?.road.kind !== 'promenade')
+    .map(({ outer, inner }) => ({ inner, outer: towardsStreet(outer, streets) }))
   return { ground: moved.ring, fronts, walks, columns }
+}
+
+/** How far a front is from the edge of its street at its closest place. */
+function gapTo({ points, width }: RoadPiece, { ax, ay, bx, by }: Wall): number {
+  const places = [0, 0.25, 0.5, 0.75, 1].map((share) =>
+    distanceToLine(fraction(ax, bx, share), fraction(ay, by, share), points),
+  )
+  return Math.min(...places) - width / 2
+}
+
+/** Where a house stands very close to a promenade, its columns move back and the upper floors reach out above them. */
+function columnEdge(front: Wall, streets: Streets): number {
+  const road = streets.facing(front, REACH.arcade)?.road
+  if (road?.kind !== 'promenade') return ARCADE.edge
+  const missing = ARCADE.fromKerb - (gapTo(road, front) + ARCADE.edge)
+  return ARCADE.edge + Math.max(0, Math.min(ARCADE.depth / 3, missing))
 }
 
 /** Moves the front line forward to the kerb. On the map there is often a strip of bare ground beside the pavement. */
@@ -125,14 +168,7 @@ function towardsStreet(front: Wall, streets: Streets): Wall {
   const road = streets.facing(front, REACH.arcade)?.road
   if (!road) return front
   // The narrowest place decides, so that the floor never lies on the street in a bend.
-  const gap = Math.min(
-    ...[0, 0.25, 0.5, 0.75, 1].map(
-      (share) =>
-        distanceToLine(fraction(ax, bx, share), fraction(ay, by, share), road.points) -
-        road.width / 2,
-    ),
-  )
-  const far = Math.max(0, gap - KERB)
+  const far = Math.max(0, gapTo(road, front) - KERB)
   return wallBetween(ax + out[0] * far, ay + out[1] * far, bx + out[0] * far, by + out[1] * far)
 }
 
@@ -233,7 +269,3 @@ function plant(edge: Wall, depth: number, random: () => number): Tree | null {
     turn: random() * Math.PI,
   }
 }
-
-/** Streets where shops may open their doors. */
-export const shopStreets = (roads: readonly RoadPiece[]): RoadPiece[] =>
-  roads.filter((r) => r.level === 0 && !r.heights && r.shops !== 'none')

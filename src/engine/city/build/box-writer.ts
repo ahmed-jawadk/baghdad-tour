@@ -16,6 +16,12 @@ export const FINISHES = [
   'badge',
   'gate',
   'masonry',
+  /** Shines by itself. */
+  'glow',
+  /** The cover of a book lies on top of the box. */
+  'book',
+  /** Narrow upright slats of wood. */
+  'slats',
 ] as const
 export type Finish = (typeof FINISHES)[number]
 

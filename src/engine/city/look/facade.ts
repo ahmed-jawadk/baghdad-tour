@@ -17,7 +17,8 @@ import {
   vec3,
 } from 'three/tsl'
 import { ARCADE, FACADE } from '@/config/facade.ts'
-import { BRICK_WALL, STONE_WALL } from '@/shared/building-look.ts'
+import { BRICK_WALL, PALE_BRICK_WALL, STONE_WALL } from '@/shared/building-look.ts'
+import { SHOP_PACKING } from '../build/shops.ts'
 import { brickwork, stonework } from './masonry.ts'
 import {
   chance,
@@ -37,6 +38,8 @@ import { shanasheelWood } from './shanasheel.ts'
 import { shopWindow } from './shop-window.ts'
 import { skyColour, SUN_DIRECTION } from './sky.ts'
 
+/** How bright a lamp is in the afternoon. */
+export const LAMP_LIGHT = 1.5
 /** Metres from the camera where a window is only a few pixels and its details stop. */
 const DETAIL_UNTIL = 420
 
@@ -52,12 +55,14 @@ const archway = Fn(([place, half, pixel, arched]: [Vec2, Vec2, Vec2, Float]) => 
  * Walls and roofs. Windows are not geometry: the shader works out for every pixel whether it looks at the wall,
  * at the side of an opening or at the glass behind it, and whether the sun gets in there.
  */
-export function createFacadeMaterial(noise: Texture): MeshLambertNodeMaterial {
+export function createFacadeMaterial(noise: Texture, goods: Texture): MeshLambertNodeMaterial {
   const material = new MeshLambertNodeMaterial()
   material.name = 'facade'
   const seed = detail.w.fract()
   const kind = detail.w.floor()
-  const height = detail.z
+  /** At a shop, one number carries the height and what it sells. See shops.ts. */
+  const packed = detail.z.div(SHOP_PACKING.code).floor()
+  const height = detail.z.sub(packed.mul(SHOP_PACKING.code))
 
   const roof = Fn(() => {
     const large = patches(noise, positionWorld.xz.add(seed.mul(400)), 19)
@@ -87,7 +92,9 @@ export function createFacadeMaterial(noise: Texture): MeshLambertNodeMaterial {
     const soft = patches(noise, vec2(along.add(seed.mul(90)), up), 7)
     const streaks = patches(noise, vec2(along.add(seed.mul(50)), up.mul(0.07)), 2.6)
     const base = surfaceColour.toVar()
-    If(kind.equal(BRICK_WALL), () => {
+    const covered = packed.greaterThanEqual(SHOP_PACKING.covered)
+    const code = packed.mod(SHOP_PACKING.covered)
+    If(kind.equal(BRICK_WALL).or(kind.equal(PALE_BRICK_WALL)), () => {
       base.assign(brickwork(along, up, surfaceColour))
     }).ElseIf(kind.equal(STONE_WALL), () => {
       base.assign(stonework(along, up, surfaceColour))
@@ -165,8 +172,8 @@ export function createFacadeMaterial(noise: Texture): MeshLambertNodeMaterial {
         barred.assign(select(ground, 1, 0))
       })
       If(arcade, () => {
-        half.assign(vec2(0.58, 1.14))
-        middle.assign(1.45)
+        half.assign(vec2(mix(0.52, 0.64, style), 1.16))
+        middle.assign(1.46)
         const top = floor.greaterThan(floors.sub(1.5))
         arched.assign(select(top.and(style.greaterThan(0.5)), 1, 0))
         present.assign(true)
@@ -215,9 +222,12 @@ export function createFacadeMaterial(noise: Texture): MeshLambertNodeMaterial {
       const view = cameraPosition.sub(positionWorld).normalize()
       const out = normalWorld
       const side = vec3(out.z, 0, out.x.negate())
-      const recess = select(front, 0.75, FACADE.recess)
-      const behind = (ray: Vec3): Vec2 =>
-        vec2(ray.dot(side), ray.y).div(ray.dot(out).max(0.08)).mul(recess)
+      // An open shop is a whole room, and its own shader finds out how deep you look into it.
+      const open = front.and(code.greaterThan(1.5)).toVar()
+      const recess = select(open, 0, select(front, 0.3, FACADE.recess))
+      const sideways = (ray: Vec3): Vec2 =>
+        vec2(ray.dot(side), ray.y).div(ray.dot(out).max(0.08)) as unknown as Vec2
+      const behind = (ray: Vec3): Vec2 => sideways(ray).mul(recess) as unknown as Vec2
       const glass = place.sub(behind(view)).toVar()
       const close = smoothstep(DETAIL_UNTIL, DETAIL_UNTIL * 0.6, distance).toVar()
       const inside = mix(float(1), archway(glass, half, pixel, arched), close).toVar()
@@ -257,10 +267,11 @@ export function createFacadeMaterial(noise: Texture): MeshLambertNodeMaterial {
         reflecting.assign(0.12)
       })
       If(front, () => {
-        const detailed = smoothstep(0.12, 0.03, fwidth(glass.x)).mul(close)
         const window = shopWindow({
-          ...{ glass, half, luck, second, detailed },
+          ...{ place: glass, half, code, second, goods },
+          slope: sideways(view).negate() as unknown as Vec2,
           shop: own.add(column),
+          pixel: pixel.x.max(pixel.y),
         })
         room.assign(window.room)
         reflecting.assign(window.mirror)
@@ -273,7 +284,11 @@ export function createFacadeMaterial(noise: Texture): MeshLambertNodeMaterial {
       const pane = opening.mul(inside).mul(frame.oneMinus()).toVar()
 
       const reveal = base.mul(0.62)
-      const wood = mix(color('#6a4c33'), color('#7f8a78'), select(style.greaterThan(0.7), 1, 0))
+      const wood = mix(
+        color('#6a4c33'),
+        select(arcade, color('#6b3626'), color('#7f8a78')),
+        select(style.greaterThan(select(arcade, 0.35, 0.7)), 1, 0),
+      )
       const metal = mix(color('#cfc8ba'), color('#6b5a48'), style)
       const framePaint = select(front, base.mul(0.5), select(divided.greaterThan(0.5), wood, metal))
       const back = mix(room, framePaint, frame).mul(sunny)
@@ -297,7 +312,9 @@ export function createFacadeMaterial(noise: Texture): MeshLambertNodeMaterial {
           .oneMinus(),
       )
     })
-    return base
+    // Less light gets in below a ceiling, most of all right under it.
+    const shade = mix(float(0.86), float(0.5), smoothstep(1, ARCADE.height, up))
+    return base.mul(select(covered, shade, 1))
   })
 
   const concrete = Fn(() => {
@@ -312,6 +329,15 @@ export function createFacadeMaterial(noise: Texture): MeshLambertNodeMaterial {
     return surfaceColour.mul(boards).mul(beam.mul(0.45).oneMinus())
   })
 
+  /** Plaster vaults between dark iron beams. */
+  const joists = Fn(() => {
+    const every = 0.84
+    const place = detail.x.add(0.3).div(every).fract().sub(0.5).abs().mul(every)
+    const beam = smoothstep(0.37, 0.355, place).oneMinus()
+    const vault = smoothstep(0, 0.42, place).mul(0.28).oneMinus()
+    return mix(surfaceColour.mul(vault), color('#3a3029'), beam)
+  })
+
   material.colorNode = Fn(() => {
     shine.assign(vec3(0))
     const result = vec3(0).toVar()
@@ -323,6 +349,19 @@ export function createFacadeMaterial(noise: Texture): MeshLambertNodeMaterial {
       })
       .ElseIf(isSurface('beams'), () => {
         result.assign(beams())
+      })
+      .ElseIf(isSurface('joists'), () => {
+        result.assign(joists())
+      })
+      .ElseIf(isSurface('glow'), () => {
+        shine.assign(surfaceColour.mul(LAMP_LIGHT))
+        result.assign(surfaceColour)
+      })
+      .ElseIf(isSurface('metal'), () => {
+        const view = positionWorld.sub(cameraPosition).normalize()
+        const sky = skyColour(reflect(view, normalWorld))
+        shine.assign(sky.mul(surfaceColour).mul(0.55))
+        result.assign(surfaceColour.mul(0.7))
       })
       .ElseIf(isSurface('shanasheel'), () => {
         result.assign(shanasheelWood(vec2(fwidth(detail.x), fwidth(detail.z))))
