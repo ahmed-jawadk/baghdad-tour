@@ -21,7 +21,9 @@ import {
   vec3,
 } from 'three/tsl'
 import { GROUND_COLOURS } from '@/config/city.ts'
+import { PROMENADE } from '@/config/promenade.ts'
 import {
+  chance,
   detail,
   isSurface,
   lines,
@@ -33,6 +35,9 @@ import {
 } from './parts.ts'
 import { skyColour } from './sky.ts'
 import type { TileMask } from './tile-mask.ts'
+
+/** Length along the street and width across it of one small paving stone. */
+const SETT = { long: 0.1, wide: 0.135 } as const
 
 /** Dry earth with paler dust, the natural ground of the city. */
 const earth = (noise: Texture): Vec3 =>
@@ -150,6 +155,136 @@ export function createGroundMaterial(
     return plain.mul(joints.mul(0.25).oneMinus())
   })
 
+  /**
+   * A promenade: rows of small setts across the street, and smooth stones along both kerbs. Feet and wheels have
+   * polished the setts, so they shine a little when you look along the street.
+   */
+  const setts = Fn(() => {
+    const [across, along, width] = [detail.x, detail.y, detail.z]
+    const place = positionWorld.xz
+    const large = patches(noise, place, 23)
+    const fine = patches(noise, place, 2.1)
+    const toKerb = width.mul(0.5).sub(across.abs())
+    const smooth = smoothstep(PROMENADE.strip + 0.02, PROMENADE.strip - 0.02, toKerb).mul(
+      smoothstep(0.02, 0.04, width),
+    )
+    const row = along.div(SETT.long).floor()
+    const shifted = across
+      .div(SETT.wide)
+      .add(row.mul(0.5))
+      .add(chance(row, float(1), float(3)).mul(0.3))
+    const one = chance(shifted.floor().add(500), row, float(7))
+    const pixel = fwidth(along).max(fwidth(across))
+    const near = smoothstep(0.075, 0.022, pixel)
+    // Round stones: bright in the middle and dark in the joints.
+    const inX = shifted.fract().sub(0.5).abs().mul(2)
+    const inY = along.div(SETT.long).fract().sub(0.5).abs().mul(2)
+    const joint = smoothstep(0.7, 1, inX.max(inY))
+    const stone = one.mul(0.4).add(0.8).mul(joint.mul(0.46).oneMinus())
+    const paved = surfaceColour.mul(mix(float(0.88), stone, near))
+    const slab = lines(along, float(0.9), float(0.007)).max(
+      lines(toKerb, float(0.55), float(0.006)),
+    )
+    const flat = color(GROUND_COLOURS.strip)
+      .mul(chance(along.div(0.9).floor(), toKerb.div(0.55).floor(), float(4)).mul(0.14).add(0.92))
+      .mul(slab.mul(0.42).oneMinus())
+    const worn = mix(paved, flat, smooth)
+      .mul(large.r.mul(0.24).add(0.87))
+      .mul(fine.g.mul(0.16).add(0.92))
+    // Water runs along the kerb and leaves its dust there.
+    const gutter = smoothstep(0.26, 0.05, toKerb).mul(smoothstep(0.02, 0.04, width))
+    const view = normalize(cameraPosition.sub(positionWorld))
+    const mirror = view.y
+      .oneMinus()
+      .pow(5)
+      .mul(mix(one.mul(0.2).add(0.08), 0.1, smooth))
+    shine.assign(
+      skyColour(reflect(view.negate(), vec3(0, 1, 0)))
+        .mul(mirror)
+        .mul(0.32),
+    )
+    return worn.mul(gutter.mul(0.3).oneMinus())
+  })
+
+  /** Squares of a normal plaza. */
+  const squares = (spots: Float): Vec3 => {
+    const place = positionWorld.xz
+    const joints = lines(place.x, float(0.6), float(0.012)).max(
+      lines(place.y, float(0.6), float(0.012)),
+    )
+    return surfaceColour
+      .mul(spots.mul(0.26).add(0.86))
+      .mul(joints.mul(0.22).oneMinus()) as unknown as Vec3
+  }
+
+  /** A street of shops without cars, such as Al-Mutanabbi: long slabs across it, and dark bands along both sides. */
+  const flagstones = Fn(() => {
+    const [across, along, width] = [detail.x, detail.y, detail.z]
+    const place = positionWorld.xz
+    const large = patches(noise, place, 17)
+    const fine = patches(noise, place, 2.4)
+    const toEdge = width.mul(0.5).sub(across.abs())
+    const row = along.div(0.3).floor()
+    const shifted = across.add(row.mod(2).mul(0.3)).add(50)
+    const one = chance(shifted.div(0.6).floor(), row, float(8))
+    const joints = lines(along, float(0.3), float(0.005)).max(
+      lines(shifted, float(0.6), float(0.005)),
+    )
+    const toStripe = along.div(7.2).fract().sub(0.5).abs().mul(7.2)
+    const band = smoothstep(0.17, 0.15, toEdge.sub(1.15).abs())
+      .max(smoothstep(0.17, 0.15, toStripe).mul(smoothstep(1, 1.02, toEdge)))
+      .mul(0.9)
+    return mix(color(GROUND_COLOURS.flagstone), color(GROUND_COLOURS.band), band)
+      .mul(one.mul(0.2).add(0.88))
+      .mul(large.r.mul(0.24).add(0.87))
+      .mul(fine.g.mul(0.14).add(0.93))
+      .mul(joints.mul(0.36).oneMinus())
+  })
+
+  /** Dark slabs beside the promenade, in line with the street. Below the houses on columns it gets darker. */
+  const slabs = Fn(() => {
+    const [away, along] = [detail.x, detail.y]
+    const place = positionWorld.xz
+    const spots = patches(noise, place, 7)
+    const row = away.div(0.4).floor()
+    const shifted = along.add(row.mod(2).mul(0.3))
+    const one = chance(shifted.div(0.6).floor(), row, float(5))
+    const joints = lines(away, float(0.4), float(0.007)).max(
+      lines(shifted, float(0.6), float(0.007)),
+    )
+    return surfaceColour
+      .mul(one.mul(0.2).add(0.88))
+      .mul(spots.r.mul(0.24).add(0.86))
+      .mul(joints.mul(0.4).oneMinus())
+  })
+
+  /** A steel rail with its groove, between two rows of smooth stones. */
+  const rail = Fn(() => {
+    const [across, along] = [detail.x, detail.y]
+    const pixel = fwidth(across).mul(0.75).max(0.002)
+    const inside = (from: number, to: number): Float =>
+      smoothstep(float(from).sub(pixel), float(from).add(pixel), across).mul(
+        smoothstep(float(to).add(pixel), float(to).sub(pixel), across),
+      ) as unknown as Float
+    const stone = color(GROUND_COLOURS.strip)
+      .mul(chance(along.div(0.8).floor(), across.sign(), float(6)).mul(0.16).add(0.86))
+      .mul(lines(along, float(0.8), float(0.007)).mul(0.4).oneMinus())
+      .mul(patches(noise, positionWorld.xz, 3).r.mul(0.24).add(0.84))
+    const steel = inside(-0.034, 0.034)
+    const groove = inside(0.034, 0.072)
+    const lip = inside(0.072, 0.09)
+    const view = normalize(cameraPosition.sub(positionWorld))
+    const mirror = view.y.oneMinus().pow(2).mul(0.55).add(0.12)
+    const polished = steel.max(lip.mul(0.5))
+    shine.assign(
+      skyColour(reflect(view.negate(), vec3(0, 1, 0)))
+        .mul(mirror)
+        .mul(polished)
+        .mul(0.5),
+    )
+    return mix(mix(stone, vec3(0.018), groove), surfaceColour, polished)
+  })
+
   /** Kerb stones of one metre, dirty at the foot where the street touches them. */
   const kerb = Fn(() => {
     const spots = patches(noise, positionWorld.xz, 3.1)
@@ -193,6 +328,15 @@ export function createGroundMaterial(
     If(isSurface('asphalt'), () => {
       result.assign(asphalt())
     })
+      .ElseIf(isSurface('setts'), () => {
+        result.assign(setts())
+      })
+      .ElseIf(isSurface('slabs'), () => {
+        result.assign(slabs())
+      })
+      .ElseIf(isSurface('rail'), () => {
+        result.assign(rail())
+      })
       .ElseIf(isSurface('pavement'), () => {
         result.assign(pavement())
       })
@@ -207,12 +351,11 @@ export function createGroundMaterial(
       })
       .ElseIf(isSurface('plaza'), () => {
         const spots = patches(noise, place, 21)
-        const joints = lines(place.x, float(0.6), float(0.012)).max(
-          lines(place.y, float(0.6), float(0.012)),
-        )
-        result.assign(
-          surfaceColour.mul(spots.r.mul(0.26).add(0.86)).mul(joints.mul(0.22).oneMinus()),
-        )
+        If(detail.z.greaterThan(0.1), () => {
+          result.assign(flagstones())
+        }).Else(() => {
+          result.assign(squares(spots.r))
+        })
       })
       .ElseIf(isSurface('pond'), () => {
         const view = normalize(cameraPosition.sub(positionWorld))

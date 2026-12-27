@@ -9,6 +9,8 @@ export const SURFACES = [
   'shanasheel',
   /** A wooden ceiling, seen from below. */
   'beams',
+  /** Plaster between dark iron beams, seen from below: the ceilings and balconies of Al-Rashid Street. */
+  'joists',
   'shop',
   'office',
   'industrial',
@@ -24,6 +26,14 @@ export const SURFACES = [
   'asphalt',
   'street',
   'dirt',
+  /** Small stones on a promenade with smooth strips along the kerbs, the slabs beside it, and tram rails. */
+  'setts',
+  'slabs',
+  'rail',
+  /** Shines by itself: lamps. */
+  'glow',
+  /** Polished metal that mirrors the sky. */
+  'metal',
 ] as const
 export type Surface = (typeof SURFACES)[number]
 export const surfaceCode = (surface: Surface): number => SURFACES.indexOf(surface)

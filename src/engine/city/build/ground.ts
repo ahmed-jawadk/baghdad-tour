@@ -44,6 +44,7 @@ export const onTileBorder = (value: number): boolean =>
 function surfaceOf({ kind }: RoadPiece): readonly [Surface, Rgb] {
   if (ROAD_RANK[kind] >= ROAD_RANK.tertiary) return ['asphalt', rgb(GROUND_COLOURS.asphalt)]
   if (kind === 'path' || kind === 'track') return ['dirt', rgb(GROUND_COLOURS.dirt)]
+  if (kind === 'promenade') return ['setts', rgb(GROUND_COLOURS.setts)]
   if (kind === 'pedestrian') return ['plaza', rgb(GROUND_COLOURS.paving)]
   return ['street', rgb(GROUND_COLOURS.street)]
 }
@@ -349,7 +350,9 @@ export function addRoads(
       const [first, last] = [stops[0], stops.at(-1)]
       if (!first || !last) continue
       // From far away, lane marks would only flicker.
-      const marks = around && surface === 'asphalt' && !road.link ? road.width : 0
+      // Lane marks, or stones that lie in line with the street.
+      const paved = surface === 'asphalt' || surface === 'setts' || surface === 'plaza'
+      const marks = around && paved && !road.link ? road.width : 0
       const strip = around && marks > 0 ? markJunctions(road, stops, around) : stops
       addStrip(mesh, strip, { half, lift, width: marks }, colour, surface)
       if (road.level > 0) continue
