@@ -1,6 +1,6 @@
 # Architecture
 
-Status: data pipeline and flat map (Phase 1), the 3D city with a free camera (Phase 2), the motorcycle (Phase 3), the facade kit (Phase 4a) and one finished street (Phase 4b) are built, the rest is planned. Versions are pinned in `package.json`.
+Status: data pipeline and flat map (Phase 1), the 3D city with a free camera (Phase 2), the motorcycle (Phase 3), the facade kit (Phase 4a), one finished street (Phase 4b) and the famous places (Phase 5) are built, the rest is planned. Versions are pinned in `package.json`.
 
 ## Stack
 
@@ -107,7 +107,7 @@ People, traffic and richer facades join the near ring in later phases.
 1. **Hand-traced areas** (Tahrir, old Rusafa): use the OSM outline.
 2. **Everywhere else:** a "plot maker" cuts each street block into plots facing the street. Detected shapes only guide size and density. See [map-data.md](research/map-data.md).
 3. **Facade kit:** reusable parts placed by rules. A fixed seed per building gives the same result on every visit.
-4. **Landmarks:** separate models that replace the generated building.
+4. **Landmarks:** separate models that replace the generated building. See below.
 
 ### The facade kit
 
@@ -142,6 +142,25 @@ A street gets this when the map says that people walk there and a tram runs on i
 | `build/props/cable-lamps.ts` | Lamps on cables, only where a house on both sides can hold them |
 
 All round things of a tile are one mesh with the material of the houses, so a finished street costs one or two more draw calls for each tile.
+
+### The famous places
+
+| File | Job |
+|---|---|
+| `data/reference/landmarks.json` | The list: which building, line or point on the map belongs to which place |
+| `data-pipeline/steps/landmarks.ts` | Finds their outlines, domes and minarets on the map, and writes `landmarks.json` into the world |
+| `src/content/landmarks.ts` | What the card says: name, creator, one sentence |
+| `src/engine/city/landmark-layer.ts` | Loads and shows them. They stay on screen up to 7 km, when the houses around them are only boxes |
+| `src/engine/city/landmarks/models/` | One file for each place |
+| `landmarks/kit/` | `Shaper` builds in simple directions (right, front, up). `Facade` cuts real openings into a wall. `parts.ts` has domes, minarets and honeycombs |
+| `landmarks/sculpt/` | Statues. `shapes.ts` describes soft shapes that melt into each other, and `skin.ts` puts a surface around them |
+| `look/ornament.ts` | Glazed tiles, carved brick, bronze and the face of a clock |
+
+- **No model files.** All models are code and are built by the workers in 2 to 170 ms, so they cost almost no download. Blender is not needed.
+- **Fine sculptures wait.** They take up to 0.7 s, so they are only made when you come close. Until then a simple version stands there.
+- **A flag in the tile** (`landmark`) says that a building has its own model. The detailed city leaves it out, but its neighbours still know that something stands there. The far city leaves it out as well.
+- **Solids** are what the motorcycle and the camera can't pass. Each model returns its own, and `npm run test:roads` checks that none of them stands in a street.
+- **A new place** needs four things: an entry in the list, a model, a text, and `npm run data:build -- --from tiles`. A test fails when one is missing.
 
 ## Performance budget (starting values, adjusted by measurement)
 

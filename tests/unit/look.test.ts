@@ -18,6 +18,7 @@ const building = (rings: number[][], kind: BuildingKind = 'house'): Building => 
   style: 'modern',
   height: 7,
   heightEstimated: true,
+  landmark: false,
   name: null,
   rings,
 })

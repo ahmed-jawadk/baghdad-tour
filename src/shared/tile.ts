@@ -9,7 +9,7 @@ export const TILE_SIZE = 256
 export const UNITS_PER_METRE = 20
 /** Heights need smaller steps of 5 mm. On a smooth ramp, 5 cm would be a bump. */
 const HEIGHT_UNITS = 200
-export const TILE_FORMAT_VERSION = 5
+export const TILE_FORMAT_VERSION = 6
 
 export const ROAD_KINDS = [
   'motorway',
@@ -98,6 +98,8 @@ export interface Building {
   readonly style: BuildingStyle
   readonly height: number
   readonly heightEstimated: boolean
+  /** A famous place with its own model. The detailed city leaves this one out. */
+  readonly landmark: boolean
   readonly name: PlaceName | null
   readonly rings: readonly Coordinates[]
 }
@@ -251,8 +253,9 @@ const bits = (...values: boolean[]): number =>
   values.reduce((sum, on, i) => sum + (on ? 2 ** i : 0), 0)
 /** Flags take the lower six bits of the byte that describes a road, and the kind of shops the upper two. */
 const ROAD_FLAGS = 64
-/** The source and the estimated height take the lower three bits of a building's byte, and its style the rest. */
+/** The source and the estimated height take the lower three bits of a building's byte, then come style and landmark. */
 const BUILDING_FLAGS = 8
+const LANDMARK_FLAG = 128
 const bit = (value: number, index: number): boolean => (value & (1 << index)) !== 0
 
 function pick<T>(list: readonly T[], index: number): T {
@@ -322,7 +325,8 @@ export function encodeTile(tile: Tile): Uint8Array<ArrayBuffer> {
     body.byte(
       BUILDING_SOURCES.indexOf(building.source) * 2 +
         (building.heightEstimated ? 1 : 0) +
-        BUILDING_STYLES.indexOf(building.style) * BUILDING_FLAGS,
+        BUILDING_STYLES.indexOf(building.style) * BUILDING_FLAGS +
+        (building.landmark ? LANDMARK_FLAG : 0),
     )
     body.unsigned(Math.round(building.height * 10))
     body.unsigned(nameIndex(building.name))
@@ -399,7 +403,8 @@ export function decodeTile(bytes: Uint8Array): Tile {
     return {
       kind,
       source: pick(BUILDING_SOURCES, (origin % BUILDING_FLAGS) >> 1),
-      style: pick(BUILDING_STYLES, Math.floor(origin / BUILDING_FLAGS)),
+      style: pick(BUILDING_STYLES, Math.floor((origin % LANDMARK_FLAG) / BUILDING_FLAGS)),
+      landmark: origin >= LANDMARK_FLAG,
       heightEstimated: (origin & 1) === 1,
       height: input.unsigned() / 10,
       name: readName(),

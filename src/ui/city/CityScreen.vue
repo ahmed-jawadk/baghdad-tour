@@ -17,6 +17,7 @@ import ViewSwitch from '@/ui/shared/ViewSwitch.vue'
 import ZoomButtons from '@/ui/shared/ZoomButtons.vue'
 import type { Spot } from '@/ui/shared/spot.ts'
 import CompassButton from './CompassButton.vue'
+import LandmarkCard from './LandmarkCard.vue'
 import NumbersPanel from './NumbersPanel.vue'
 import RoundButton from './RoundButton.vue'
 import SpeedDisplay from './SpeedDisplay.vue'
@@ -113,6 +114,7 @@ function goTo(place: StartingPlace): void {
         :municipalities="index?.districts.municipalities ?? []"
         @go="goTo"
       />
+      <LandmarkCard v-if="!menuOpen && arrived" :landmark="here?.landmark ?? null" />
       <NumbersPanel v-if="numbers" class="w-fit" :numbers="numbers" />
     </div>
 

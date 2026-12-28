@@ -1,0 +1,95 @@
+import { BoxWriter } from '@/engine/city/build/box-writer.ts'
+import { buffersOf, MeshWriter, type MeshData } from '@/engine/city/build/mesh-writer.ts'
+import { footprintsOf, type Footprints } from '@/engine/city/build/footprints.ts'
+import { ROAD_STRIDE, WALL_STRIDE, type RideData } from '@/engine/ride/ride-data.ts'
+import { buffersOfGrid, buildGrid } from '@/engine/ride/segment-grid.ts'
+import type { LandmarkSite } from '@/shared/landmarks.ts'
+import { at } from '@/shared/outline.ts'
+import type { ModelBuilder, Solid } from './model.ts'
+import { buildAbuHanifa, buildAdhamiyaClock } from './models/abu-hanifa.ts'
+import { buildBaghdadTower } from './models/baghdad-tower.ts'
+import { buildFreedom } from './models/freedom.ts'
+import { buildHaydarKhana } from './models/haydar-khana.ts'
+import { buildKadhimiya } from './models/kadhimiya.ts'
+import { buildKahramana } from './models/kahramana.ts'
+import { buildKhulafa } from './models/khulafa.ts'
+import { buildMurjan } from './models/murjan.ts'
+import { buildMustansiriya } from './models/mustansiriya.ts'
+import { buildMutanabbi, buildRusafi } from './models/poets.ts'
+import { buildQishla } from './models/qishla.ts'
+import { buildQishlaClock } from './models/qishla-clock.ts'
+import { buildShabandar } from './models/shabandar.ts'
+import { buildShaheed } from './models/shaheed.ts'
+
+/** Every place in data/reference/landmarks.json has its model here. */
+export const MODELS: Readonly<Record<string, ModelBuilder>> = {
+  freedom: buildFreedom,
+  'haydar-khana': buildHaydarKhana,
+  khulafa: buildKhulafa,
+  'baghdad-tower': buildBaghdadTower,
+  kahramana: buildKahramana,
+  mustansiriya: buildMustansiriya,
+  shabandar: buildShabandar,
+  shaheed: buildShaheed,
+  kadhimiya: buildKadhimiya,
+  'abu-hanifa': buildAbuHanifa,
+  'adhamiya-clock': buildAdhamiyaClock,
+  murjan: buildMurjan,
+  qishla: buildQishla,
+  'qishla-clock': buildQishlaClock,
+  mutanabbi: buildMutanabbi,
+  rusafi: buildRusafi,
+}
+
+/** One famous place, ready for the graphics card. */
+export interface LandmarkMeshes {
+  /** Where its corners are counted from, in world metres. */
+  readonly x: number
+  readonly y: number
+  readonly main: MeshData
+  /** See ModelParts: only one of these two is on screen. */
+  readonly near: MeshData | null
+  readonly far: MeshData | null
+  readonly signs: Float32Array<ArrayBuffer>
+  readonly footprints: Footprints
+  readonly ride: RideData
+}
+
+/** Metres from a wall that the motorcycle asks about. */
+const WALL_MARGIN = 1.2
+
+/** `fine` adds the detailed sculptures. Everything else is always there. */
+export function buildLandmark(site: LandmarkSite, fine: boolean): LandmarkMeshes {
+  const build = MODELS[site.id]
+  if (!build) throw new Error(`There is no model for ${site.id}`)
+  const [x, y] = [Math.round(site.x), Math.round(site.y)]
+  const writer = (): MeshWriter => new MeshWriter(x, y)
+  const parts = { main: writer(), near: writer(), far: writer(), signs: new BoxWriter(x, y), fine }
+  const solids = build(site, parts)
+  const finish = (mesh: MeshWriter): MeshData | null => (mesh.empty ? null : mesh.finish())
+  return {
+    ...{ x, y, main: parts.main.finish(), near: finish(parts.near), far: finish(parts.far) },
+    signs: parts.signs.finish(),
+    footprints: footprintsOf(solids.map(({ ring, top }) => ({ outline: ring, height: top }))),
+    ride: {
+      walls: buildGrid(solids.flatMap(wallsAround), WALL_STRIDE, () => WALL_MARGIN),
+      roads: buildGrid([], ROAD_STRIDE, () => 0),
+    },
+  }
+}
+
+const wallsAround = ({ ring, foot, top }: Solid): number[] =>
+  Array.from({ length: ring.length / 2 }, (_, i) => i * 2).flatMap((i) => [
+    ...[at(ring, i), at(ring, i + 1), at(ring, i + 2), at(ring, i + 3)],
+    ...[foot, top, foot, top],
+  ])
+
+export const buffersOfLandmark = (landmark: LandmarkMeshes): ArrayBuffer[] => [
+  ...[landmark.main, landmark.near, landmark.far].flatMap(buffersOf),
+  landmark.signs.buffer,
+  ...[landmark.footprints.heights, landmark.footprints.starts, landmark.footprints.points].map(
+    (list) => list.buffer,
+  ),
+  ...buffersOfGrid(landmark.ride.walls),
+  ...buffersOfGrid(landmark.ride.roads),
+]

@@ -20,6 +20,7 @@ const house = (x: number, y: number, more: Partial<Building> = {}): Building => 
   style: 'modern',
   height: 7.7,
   heightEstimated: true,
+  landmark: false,
   name: null,
   rings: [square(x, y, 12)],
   ...more,

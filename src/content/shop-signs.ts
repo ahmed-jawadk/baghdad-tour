@@ -82,6 +82,11 @@ const COPPER: readonly Sign[] = [
   { name: 'فوانيس بغداد', line: 'نحاسيات وتحف', hand: 'ruqaa', trade: 'copper' },
 ]
 
+/** Real signs of famous places, as they hang there today. */
+const PLACES: readonly Sign[] = [
+  { name: 'الشابندر', line: 'مقهى الشهداء', hand: 'ruqaa', trade: 'cafe' },
+]
+
 /** One or two short words for small square signs. */
 const MIXED_BADGES = [
   'موبايل',
@@ -99,8 +104,11 @@ const BOOK_BADGES = ['كتب', 'مكتبة', 'أدب']
 const COPPER_BADGES = ['نحاس', 'صفّار']
 
 /** The sign sheet holds these signs in this order. */
-export const SIGNS: readonly Sign[] = [...MIXED, ...BOOKS, ...COPPER]
+export const SIGNS: readonly Sign[] = [...MIXED, ...BOOKS, ...COPPER, ...PLACES]
 export const BADGES: readonly string[] = [...MIXED_BADGES, ...BOOK_BADGES, ...COPPER_BADGES]
+
+/** Number of the sign of مقهى الشابندر. */
+export const SHABANDAR_SIGN = MIXED.length + BOOKS.length + COPPER.length
 
 type Range = readonly [first: number, count: number]
 /** Where the pictures for each kind of street are in a list. */

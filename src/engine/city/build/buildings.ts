@@ -20,7 +20,6 @@ import { pickFrom, shade, WallFrame, type KitBoxes } from './kit/wall-frame.ts'
 import { addPorch, addYard } from './kit/yard.ts'
 import { frontAbove, wallsBehindColumns, type Arcade, type Lot } from './lots.ts'
 import { rgb, type Corner, type MeshWriter, type Rgb, type Surface } from './mesh-writer.ts'
-import { addFreedomMonument, isFreedomMonument } from './monuments.ts'
 import { wallsOf, type Wall } from './neighbours.ts'
 import { triangulate } from './polygon.ts'
 import { packShop, shopsAlong, type Shop } from './shops.ts'
@@ -71,10 +70,6 @@ export class BuildingBuilder {
     const rings = orient(building.rings)
     const outline = rings[0]
     if (!outline || outline.length < 6) return
-    if (isFreedomMonument(building)) {
-      addFreedomMonument(this.mesh, building)
-      return
-    }
     const { height, kind, style } = building
     const { roof, wall, random } = buildingLook(kind, style, outline)
     const seed = Math.min(0.999, random())

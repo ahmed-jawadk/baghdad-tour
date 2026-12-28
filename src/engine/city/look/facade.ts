@@ -20,6 +20,7 @@ import { ARCADE, FACADE } from '@/config/facade.ts'
 import { BRICK_WALL, PALE_BRICK_WALL, STONE_WALL } from '@/shared/building-look.ts'
 import { SHOP_PACKING } from '../build/shops.ts'
 import { brickwork, stonework } from './masonry.ts'
+import { agedBronze, carvedBrick, clockFace, glazedTiles } from './ornament.ts'
 import {
   chance,
   detail,
@@ -362,6 +363,18 @@ export function createFacadeMaterial(noise: Texture, goods: Texture): MeshLamber
         const sky = skyColour(reflect(view, normalWorld))
         shine.assign(sky.mul(surfaceColour).mul(0.55))
         result.assign(surfaceColour.mul(0.7))
+      })
+      .ElseIf(isSurface('tile'), () => {
+        result.assign(glazedTiles(noise))
+      })
+      .ElseIf(isSurface('carved'), () => {
+        result.assign(carvedBrick())
+      })
+      .ElseIf(isSurface('bronze'), () => {
+        result.assign(agedBronze(noise))
+      })
+      .ElseIf(isSurface('clock'), () => {
+        result.assign(clockFace())
       })
       .ElseIf(isSurface('shanasheel'), () => {
         result.assign(shanasheelWood(vec2(fwidth(detail.x), fwidth(detail.z))))

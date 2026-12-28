@@ -1,8 +1,8 @@
 # Progress
 
-**Current phase:** none is running. 4b, One final street, was approved by the owner on 2026-12-27 and merged into `main`.
+**Current phase:** 5, Landmarks. Finished on 2026-12-28, waiting for the owner's review on the branch `phase-5`.
 **Done:** Phase 0 (tag `phase-0`), then Phase 1, 2, 3, 4a and 4b (tags `phase-1-approved` to `phase-3-approved`, `phase-4a-approved` and `phase-4b-approved`). The tags have a longer name because branches are called `phase-1` and so on.
-**Next:** Phase 5, Landmarks. Don't start without approval.
+**Next:** Phase 6a, Traffic and tram. Don't start without approval.
 
 ## Decisions by the owner
 - Start at ساحة التحرير (Tahrir Square).
@@ -19,7 +19,7 @@
 - The map must look like the real city from above, clear and without technical details, sources or statistics.
 - The motorway bridge at 33.2379, 44.3752 is called جسر الوليد (`data/reference/local-names.json`).
 - Streets show the name that people say. The owner decides in `data/reference/spoken-names.json`.
-- Shop names are invented. Street names are real. Famous places get their real name in Phase 5.
+- Shop names are invented. Street names are real. Famous places have their real name, such as مقهى الشابندر.
 - Some houses in البتاوين have a shanasheel. The game keeps the official name السعدون there.
 - The game calls the Tahrir area الباب الشرقي, not حي الكيلاني.
 
@@ -38,7 +38,9 @@
 - The page crashed once on the built-in graphics chip with little free memory. Cause unknown, not seen again.
 - Draw calls reach 478 of 500 for short moments while the city loads. New things need to share the existing materials.
 - Which house has a shanasheel, a balcony or a garden is our guess, and so are the borders of the old quarters.
-- Blender is not installed. Needed by Phase 5.
+- The owner has to read the 16 place cards in `src/content/landmarks.ts` and check the estimates in `docs/research/landmark-models.md`: the minarets of الحيدر خانة and أبو حنيفة, where the statues look, and the direction of نصب الشهيد.
+- All other mosques are plain buildings, because we don't know their domes. The owner decides whether they may get simple ones.
+- Suggested for Phase 8: الجسر المعلق, القصر العباسي, إنقاذ الثقافة, شهريار وشهرزاد, تمثال السعدون, برج البنك المركزي, المتحف العراقي, ساحة الفردوس.
 - The S25 Ultra is not tested yet. `npm run phone` gives a secure address for it. Ask the owner for the numbers that `?measure` shows.
 - Names to decide: شارع خير الله طلفاح, its bridge, and سيوف القادسية.
 - May the motorcycle ride through streets that are closed to vehicles, such as Al-Mutanabbi Street?
@@ -57,3 +59,4 @@
 - 2026-12-26: Phase 4a approved and merged.
 - 2026-12-27: Phase 4b. شارع الرشيد as it is since its restoration, book tables on شارع المتنبي, shops that sell what their sign says, warmer shade. No overhead wires, because photos show that they are gone there. Measured without a second tab, the built-in graphics chip reaches 113 FPS.
 - 2026-12-27: Phase 4b approved and merged.
+- 2026-12-28: Phase 5. 16 famous places as their own models, written in code, so Blender was not needed. Domes and minarets stand exactly where the map has them. Place cards with the creator of every monument, only with facts from two sources.

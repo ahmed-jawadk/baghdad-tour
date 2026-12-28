@@ -15,6 +15,18 @@ Every outside asset is recorded here before it is used.
 | Font: Reem Kufi | [The Reem Kufi Project Authors](https://github.com/aliftype/reem-kufi) | SIL Open Font License 1.1 | Shop signs |
 | Font: Changa | [The Changa Project Authors](https://github.com/googlefonts/changa-vf) | SIL Open Font License 1.1 | Shop signs |
 
+## Monuments and their creators
+
+The game shows our own simplified versions and names the creator on the place card.
+
+| Monument | Creator |
+|---|---|
+| نصب الحرية | Jawad Saleem, sculptor, and Rifat Chadirji, architect |
+| نصب الشهيد | Ismail Fatah Al-Turk, sculptor, and Saman Kamal, architect |
+| تمثال الرصافي | Ismail Fatah Al-Turk, sculptor |
+| كهرمانة, تمثال المتنبي | Mohammed Ghani Hikmat, sculptor |
+| جامع الخلفاء (1960s) | Mohamed Makiya, architect |
+
 ## Looked at, not included
 
 | What | Author | Licence | Used for |
@@ -22,8 +34,8 @@ Every outside asset is recorded here before it is used.
 | [Tahrir Square from above, 2019](https://commons.wikimedia.org/wiki/File:Tahrir_Square_Saha_Eltahrer.jpg) | Laeth Esam | CC BY-SA 4.0 | Roof, wall, asphalt and tree colours |
 | [Freedom Monument, 2025](https://commons.wikimedia.org/wiki/File:1_Liberation_Square_01.jpg) | Ayat Jaryan | Public domain | Shape and stone colour, for Phase 5 |
 | [Tahrir Square, 1965 postcard](https://commons.wikimedia.org/wiki/File:%D8%B3%D8%A7%D8%AD%D8%A9_%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1_1965.jpg) | Unknown | Public domain | How the garden looked |
-
+| Photos of the 16 famous places | Listed in [landmark-models.md](docs/research/landmark-models.md) | Public domain, CC0, CC BY, CC BY-SA and GFDL | Shapes and proportions of the models of Phase 5 |
 | Photos of Al-Rashid Street since its restoration, its tram, and Al-Mutanabbi Street | Listed in [rashid-street.md](docs/research/rashid-street.md) | CC0, CC BY-SA, and press photos that were only looked at | The finished street of Phase 4b |
 | Photos of Al-Rashid Street, old alleys, Karrada and shop streets | Listed in [architecture.md](docs/research/architecture.md) | Public domain, CC0, CC BY and CC BY-SA | Shapes and proportions of the facade kit |
 
-All opened on 2026-12-26. The first three come from the [Arabic Wikipedia article](https://ar.wikipedia.org/wiki/%D8%B3%D8%A7%D8%AD%D8%A9_%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1_(%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF)). No outside models, textures, sounds or photos have been added to the game yet. Trees, leaves, facades, shanasheel, columns, gates, shop signs, shop interiors, paving, tram rails, lamps, planters, café chairs, tea stands, books, water, sky, the motorcycle, its rider and the engine sound are made by our own code. The motorcycle is our own design and shows no brand.
+All opened on 2026-12-26 and 2026-12-27. The first three come from the [Arabic Wikipedia article](https://ar.wikipedia.org/wiki/%D8%B3%D8%A7%D8%AD%D8%A9_%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1_(%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF)). No outside models, textures, sounds or photos have been added to the game yet. Trees, leaves, facades, shanasheel, columns, gates, shop signs, shop interiors, paving, tram rails, lamps, planters, café chairs, tea stands, books, water, sky, the motorcycle, its rider, the engine sound and all 16 famous places with their statues are made by our own code. The motorcycle is our own design and shows no brand.

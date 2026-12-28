@@ -1,0 +1,23 @@
+{
+  "about": "Places that have their own model in src/engine/city/landmarks/models. 'buildings' are names on OpenStreetMap, 'ways' and 'points' are its ids, 'clear' is a circle in metres that the model fills and where nothing else may stand, and 'at' is a longitude and latitude inside a building without a name. The build takes their exact outline and position from the map, and also every dome and minaret that is mapped on them.",
+  "accessed": "2026-12-27",
+  "source": "https://www.openstreetmap.org/way/ or /node/ + id",
+  "landmarks": [
+    { "id": "freedom", "buildings": ["نصب الحرية"] },
+    { "id": "haydar-khana", "buildings": ["جامع الحيدر خانة"], "ways": [928853939] },
+    { "id": "qishla", "buildings": ["مبنى القشلة"] },
+    { "id": "qishla-clock", "buildings": ["ساعة القشلة"] },
+    { "id": "shabandar", "buildings": ["مقهى الشابندر"] },
+    { "id": "mustansiriya", "buildings": ["المدرسة المستنصرية"] },
+    { "id": "khulafa", "buildings": ["جامع الخلفاء"], "ways": [949437744, 1169398138] },
+    { "id": "murjan", "buildings": ["خان مرجان الاثري"] },
+    { "id": "mutanabbi", "points": [4425781030], "clear": 3 },
+    { "id": "rusafi", "ways": [936428753], "clear": 5 },
+    { "id": "kahramana", "ways": [932198933], "clear": 8.5 },
+    { "id": "shaheed", "ways": [1089391780], "clear": 96 },
+    { "id": "baghdad-tower", "buildings": ["برج بغداد"] },
+    { "id": "kadhimiya", "ways": [1058585283, 1058585277, 1058585308, 1058585307], "at": [[44.337494, 33.380658]] },
+    { "id": "abu-hanifa", "buildings": ["جامع أبو حنيفة النعمان"] },
+    { "id": "adhamiya-clock", "buildings": ["ساعة الأعظمية"] }
+  ]
+}

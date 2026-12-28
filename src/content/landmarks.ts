@@ -1,0 +1,145 @@
+import type { PlaceName } from '@/shared/tile.ts'
+
+/** What the game says about a famous place. */
+export interface LandmarkText {
+  readonly name: PlaceName
+  /** Who made it, for works of artists and architects whose names are known. */
+  readonly by?: PlaceName
+  readonly about: PlaceName
+}
+
+/**
+ * One name, one creator and one sentence for every place in data/reference/landmarks.json.
+ *
+ * Every fact here has at least two sources, listed in docs/research/landmarks.md. Where sources disagree, the card
+ * leaves the detail out. The owner reads all Arabic texts before they are published.
+ */
+export const LANDMARK_TEXTS: Readonly<Record<string, LandmarkText>> = {
+  freedom: {
+    name: { ar: 'نصب الحرية', en: 'Freedom Monument' },
+    by: {
+      ar: 'النحات جواد سليم والمعماري رفعة الجادرجي، 1961',
+      en: 'Sculptor Jawad Saleem and architect Rifat Chadirji, 1961',
+    },
+    about: {
+      ar: 'أربع عشرة مجموعة من البرونز على جدار طوله خمسون متراً.',
+      en: 'Fourteen groups of bronze on a wall that is fifty metres long.',
+    },
+  },
+  'haydar-khana': {
+    name: { ar: 'جامع الحيدر خانة', en: 'Haydar Khana Mosque' },
+    about: {
+      ar: 'بناه والي بغداد داود باشا في القرن التاسع عشر.',
+      en: 'Built by Dawud Pasha, governor of Baghdad, in the 19th century.',
+    },
+  },
+  qishla: {
+    name: { ar: 'القشلة', en: 'Al-Qishla' },
+    about: {
+      ar: 'ثكنة العثمانيين ومقر حكمهم على دجلة. بدأها نامق باشا وأكملها مدحت باشا.',
+      en: 'Ottoman barracks and seat of government on the Tigris, begun by Namık Pasha and finished by Midhat Pasha.',
+    },
+  },
+  'qishla-clock': {
+    name: { ar: 'ساعة القشلة', en: 'Al-Qishla Clock Tower' },
+    about: {
+      ar: 'كانت توقظ الجنود لتدريب الصباح.',
+      en: 'It once woke the soldiers for their morning training.',
+    },
+  },
+  shabandar: {
+    name: { ar: 'مقهى الشابندر', en: 'Shabandar Café' },
+    about: {
+      ar: 'مقهى الكتّاب والقرّاء منذ عام 1917، في مبنى كان مطبعة.',
+      en: 'A café of writers and readers since 1917, in a building that was a printing press.',
+    },
+  },
+  mustansiriya: {
+    name: { ar: 'المدرسة المستنصرية', en: 'Al-Mustansiriya Madrasa' },
+    about: {
+      ar: 'مدرسة بناها الخليفة العباسي المستنصر بالله في القرن الثالث عشر.',
+      en: 'A college built by the Abbasid caliph Al-Mustansir in the 13th century.',
+    },
+  },
+  khulafa: {
+    name: { ar: 'جامع الخلفاء ومنارة سوق الغزل', en: 'Al-Khulafa Mosque and minaret' },
+    by: {
+      ar: 'الجامع الجديد للمعماري محمد مكية',
+      en: 'New mosque by the architect Mohamed Makiya',
+    },
+    about: {
+      ar: 'المنارة من القرن الثالث عشر، والجامع الجديد من ستينيات القرن العشرين.',
+      en: 'The minaret is from the 13th century, and the new mosque from the 1960s.',
+    },
+  },
+  murjan: {
+    name: { ar: 'خان مرجان', en: 'Khan Murjan' },
+    about: {
+      ar: 'خان للتجار بناه أمين الدين مرجان في القرن الرابع عشر، وسقفه عقود ضخمة من الطابوق.',
+      en: 'An inn for merchants, built by Amin al-Din Murjan in the 14th century below great arches of brick.',
+    },
+  },
+  mutanabbi: {
+    name: { ar: 'تمثال المتنبي', en: 'Statue of Al-Mutanabbi' },
+    by: { ar: 'النحات محمد غني حكمت', en: 'Sculptor Mohammed Ghani Hikmat' },
+    about: {
+      ar: 'الشاعر أبو الطيب المتنبي عند نهاية شارعه، على ضفة دجلة.',
+      en: 'The poet at the end of his street, on the bank of the Tigris.',
+    },
+  },
+  rusafi: {
+    name: { ar: 'تمثال الرصافي', en: 'Statue of Al-Rusafi' },
+    by: { ar: 'النحات إسماعيل فتاح الترك', en: 'Sculptor Ismail Fatah Al-Turk' },
+    about: {
+      ar: 'الشاعر معروف الرصافي في الساحة التي تحمل اسمه.',
+      en: 'The poet Maruf Al-Rusafi, in the square that has his name.',
+    },
+  },
+  kahramana: {
+    name: { ar: 'كهرمانة', en: 'Kahramana' },
+    by: { ar: 'النحات محمد غني حكمت، 1971', en: 'Sculptor Mohammed Ghani Hikmat, 1971' },
+    about: {
+      ar: 'تصبّ الزيت على جرار اللصوص الأربعين، كما في حكاية علي بابا.',
+      en: 'She pours oil on the jars of the forty thieves, as in the story of Ali Baba.',
+    },
+  },
+  shaheed: {
+    name: { ar: 'نصب الشهيد', en: 'Al-Shaheed Monument' },
+    by: {
+      ar: 'النحات إسماعيل فتاح الترك والمعماري سامان كمال، 1983',
+      en: 'Sculptor Ismail Fatah Al-Turk and architect Saman Kamal, 1983',
+    },
+    about: {
+      ar: 'قبة فيروزية بارتفاع أربعين متراً، انشقّت نصفين.',
+      en: 'A turquoise dome, forty metres high and split in two.',
+    },
+  },
+  'baghdad-tower': {
+    name: { ar: 'برج بغداد', en: 'Baghdad Tower' },
+    about: {
+      ar: 'برج الاتصالات في المأمون، افتُتح عام 1994 ويزيد ارتفاعه على مئتي متر.',
+      en: 'The communications tower of Al-Mamoun, opened in 1994 and more than two hundred metres high.',
+    },
+  },
+  kadhimiya: {
+    name: { ar: 'العتبة الكاظمية', en: 'Al-Kadhimiya Shrine' },
+    about: {
+      ar: 'مرقد الإمامين موسى الكاظم ومحمد الجواد.',
+      en: 'The resting place of the Imams Musa al-Kadhim and Muhammad al-Jawad.',
+    },
+  },
+  'abu-hanifa': {
+    name: { ar: 'جامع الإمام الأعظم أبي حنيفة', en: 'Abu Hanifa Mosque' },
+    about: {
+      ar: 'جامع الأعظمية، وفيه مرقد الإمام أبي حنيفة النعمان.',
+      en: 'The mosque of Al-Adhamiyah, with the resting place of Imam Abu Hanifa.',
+    },
+  },
+  'adhamiya-clock': {
+    name: { ar: 'ساعة الأعظمية', en: 'Al-Adhamiyah Clock Tower' },
+    about: {
+      ar: 'برج الساعة أمام جامع الإمام الأعظم.',
+      en: 'The clock tower in front of the Abu Hanifa Mosque.',
+    },
+  },
+}

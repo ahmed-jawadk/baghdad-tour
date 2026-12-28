@@ -10,15 +10,29 @@ import {
 import { buffersOf } from '@/engine/city/build/mesh-writer.ts'
 import { buildFarStreets } from '@/engine/ride/ride-data.ts'
 import { buffersOfGrid, type SegmentGrid } from '@/engine/ride/segment-grid.ts'
+import {
+  buffersOfLandmark,
+  buildLandmark,
+  type LandmarkMeshes,
+} from '@/engine/city/landmarks/build-landmark.ts'
 import { decodeFar } from '@/shared/far.ts'
+import type { LandmarkSite } from '@/shared/landmarks.ts'
 import { decodeTile } from '@/shared/tile.ts'
 import { download, messageOf } from './unpack.ts'
 
-export interface CityRequest {
-  readonly kind: 'tile' | 'far' | 'overview' | 'cover'
-  readonly key: string
-  readonly url: string
-}
+export type CityRequest =
+  | {
+      readonly kind: 'tile' | 'far' | 'overview' | 'cover'
+      readonly key: string
+      readonly url: string
+    }
+  /** A famous place needs no file, because its model is written in code. */
+  | {
+      readonly kind: 'landmark'
+      readonly key: string
+      readonly site: LandmarkSite
+      readonly fine: boolean
+    }
 
 export type CityResponse =
   | { readonly kind: 'tile'; readonly key: string; readonly tile: TileMeshes }
@@ -29,12 +43,18 @@ export type CityResponse =
       readonly overview: OverviewMeshes
       readonly streets: SegmentGrid
     }
+  | { readonly kind: 'landmark'; readonly key: string; readonly landmark: LandmarkMeshes }
   | { readonly kind: 'cover'; readonly key: string; readonly cover: Uint8Array<ArrayBuffer> }
   | { readonly kind: 'error'; readonly key: string; readonly error: string }
 
-async function answer({ kind, key, url }: CityRequest): Promise<[CityResponse, ArrayBuffer[]]> {
+async function answer(request: CityRequest): Promise<[CityResponse, ArrayBuffer[]]> {
+  const { kind, key } = request
   try {
-    const bytes = await download(url)
+    if (request.kind === 'landmark') {
+      const landmark = buildLandmark(request.site, request.fine)
+      return [{ kind: 'landmark', key, landmark }, buffersOfLandmark(landmark)]
+    }
+    const bytes = await download(request.url)
     if (kind === 'cover') return [{ kind, key, cover: bytes }, [bytes.buffer]]
     if (kind === 'far') {
       const boxes = buildFar(decodeFar(bytes))
@@ -54,7 +74,7 @@ async function answer({ kind, key, url }: CityRequest): Promise<[CityResponse, A
       ]
     }
     const tile = buildTile(decodeTile(bytes))
-    return [{ kind, key, tile }, buffersOfTile(tile)]
+    return [{ kind: 'tile', key, tile }, buffersOfTile(tile)]
   } catch (error) {
     return [{ kind: 'error', key, error: messageOf(error) }, []]
   }

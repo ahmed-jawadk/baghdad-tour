@@ -18,6 +18,7 @@ import {
   type ShopStreet,
   type Tile,
 } from '../../src/shared/tile.ts'
+import type { LandmarkSite } from '../../src/shared/landmarks.ts'
 import { buildingLook } from '../../src/shared/building-look.ts'
 import {
   boxAround,
@@ -38,6 +39,7 @@ import { estimateHeight } from '../lib/heights.ts'
 import { log } from '../lib/log.ts'
 import { seededRandom, seedFromPosition } from '../../src/shared/random.ts'
 import { readRaisedRoads } from './elevation.ts'
+import { readLandmarks } from './landmarks.ts'
 import { readPavements } from './pavements.ts'
 import { readDistricts, readStartingPlaces } from './places.ts'
 
@@ -81,6 +83,7 @@ interface BuildingRow {
   readonly municipality: string | null
   /** The outline of a whole walled site, drawn as if it were one building. */
   readonly compound: boolean
+  readonly landmark: boolean
   readonly shape: string
 }
 
@@ -131,6 +134,7 @@ function toOuterWall(row: BuildingRow): Building {
     style: 'modern',
     height: SITE_WALL.height,
     heightEstimated: true,
+    landmark: false,
     name: null,
     rings: [outline, inset(outline, SITE_WALL.thickness)],
   }
@@ -149,6 +153,7 @@ function toBuilding(row: BuildingRow): Building {
     source: row.source,
     style: row.style,
     heightEstimated: !known,
+    landmark: row.landmark,
     rings,
     height: known
       ? Math.max(LOWEST, row.height as number)
@@ -160,9 +165,31 @@ function toBuilding(row: BuildingRow): Building {
           municipality: row.municipality,
           chance,
         }),
-    name: NAMED_KINDS.includes(kind) ? nameOf(row) : null,
+    name: row.landmark || NAMED_KINDS.includes(kind) ? nameOf(row) : null,
   }
 }
+
+/** A statue or a platform is no building on the map. A round one takes its place, so that no tree grows there. */
+function standIn({ x, y, clear }: LandmarkSite): Building {
+  const sides = clear > 20 ? 40 : 12
+  const ring = Array.from({ length: sides }, (_, i) => {
+    const angle = (i / sides) * Math.PI * 2
+    return [x + Math.cos(angle) * clear, y + Math.sin(angle) * clear]
+  }).flat()
+  return {
+    ...{ kind: 'monument', source: 'traced', style: 'modern', height: LOWEST },
+    ...{ heightEstimated: false, landmark: true, name: null, rings: [ring] },
+  }
+}
+
+const reachesTile = (
+  { x, y, clear }: LandmarkSite,
+  { tx, ty }: { readonly tx: number; readonly ty: number },
+): boolean =>
+  x + clear > tx * TILE_SIZE &&
+  x - clear < (tx + 1) * TILE_SIZE &&
+  y + clear > ty * TILE_SIZE &&
+  y - clear < (ty + 1) * TILE_SIZE
 
 const NEIGHBOURS = [-1, 0, 1].flatMap((dx) =>
   [-1, 0, 1].flatMap((dy) => (dx || dy ? [[dx, dy] as const] : [])),
@@ -264,6 +291,11 @@ export async function tiles(db: Database): Promise<void> {
   await db.run(`CREATE OR REPLACE TEMP TABLE below_bridges AS SELECT DISTINCT b.id FROM buildings b
     JOIN (SELECT ST_Buffer(g, width / 2 + 0.6, 2) AS g FROM roads WHERE level > 0 OR id IN (${[...raised].flatMap(([id, { heights }]) => (heights.some((h) => h > 0.8) ? [id] : [])).join(', ')})) r
       ON ST_Intersects(b.g, r.g) WHERE b.source <> 'traced'`)
+  const landmarks = await readLandmarks(db)
+  for (const site of landmarks)
+    if (site.clear > 0)
+      for (const tile of city.values())
+        if (reachesTile(site, tile)) tile.buildings.push(standIn(site))
   const columns = grid.map((t) => t.tx)
   const files = new Map<string, Buffer>()
   const fabric = new FabricGrid(grid)
@@ -274,7 +306,7 @@ export async function tiles(db: Database): Promise<void> {
     const rows = await db.all<BuildingRow>(`SELECT * FROM (
         SELECT floor(ST_X(ST_Centroid(b.g)) / ${TILE_SIZE})::INT AS tx, floor(ST_Y(ST_Centroid(b.g)) / ${TILE_SIZE})::INT AS ty, b.id,
           b.source, b.kind, t.style, b.ar, b.en, b.height, f.area, f.main_road, f.military, f.municipality, ST_AsGeoJSON(b.g) AS shape,
-          b.id IN (SELECT id FROM compounds) AS compound
+          b.id IN (SELECT id FROM compounds) AS compound, b.id IN (SELECT id FROM landmark_buildings) AS landmark
         FROM buildings b JOIN building_facts f USING (id) JOIN building_style t USING (id) WHERE ST_GeometryType(b.g) = 'POLYGON' AND b.id NOT IN (SELECT id FROM below_bridges))
       WHERE tx >= ${from} AND tx < ${from + COLUMNS_AT_ONCE} ORDER BY id`)
     for (const row of rows) {
@@ -283,7 +315,9 @@ export async function tiles(db: Database): Promise<void> {
       if (!tile) continue
       tile.buildings.push(building)
       fabric.add(building)
-      if (row.area >= SMALLEST_FAR && !row.compound) far.add(row.tx, row.ty, building)
+      // A landmark keeps its own model from any distance.
+      if (row.area >= SMALLEST_FAR && !row.compound && !row.landmark)
+        far.add(row.tx, row.ty, building)
     }
     for (const [key, tile] of city) {
       if (tile.tx < from || tile.tx >= from + COLUMNS_AT_ONCE) continue
@@ -297,6 +331,7 @@ export async function tiles(db: Database): Promise<void> {
   files.set('overview.bin', gzipSync(encodeTile(await readOverview(db, raised)), { level: 9 }))
   files.set('fabric.bin', gzipSync(fabric.bytes(), { level: 9 }))
   files.set('districts.json', Buffer.from(JSON.stringify(await readDistricts(db))))
+  files.set('landmarks.json', Buffer.from(JSON.stringify(landmarks)))
   files.set('places.json', Buffer.from(JSON.stringify(await readStartingPlaces(db))))
   for (const [name, bytes] of [...files].sort(([a], [b]) => (a < b ? -1 : 1)))
     hash.update(name).update(bytes)
@@ -326,7 +361,13 @@ export async function tiles(db: Database): Promise<void> {
       `wrote ${sizes.length} ${folder}: ${(total / 1e6).toFixed(2)} MB, largest ${(Math.max(...sizes) / 1000).toFixed(1)} KB`,
     )
   }
-  for (const name of ['overview.bin', 'fabric.bin', 'districts.json', 'places.json'])
+  for (const name of [
+    'overview.bin',
+    'fabric.bin',
+    'districts.json',
+    'landmarks.json',
+    'places.json',
+  ])
     log(`  ${name}: ${((files.get(name)?.length ?? 0) / 1000).toFixed(0)} KB`)
 }
 
