@@ -1,11 +1,12 @@
 import type { Object3D, PerspectiveCamera, Vector3 } from 'three/webgpu'
 import { LOAD_AHEAD, STEP } from '@/config/ride.ts'
 import { ChaseCamera } from './chase-camera.ts'
-import { EngineSound } from './engine-sound.ts'
+import { EngineSound, type SoundOutlet } from './engine-sound.ts'
 import { BikeModel } from './model/bike-model.ts'
 import { blend, Motorcycle, standing, type BikeState, type Controls } from './motorcycle.ts'
 import { RiderInput } from './rider-input.ts'
-import type { CityTerrain, RoadSpot } from './terrain.ts'
+import { BusyTerrain } from './busy-terrain.ts'
+import type { CityTerrain, RoadSpot, Touch } from './terrain.ts'
 
 /** After a long pause, such as another browser tab, time must not run after itself. */
 const MOST_STEPS = 6
@@ -20,6 +21,7 @@ export interface RideNumbers {
 export class Ride {
   readonly model = new BikeModel()
   private readonly terrain: CityTerrain
+  private readonly busy: BusyTerrain
   private readonly input: RiderInput
   private readonly chase = new ChaseCamera()
   private readonly sound = new EngineSound()
@@ -28,8 +30,15 @@ export class Ride {
   private shown: BikeState = this.before
   private rest = 0
 
-  constructor(options: { parent: Object3D; terrain: CityTerrain; onLeave: () => void }) {
+  constructor(options: {
+    parent: Object3D
+    terrain: CityTerrain
+    /** Who drives where the bike wants to be. */
+    meet: (x: number, y: number, radius: number, low: number, high: number) => Touch | null
+    onLeave: () => void
+  }) {
     this.terrain = options.terrain
+    this.busy = new BusyTerrain(options.terrain, options.meet)
     this.model.addTo(options.parent)
     this.input = new RiderInput({ rescue: () => this.rescue(), leave: options.onLeave })
   }
@@ -63,6 +72,11 @@ export class Ride {
     const { x, y, heading, speed } = this.shown
     const metres = 40 + Math.max(0, speed) * LOAD_AHEAD
     return { x: x + Math.sin(heading) * metres, y: y + Math.cos(heading) * metres }
+  }
+
+  /** Sounds of others go through the same loudspeaker. */
+  get outlet(): SoundOutlet {
+    return this.sound.outlet
   }
 
   set mute(on: boolean) {
@@ -142,7 +156,7 @@ export class Ride {
   private place({ x, y, up, heading }: RoadSpot): void {
     const { height } = this.terrain.footing(x, y, up)
     this.before = this.shown = standing(x, y, height, heading)
-    this.bike = new Motorcycle(this.terrain, this.shown)
+    this.bike = new Motorcycle(this.busy, this.shown)
     this.rest = 0
   }
 }

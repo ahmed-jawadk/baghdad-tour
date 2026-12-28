@@ -1,6 +1,6 @@
 # Architecture
 
-Status: data pipeline and flat map (Phase 1), the 3D city with a free camera (Phase 2), the motorcycle (Phase 3), the facade kit (Phase 4a), one finished street (Phase 4b) and the famous places (Phase 5) are built, the rest is planned. Versions are pinned in `package.json`.
+Status: data pipeline and flat map (Phase 1), the 3D city with a free camera (Phase 2), the motorcycle (Phase 3), the facade kit (Phase 4a), one finished street (Phase 4b), the famous places (Phase 5) and the traffic (Phase 6a) are built, the rest is planned. Versions are pinned in `package.json`.
 
 ## Stack
 
@@ -50,11 +50,12 @@ A **tile** is a square piece of the city that loads on its own.
 
 | Ring | Distance on a laptop, on a phone | Content |
 |---|---|---|
+| Traffic | up to 310 m, 200 m | Vehicles, their drivers and their shadows |
 | Near | up to 1.3 km, 750 m | Walls with windows, roofs, balconies, water tanks, trees, roads, pavements, bridges, underpasses |
 | Far | up to 7 km, 3.6 km | Every building as one box, main roads, river, parks. Far squares leave out small buildings |
 | Horizon | everything | One plain, coloured by how built up the city is, in dusty air |
 
-People, traffic and richer facades join the near ring in later phases.
+People join the traffic ring in Phase 6b.
 
 - Near tiles are 256 m wide. Far tiles are about 2 km.
 - A tile holds compact data (outlines, heights, kind), not finished 3D models. Workers build the geometry in 10 to 30 ms per tile, so downloads stay small.
@@ -101,6 +102,37 @@ People, traffic and richer facades join the near ring in later phases.
 - **The bike's shadow** has its own small shadow picture, drawn every time. All other shadows stand still.
 - **The bike is drawn before the lids** above underpasses, otherwise its lower half disappears behind them.
 - **The sound device is opened while the city loads.** It stops the picture for 0.2 s.
+
+## How the traffic works (`src/engine/traffic/`)
+
+Everybody drives along their own line, as if on rails, and only decides how fast and how far to the side. That never falls over, costs little, and is easy to test without a graphics card.
+
+| File | Job |
+|---|---|
+| `data-pipeline/steps/signals.ts` | Finds the traffic lights on the map and groups them into crossings |
+| `road-links.ts` | Runs in the worker. Cuts the streets of a tile into **links**, from junction to junction |
+| `road-net.ts` | Joins the links of all tiles. Streets that meet have a point in exactly the same place, so its position is its name |
+| `route.ts` | Which way next, and which lane. Iraq drives on the right |
+| `path.ts` | The line itself. Corners become curves, and every curve knows how fast you can take it |
+| `senses.ts` | Looks along the way ahead and finds the first thing that is in the way: a vehicle, the tram or you |
+| `right-of-way.ts` | Junctions and traffic lights. Two ways that cross are never used at the same time |
+| `vehicle.ts` | One driver: keeps a distance, brakes, drives around slow ones, uses the horn |
+| `pose.ts` | How a vehicle stands on its line: both axles follow it, so a long bus cuts the corner like a real one |
+| `traffic.ts` | Fills the streets around you and takes away who is too far. Also what you bump into |
+| `tram.ts` | ترام الرشيد. It has a cab at both ends and never turns around |
+| `fleet.ts`, `fleet-look.ts` | Draws everybody with one material |
+| `models/` | One function for each vehicle, and `person.ts` for the people in them |
+| `traffic-sound.ts` | The four closest engines, horns and the bell of the tram |
+
+- **Numbers to play with** are in `src/config/traffic.ts`: who drives on which street, how many, how fast, how patient. Colours are in `src/config/vehicle-colours.ts`.
+- **Instancing:** the graphics card gets one tuk-tuk and a list of 40 places, and draws all of them in one go. It also turns the wheels and moves the legs. So 160 vehicles cost about 30 draw calls.
+- **Two versions of each model.** Beside you the fine one, further away one with a tenth of the triangles. Both come from the same function.
+- **Legs** are drawn in four moments of one step. From these the graphics card works out every moment between them.
+- **Moving shadows** have their own shadow picture, drawn every time. All other shadows stand still. Never use `standsStill()` for something that moves: its shadow stays where it was first.
+- **Junctions that lie close together** count as one. A driver enters the first one only when the next ones are free too, otherwise the city jams.
+- **One decision at amber.** A driver who thinks again in every step ends up on the junction.
+- **Both directions of a main street** often lie closer together on the map than they are wide. `roomLeft` gives each of them half of the room.
+- **Your motorcycle** asks `BusyTerrain`, which asks the walls of the city and then the vehicles.
 
 ## Buildings
 
@@ -174,4 +206,4 @@ The reference site averaged 117 FPS on this laptop but was still loading at 27 s
 
 ## Checks on every phase
 
-Unit tests, browser tests on desktop and phone size with WebGPU and WebGL 2, `npm run measure` (a first visit at 20 Mbps and a flight over the city: FPS, draw calls, memory, download size), `npm run measure:ride` (time until you ride, and FPS while riding) and `npm run test:roads` (rides along every bridge and underpass and a sample of streets, without graphics, and lists where something blocks the way. It also checks that the rider stays calm on Al-Jumhuriya Bridge and in the Tahrir underpass: less than 0.6 g up and down, less than 14° per second of nodding).
+Unit tests, browser tests on desktop and phone size with WebGPU and WebGL 2, `npm run measure` (a first visit at 20 Mbps and a flight over the city: FPS, draw calls, memory, download size), `npm run measure:ride` (time until you ride, and FPS while riding) and `npm run test:roads` (rides along every bridge and underpass and a sample of streets, without graphics, and lists where something blocks the way. It lets traffic drive for a minute at four places and counts who touches, who is stuck and who drives at red. It also checks that the rider stays calm on Al-Jumhuriya Bridge and in the Tahrir underpass: less than 0.6 g up and down, less than 14° per second of nodding).

@@ -1,12 +1,13 @@
 import { TILE_FORMAT_VERSION, tileKey } from '@/shared/tile.ts'
 import type { LandmarkSite } from '@/shared/landmarks.ts'
-import type { Districts, Manifest, StartingPlace } from '@/shared/world.ts'
+import type { Districts, Manifest, StartingPlace, TrafficSignal } from '@/shared/world.ts'
 
 export interface CityIndex {
   readonly manifest: Manifest
   readonly districts: Districts
   readonly places: readonly StartingPlace[]
   readonly landmarks: readonly LandmarkSite[]
+  readonly signals: readonly TrafficSignal[]
 }
 
 /** Knows which files the city has and where they are. */
@@ -17,7 +18,7 @@ export interface CityFiles {
   readonly chunks: ReadonlySet<string>
   /** Full address of a file inside the folder of this build. Workers need it, because they have no page address. */
   url(name: string): string
-  names(): Promise<Pick<CityIndex, 'districts' | 'places' | 'landmarks'>>
+  names(): Promise<Omit<CityIndex, 'manifest'>>
 }
 
 async function json<T>(url: string, cache: RequestCache = 'default'): Promise<T> {
@@ -45,12 +46,13 @@ export async function openCity(root: string): Promise<CityFiles> {
     ),
     url,
     names: async () => {
-      const [districts, places, landmarks] = await Promise.all([
+      const [districts, places, landmarks, signals] = await Promise.all([
         json<Districts>(url('districts.json')),
         json<StartingPlace[]>(url('places.json')),
         json<LandmarkSite[]>(url('landmarks.json')),
+        json<TrafficSignal[]>(url('signals.json')),
       ])
-      return { districts, places, landmarks }
+      return { districts, places, landmarks, signals }
     },
   }
 }

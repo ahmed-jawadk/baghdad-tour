@@ -20,6 +20,7 @@ import {
   type Districts,
   type Manifest,
   type StartingPlace,
+  type TrafficSignal,
 } from '../src/shared/world.ts'
 import { FILES } from './config.ts'
 import { HIDDEN_NAME } from './lib/names.ts'
@@ -353,6 +354,14 @@ check(
   homeless.length === 0,
   `the detailed city leaves room for all of them${homeless.length ? `, but not for ${homeless.map((l) => l.id).join(', ')}` : ''}`,
 )
+
+// 11. Every traffic light stands on a street for vehicles.
+const signals = JSON.parse(readFileSync(`${folder}signals.json`, 'utf8')) as TrafficSignal[]
+const astray = signals.filter(
+  ({ x, y }) => !nearbyRoads(x, y, 1).some((r) => r.level === 0 && r.kind !== 'path'),
+)
+check(signals.length >= 80, `${signals.length} traffic lights`)
+check(astray.length === 0, `${astray.length} of them stand beside the street`)
 
 const failed = results.filter((r) => !r.ok)
 results.forEach((r) => console.log(`${r.ok ? '  ok ' : 'FAIL '} ${r.text}`))

@@ -57,6 +57,7 @@ export class TileLayer {
   private readonly mask: TileMask
   private readonly quality: Quality
   private readonly onChange: () => void
+  private readonly onTile: (key: string, tile: TileMeshes | null) => void
 
   constructor(options: {
     parent: Object3D
@@ -66,6 +67,8 @@ export class TileLayer {
     mask: TileMask
     quality: Quality
     onChange: () => void
+    /** A tile is on screen now, or gone when it is null. */
+    onTile: (key: string, tile: TileMeshes | null) => void
   }) {
     this.parent = options.parent
     this.files = options.files
@@ -74,6 +77,7 @@ export class TileLayer {
     this.mask = options.mask
     this.quality = options.quality
     this.onChange = options.onChange
+    this.onTile = options.onTile
   }
 
   /** True when every tile that should be visible now is on screen. */
@@ -278,6 +282,7 @@ export class TileLayer {
         })),
     })
     this.mask.set(data.tx, data.ty, true)
+    this.onTile(key, data)
     this.onChange()
   }
 
@@ -285,6 +290,7 @@ export class TileLayer {
     meshes.forEach(freeMesh)
     this.tiles.delete(key)
     this.mask.set(data.tx, data.ty, false)
+    this.onTile(key, null)
     this.onChange()
   }
 }

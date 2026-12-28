@@ -1,8 +1,8 @@
 # Progress
 
-**Current phase:** 5, Landmarks. Finished on 2026-12-28, waiting for the owner's review on the branch `phase-5`.
-**Done:** Phase 0 (tag `phase-0`), then Phase 1, 2, 3, 4a and 4b (tags `phase-1-approved` to `phase-3-approved`, `phase-4a-approved` and `phase-4b-approved`). The tags have a longer name because branches are called `phase-1` and so on.
-**Next:** Phase 6a, Traffic and tram. Don't start without approval.
+**Current phase:** 6a, Traffic and tram. Finished on 2026-12-28, waiting for the owner's review on the branch `phase-6`. Nothing is committed yet, so the owner can read the changes.
+**Done:** Phase 0 (tag `phase-0`), then Phase 1, 2, 3, 4a, 4b and 5 (tags `phase-1-approved` to `phase-3-approved`, `phase-4a-approved` and `phase-4b-approved`). The tags have a longer name because branches are called `phase-1` and so on. Phase 5 was merged by the owner in pull request 2 and has no tag yet.
+**Next:** Phase 6b, People. Don't start without approval.
 
 ## Decisions by the owner
 - Start at ساحة التحرير (Tahrir Square).
@@ -15,7 +15,7 @@
 - 15 Amanat municipalities are the in-game districts.
 - OSM for streets and hand-drawn buildings, and generated plots elsewhere.
 - Monuments: use them, and always name the creator on the place card.
-- **No cars or taxis.** What fills the streets instead must be agreed before Phase 6a.
+- **No cars or taxis.** The streets have motorcycles, tuk-tuks, bicycles, handcarts, the red tram, Kia minibuses and red buses (decided on 2026-12-28).
 - The map must look like the real city from above, clear and without technical details, sources or statistics.
 - The motorway bridge at 33.2379, 44.3752 is called جسر الوليد (`data/reference/local-names.json`).
 - Streets show the name that people say. The owner decides in `data/reference/spoken-names.json`.
@@ -24,7 +24,7 @@
 - The game calls the Tahrir area الباب الشرقي, not حي الكيلاني.
 
 ## Open issues
-- No cars or taxis: suggested motorcycles, tuk-tuks, bicycles, handcarts and the red tram. The owner said everything else is fine. Ask again about Kia minibuses and red buses before Phase 6a.
+- The owner has to judge the traffic: colours of the Kia, how full the streets are, the signs on the buses, horns and bell. See `docs/phases/phase-6a.md`.
 - 61% of streets inside the neighbourhoods have no name or code. There we show the neighbourhood.
 - One street, "كورنيش الصدامية", keeps its name hidden until somebody knows today's name.
 - Trees, windows, water tanks and roof colours on the map are ours. The data only says where parks and buildings are.
@@ -60,3 +60,5 @@
 - 2026-12-27: Phase 4b. شارع الرشيد as it is since its restoration, book tables on شارع المتنبي, shops that sell what their sign says, warmer shade. No overhead wires, because photos show that they are gone there. Measured without a second tab, the built-in graphics chip reaches 113 FPS.
 - 2026-12-27: Phase 4b approved and merged.
 - 2026-12-28: Phase 5. 16 famous places as their own models, written in code, so Blender was not needed. Domes and minarets stand exactly where the map has them. Place cards with the creator of every monument, only with facts from two sources.
+- 2026-12-28: Phase 5 approved and merged by the owner.
+- 2026-12-28: Phase 6a. Traffic on the real street network with 100 real traffic lights, and ترام الرشيد. All vehicles are written in code. Shadows of moving things need their own shadow picture without the shortcut for still objects.

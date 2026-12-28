@@ -1,0 +1,93 @@
+# Phase 6a: Traffic and tram
+
+Finished 2026-12-28.
+
+## Done
+- **The streets are alive:** motorcycles, tuk-tuks, bicycles, handcarts, Kia minibuses and red buses with one and two decks. No cars and no taxis.
+- **ترام الرشيد runs** between ساحة الميدان and ساحة الرصافي, with its driver, passengers, bell and the sign "11 الميدان الرصافي".
+- **Everybody follows the real streets:** on the right, the right way in one-way streets, over bridges and through the underpass.
+- **100 real traffic lights** stand where the map has them, and drivers stop at red.
+- **They react to you:** they brake, drive around you when there is room, use the horn when there isn't, and don't cut in front of you.
+- **You can bump into them.** You stop, nothing worse happens.
+- **You hear them** on the correct side: engines, horns and the tram.
+
+## What was built and how it works
+
+### 1. The streets as a network (`road-links.ts`, `road-net.ts`)
+Until now, a street was a picture on the ground. Drivers need to know where they can go next. So the worker cuts every street into **links**, pieces from one junction to the next. Streets that meet have a point in exactly the same place, so nothing had to be added to the city files.
+
+### 2. A driver (`vehicle.ts`, `path.ts`, `senses.ts`)
+Every driver chooses the next street and gets a line through it. The vehicle follows this line like a train on rails. It only decides two things, 30 times a second: how fast, and how far to the side. For that it looks along its line and finds the first thing in the way.
+
+### 3. Junctions (`right-of-way.ts`)
+Before a junction, a driver asks: does my way cross the way of somebody who is already there? Then it waits. Bigger streets go first, but whoever has waited for 4 seconds is let in.
+
+### 4. Drawing 160 vehicles (`fleet.ts`, `fleet-look.ts`)
+A **draw call** is one order to the graphics card. 160 vehicles with 10 parts each would be 1,600 orders, far too many. With **instancing** the card gets one tuk-tuk and a list of places, and draws all of them with one order. It also turns the wheels and moves the legs.
+
+### 5. The models (`models/`)
+All vehicles are written in code, like the famous places. Each function makes two versions: a fine one for beside you, and one with about a tenth of the triangles for further away. The people in them (`person.ts`) will help in Phase 6b.
+
+### 6. Traffic lights (`data-pipeline/steps/signals.ts`)
+The map says where they stand, but not when they change. The times are ours.
+
+**To change who drives, how many and how fast: `src/config/traffic.ts`. To change colours: `src/config/vehicle-colours.ts`.** All sources are in [traffic.md](../research/traffic.md).
+
+## Try it
+
+    npm run dev
+
+Refresh the page, because the city files changed. On another computer, run `npm run data` first.
+
+- Look at ساحة التحرير from above for a while, then zoom in.
+- Click شارع السعدون and ride with the others. Then stop in the middle of the street.
+- Choose شارع المتنبي and ride to شارع الرشيد. The tram needs about two minutes for one way.
+- Ride to ساحة الطيران and wait at the red light.
+
+## Proof
+
+Empty cache, 20 Mbps, 1920 × 1080. In brackets: Phase 5.
+
+| | Target | Strong chip, WebGPU | Strong chip, WebGL 2 | Phone settings, processor 4 times slower | Built-in chip |
+|---|---|---|---|---|---|
+| Riding after | 15 s | 7.6 s (7.1) | 8.1 s (7.7) | 9.5 s (8.5) | 7.2 s (7.1) |
+| Download until then | 15 MB | 6.4 MB (5.0) | 5.6 MB (5.1) | 4.0 MB (3.8) | 6.0 MB (5.5) |
+| FPS while riding, middle | 60, phone 30 | 120 (120) | 120 (120) | 87 (117) | 117 (120) |
+| FPS, slowest tenth | | 120 (120) | 120 (120) | 76 (107) | 100 (110) |
+| Draw calls, most | 500, phone 200 | 250 (230) | 254 (459) | 132 (113) | 289 (262) |
+
+120 is the limit of the screen. The traffic costs the most on the phone settings, because there the slow processor has to think for 64 drivers. It is still far above the target. The vehicles need no files of their own, because they are code. How much is downloaded before you ride depends mostly on how much of the city loads until then.
+
+- In a flight over 7 places: at most 424 draw calls. Memory went from 20 MB to 22 MB.
+- `npm run test:roads`: the same 18 of 2,679 pieces of ramp are difficult as before. After a minute of traffic at four real places, nobody was stuck for longer than a red light, at most 1% touched somebody, and two vehicles out of about 70 passed at red.
+- 223 unit tests, 53 browser tests, 77 of 77 data checks.
+
+![Riding with the others](img/phase-6a-ride.jpg)
+![Cyclists on Al-Rashid Street, with the dome of Haydar Khana](img/phase-6a-rashid.jpg)
+![The tram on Al-Rashid Street](img/phase-6a-tram.jpg)
+![A porter with his cart, tuk-tuks and a motorcycle in an alley](img/phase-6a-handcart.jpg)
+![Waiting at the red light of ساحة الطيران](img/phase-6a-light.jpg)
+![Tahrir Square from above](img/phase-6a-tahrir.jpg)
+![Phone size](img/phase-6a-phone.jpg)
+
+## Problems
+- **The Kia is partly my guess.** I found no open photo. The shape is that of a common Kia van, and white with a coloured band is an estimate.
+- **Buses have no lines.** They show باب المعظم or ساحة التحرير, but drive wherever big streets lead. They don't stop for passengers.
+- **Vehicles sometimes touch at crowded junctions.** In the test this is true for less than 1% of them at a time. You will hardly see it.
+- **Nobody sees the traffic police.** At big junctions in Baghdad a policeman often decides. Here it is only lights and patience.
+- **How long lights are green, how fast people drive and how many there are** is estimated.
+- **I can't hear the sound.** The test only shows that it plays and gets louder and quieter. Please judge the horns, the engines and the bell.
+- **Drivers look alike:** all are men with short hair, in shirts of ten colours. Phase 6b brings different people.
+- The real phone is still not tested.
+
+## Questions for the owner
+1. **The Kia:** which colours do you see most? One photo from you would settle it.
+2. **How full should the streets be?** I chose busy but rideable. Real Baghdad is fuller.
+3. **Tuk-tuks:** yellow, orange and red, as in the photos. Is something missing?
+4. **The two bus signs:** are باب المعظم and ساحة التحرير good, or do you want other places?
+5. **Horns:** do they fit, or are they annoying?
+
+## Next
+Phase 6b, people: walkers, sellers and visitors on شارع المتنبي and شارع الرشيد, and named characters who speak Baghdadi. I will need you to review every sentence.
+
+Phase 6a is finished. Waiting for your response.

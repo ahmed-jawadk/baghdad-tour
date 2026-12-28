@@ -16,12 +16,12 @@ Read `PROGRESS.md` first. Plans are in `docs/`.
 - `npm run data` downloads the maps, builds the city and checks it. `public/world` is generated and not in git, so run this once after cloning.
 - `npm run data:build -- --from tiles` repeats only the last step. Steps: extract, districts, roads, areas, blocks, buildings, styles, promenade, tiles.
 - `npm run data:query -- "SELECT ..."` asks the working database a question.
-- `npm run test:roads` rides along every bridge and around every famous place, and finds places where something blocks the way (about two minutes).
+- `npm run test:roads` rides along every bridge and around every famous place, and finds places where something blocks the way (about two minutes). It also lets traffic drive at four real places. Only that: `npm run test:roads -- traffic` (12 seconds).
 - `npm run check` runs types, lint and unit tests. `npm run build && npm run test:e2e` runs the browser tests.
 
 ## Owner's decisions
 - Start at ساحة التحرير. The area is called الباب الشرقي.
-- **No cars or taxis in the game.**
+- **No cars or taxis in the game.** Allowed: motorcycles, tuk-tuks, bicycles, handcarts, the red tram, Kia minibuses and red buses.
 - Monuments may be used. Always name their creator.
 - Views from above look like the real city: clear, no technical details, sources or statistics on screen.
 

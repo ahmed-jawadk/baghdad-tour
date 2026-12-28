@@ -37,7 +37,11 @@ function recordBang(random: () => number, brightness: number): Float32Array {
  * A few seconds of a small one-cylinder engine, calculated instead of recorded. Every explosion is a short, dull bang
  * in the exhaust with some hiss, and no two are quite the same.
  */
-function engineBuffer(context: AudioContext, perSecond: number, brightness: number): AudioBuffer {
+export function engineBuffer(
+  context: AudioContext,
+  perSecond: number,
+  brightness: number,
+): AudioBuffer {
   const bangs = Math.round(perSecond * 2)
   const every = Math.round(RATE / perSecond)
   const buffer = context.createBuffer(1, bangs * every, RATE)
@@ -64,6 +68,12 @@ function noiseBuffer(context: AudioContext): AudioBuffer {
   const random = seededRandom(3)
   buffer.getChannelData(0).forEach((_, i, wave) => (wave[i] = random() * 2 - 1))
   return buffer
+}
+
+/** Where other sounds of the street can join in. They fall silent together with the motorcycle. */
+export interface SoundOutlet {
+  readonly context: AudioContext
+  readonly input: AudioNode
 }
 
 /**
@@ -105,6 +115,10 @@ export class EngineSound {
     this.wind.gain.value = 0
     this.loop(this.noise).connect(air).connect(this.wind).connect(master)
     document.addEventListener('visibilitychange', () => this.awake(), { signal: this.stop.signal })
+  }
+
+  get outlet(): SoundOutlet {
+    return { context: this.context, input: this.master }
   }
 
   wake(): void {

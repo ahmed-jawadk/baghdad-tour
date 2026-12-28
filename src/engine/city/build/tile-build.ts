@@ -17,6 +17,7 @@ import { addBridges, addSunken } from './structures.ts'
 import { buildWater, type WaterMeshes } from './water.ts'
 import { buildRideData, type RideData } from '@/engine/ride/ride-data.ts'
 import { buffersOfGrid } from '@/engine/ride/segment-grid.ts'
+import { buffersOfLinks, buildLinks, type RoadLinks } from '@/engine/traffic/road-links.ts'
 
 export interface NamedStreet {
   readonly name: PlaceName
@@ -51,6 +52,8 @@ export interface TileMeshes {
   readonly streets: readonly NamedStreet[]
   /** Streets and walls for the motorcycle. */
   readonly ride: RideData
+  /** The same streets for everybody else, from junction to junction. */
+  readonly links: RoadLinks
 }
 
 const finish = (mesh: MeshWriter): MeshData | null => (mesh.empty ? null : mesh.finish())
@@ -154,6 +157,7 @@ export function buildTile(mapped: Tile): TileMeshes {
       tile.buildings.map(({ rings, height }) => ({ outline: rings[0] ?? [], height })),
     ),
     ride: rideOf(planned),
+    links: buildLinks(mapped),
     streets: tile.roads.flatMap(({ name, points, width, level }) =>
       name && level >= 0 ? [{ name, points, width }] : [],
     ),
@@ -216,5 +220,6 @@ export function buffersOfTile(tile: TileMeshes): ArrayBuffer[] {
     tile.footprints.points.buffer,
     ...buffersOfGrid(tile.ride.roads),
     ...buffersOfGrid(tile.ride.walls),
+    ...buffersOfLinks(tile.links),
   ]
 }

@@ -46,6 +46,7 @@ import { createSignSheet } from './look/sign-sheet.ts'
 import { standsStill } from './look/still.ts'
 import { haze, skyBackground, SUN_DIRECTION } from './look/sky.ts'
 import { TileMask } from './look/tile-mask.ts'
+import { createFleetMaterial } from '@/engine/traffic/fleet-look.ts'
 import { createLeafPicture, createTreeMaterial } from './look/trees.ts'
 import { createWaterMaterial } from './look/water.ts'
 import {
@@ -85,6 +86,7 @@ export class Stage {
   readonly shadows: ShadowRings
   readonly tileMaterials: TileMaterials
   readonly farMaterial: Material
+  readonly vehicles: Material
   private readonly water: Material
   private readonly farGround: Material
   private readonly land: Material
@@ -144,6 +146,7 @@ export class Stage {
       trees: standsStill(createTreeMaterial(leaves)),
       opening: standsStill(createOpeningMaterial()),
     }
+    this.vehicles = createFleetMaterial(this.signs.picture)
     this.farMaterial = createFarMaterial(this.noise, this.mask, palette)
     this.farGround = createGroundMaterial(this.noise, this.mask)
     this.water = createWaterMaterial(this.noise)
@@ -201,7 +204,7 @@ export class Stage {
   }
 
   /** An object that is already part of the scene but not visible yet. */
-  private async prepareHidden(object: Object3D): Promise<void> {
+  async prepareHidden(object: Object3D): Promise<void> {
     object.visible = true
     const ready = this.renderer.compileAsync(object, this.camera, this.scene)
     object.visible = false
@@ -265,6 +268,7 @@ export class Stage {
     for (const material of [
       ...Object.values(this.tileMaterials),
       this.farMaterial,
+      this.vehicles,
       this.farGround,
       this.land,
       this.water,

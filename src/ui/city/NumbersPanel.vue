@@ -15,7 +15,7 @@ defineProps<{ numbers: CityNumbers }>()
       numbers.graphicsTime.toFixed(1)
     }} ms
 {{ numbers.drawCalls }} draw calls, {{ Math.round(numbers.triangles / 1000) }}k triangles
-{{ numbers.tiles }} tiles, sharpness {{ numbers.sharpness.toFixed(1) }}, detail {{
-      numbers.detail.toFixed(1)
-    }}</pre>
+{{ numbers.tiles }} tiles, {{ numbers.vehicles }} vehicles, sharpness {{
+      numbers.sharpness.toFixed(1)
+    }}, detail {{ numbers.detail.toFixed(1) }}</pre>
 </template>

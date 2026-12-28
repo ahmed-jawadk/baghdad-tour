@@ -15,6 +15,7 @@ import {
   buildLandmark,
   type LandmarkMeshes,
 } from '@/engine/city/landmarks/build-landmark.ts'
+import { buffersOfFleet, buildFleet, type FleetModels } from '@/engine/traffic/models/all-models.ts'
 import { decodeFar } from '@/shared/far.ts'
 import type { LandmarkSite } from '@/shared/landmarks.ts'
 import { decodeTile } from '@/shared/tile.ts'
@@ -33,6 +34,8 @@ export type CityRequest =
       readonly site: LandmarkSite
       readonly fine: boolean
     }
+  /** All vehicles. They are written in code too. */
+  | { readonly kind: 'fleet'; readonly key: string }
 
 export type CityResponse =
   | { readonly kind: 'tile'; readonly key: string; readonly tile: TileMeshes }
@@ -44,6 +47,7 @@ export type CityResponse =
       readonly streets: SegmentGrid
     }
   | { readonly kind: 'landmark'; readonly key: string; readonly landmark: LandmarkMeshes }
+  | { readonly kind: 'fleet'; readonly key: string; readonly models: FleetModels }
   | { readonly kind: 'cover'; readonly key: string; readonly cover: Uint8Array<ArrayBuffer> }
   | { readonly kind: 'error'; readonly key: string; readonly error: string }
 
@@ -53,6 +57,10 @@ async function answer(request: CityRequest): Promise<[CityResponse, ArrayBuffer[
     if (request.kind === 'landmark') {
       const landmark = buildLandmark(request.site, request.fine)
       return [{ kind: 'landmark', key, landmark }, buffersOfLandmark(landmark)]
+    }
+    if (request.kind === 'fleet') {
+      const models = buildFleet()
+      return [{ kind: 'fleet', key, models }, buffersOfFleet(models)]
     }
     const bytes = await download(request.url)
     if (kind === 'cover') return [{ kind, key, cover: bytes }, [bytes.buffer]]

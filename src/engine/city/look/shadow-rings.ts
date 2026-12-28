@@ -44,6 +44,8 @@ const HIGH_UP = 1100
 const SOFTNESS = 2.4
 /** The motorcycle has a small shadow picture of its own, because it is the only thing that always moves. */
 const RIDER = { size: 512, reach: 1.5, away: 14, longest: 5 } as const
+/** Vehicles move too. Their picture covers the streets around you, and from above a bit more. */
+const TRAFFIC = { away: 90, highest: 6, share: 0.55, widest: 280 } as const
 /** Ring sizes change in steps of this much. Otherwise every small zoom would draw all shadows again. */
 const SIZE_STEP = 1.3
 
@@ -55,7 +57,8 @@ function sizedRadius(ring: number, distance: number): number {
   return SIZE_STEP ** Math.ceil(Math.log(wanted) / Math.log(SIZE_STEP))
 }
 
-const createRing = (sun: DirectionalLight, index: number, size: number) => {
+/** `still` is for a ring that only shows things which never move. */
+const createRing = (sun: DirectionalLight, index: number, size: number, still = true) => {
   const own = sun.shadow.clone()
   own.mapSize.set(size, size)
   own.autoUpdate = false
@@ -64,7 +67,7 @@ const createRing = (sun: DirectionalLight, index: number, size: number) => {
   own.normalBias = 0.12 * GROWTH ** index
   const caster = new ShadowCaster(own) as unknown as DirectionalLight
   const node = shadow(caster, own)
-  standsStill(node.getShadowMaterial())
+  if (still) standsStill(node.getShadowMaterial())
   return {
     caster,
     node: node as unknown as Float,
@@ -95,6 +98,7 @@ class ShadowCaster extends Object3D {
 export class ShadowRings extends ShadowBaseNode {
   private readonly rings: readonly Ring[]
   private readonly rider: Ring
+  private readonly traffic: Ring
   private readonly waiting = new Set<number>()
   private pause = 0
   private readonly quality: Quality
@@ -108,11 +112,15 @@ export class ShadowRings extends ShadowBaseNode {
     this.rider = createRing(sun, 0, RIDER.size)
     this.rider.caster.shadow.bias = -0.0008
     this.rider.caster.shadow.normalBias = 0.008
+    this.traffic = createRing(sun, 0, quality.shadowSize, false)
+    this.traffic.caster.shadow.bias = -0.0006
+    this.traffic.caster.shadow.normalBias = 0.04
   }
 
   /** The placeholder lights must be part of the scene, otherwise their position is ignored. */
   addTo(parent: Object3D): void {
-    for (const { caster } of [...this.rings, this.rider]) parent.add(caster, caster.target)
+    for (const { caster } of [...this.rings, this.rider, this.traffic])
+      parent.add(caster, caster.target)
   }
 
   /** Call this when buildings appear or disappear. */
@@ -167,6 +175,43 @@ export class ShadowRings extends ShadowBaseNode {
     middle.value.set(place.x, place.z)
   }
 
+  /** Draws the shadows of all vehicles around a point. `distance` is how far away the camera is, or null for none. */
+  followTraffic(x: number, z: number, distance: number | null): void {
+    const { caster, middle, radius } = this.traffic
+    if (distance === null) {
+      radius.value = 0
+      return
+    }
+    const wide = Math.max(
+      this.quality.vehicleShadows,
+      Math.min(TRAFFIC.widest, distance * TRAFFIC.share),
+    )
+    const { camera } = caster.shadow
+    if (Math.abs(camera.right - wide) > wide * 0.05) {
+      camera.layers.set(LAYER.traffic)
+      const flat = wide * SUN_DIRECTION.y + TRAFFIC.highest
+      camera.left = -wide
+      camera.right = wide
+      camera.top = flat
+      camera.bottom = -flat
+      camera.near = 1
+      camera.far = (wide + TRAFFIC.away) * 2
+      camera.updateProjectionMatrix()
+    }
+    // In whole pixels of the picture, so that the edge of a shadow doesn't tremble while you move.
+    const pixel = (camera.right * 2) / this.quality.shadowSize
+    const [sx, sz] = [Math.round(x / pixel) * pixel, Math.round(z / pixel) * pixel]
+    caster.target.position.set(sx, 0, sz)
+    caster.position
+      .copy(caster.target.position)
+      .addScaledVector(SUN_DIRECTION, camera.right + TRAFFIC.away)
+    caster.updateMatrixWorld()
+    caster.target.updateMatrixWorld()
+    caster.shadow.needsUpdate = true
+    middle.value.set(sx, sz)
+    radius.value = camera.right * 0.96
+  }
+
   private draw({ caster, middle, radius: used }: Ring, x: number, z: number, radius: number): void {
     const { camera } = caster.shadow
     const drawn = radius * MARGIN
@@ -205,12 +250,19 @@ export class ShadowRings extends ShadowBaseNode {
       If(positionWorld.xz.distance(middle).lessThan(radius), () => {
         light.mulAssign(node)
       })
+      const { traffic } = this
+      const away = positionWorld.xz.distance(traffic.middle)
+      If(away.lessThan(traffic.radius), () => {
+        light.mulAssign(
+          mix(traffic.node, float(1), smoothstep(traffic.radius.mul(0.8), traffic.radius, away)),
+        )
+      })
       return light
     })()
   }
 
   override dispose(): void {
-    for (const { caster, node } of [...this.rings, this.rider]) {
+    for (const { caster, node } of [...this.rings, this.rider, this.traffic]) {
       caster.removeFromParent()
       caster.target.removeFromParent()
       node.dispose()

@@ -10,10 +10,10 @@ Every outside asset is recorded here before it is used.
 | Position of البتاوين | [Wikidata](https://www.wikidata.org/wiki/Q130467025) | CC0 | Map data |
 | Administrative borders | Iraq Central Statistics Office, [OCHA](https://data.humdata.org/dataset/cod-ab-irq) | CC BY-IGO | Research only |
 | Font: IBM Plex Sans Arabic | IBM | SIL Open Font License 1.1 | Interface and map |
-| Font: Lalezar | [The Lalezar Project Authors](https://github.com/BornaIz/Lalezar) | SIL Open Font License 1.1 | Shop signs |
-| Font: Aref Ruqaa | [The Aref Ruqaa Project Authors](https://github.com/alif-type/aref-ruqaa) | SIL Open Font License 1.1 | Shop signs |
+| Font: Lalezar | [The Lalezar Project Authors](https://github.com/BornaIz/Lalezar) | SIL Open Font License 1.1 | Shop signs, the front of the tram |
+| Font: Aref Ruqaa | [The Aref Ruqaa Project Authors](https://github.com/alif-type/aref-ruqaa) | SIL Open Font License 1.1 | Shop signs, the name of the tram |
 | Font: Reem Kufi | [The Reem Kufi Project Authors](https://github.com/aliftype/reem-kufi) | SIL Open Font License 1.1 | Shop signs |
-| Font: Changa | [The Changa Project Authors](https://github.com/googlefonts/changa-vf) | SIL Open Font License 1.1 | Shop signs |
+| Font: Changa | [The Changa Project Authors](https://github.com/googlefonts/changa-vf) | SIL Open Font License 1.1 | Shop signs, buses |
 
 ## Monuments and their creators
 
@@ -36,6 +36,7 @@ The game shows our own simplified versions and names the creator on the place ca
 | [Tahrir Square, 1965 postcard](https://commons.wikimedia.org/wiki/File:%D8%B3%D8%A7%D8%AD%D8%A9_%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1_1965.jpg) | Unknown | Public domain | How the garden looked |
 | Photos of the 16 famous places | Listed in [landmark-models.md](docs/research/landmark-models.md) | Public domain, CC0, CC BY, CC BY-SA and GFDL | Shapes and proportions of the models of Phase 5 |
 | Photos of Al-Rashid Street since its restoration, its tram, and Al-Mutanabbi Street | Listed in [rashid-street.md](docs/research/rashid-street.md) | CC0, CC BY-SA, and press photos that were only looked at | The finished street of Phase 4b |
+| Photos of the tram, red buses, tuk-tuks and handcarts | Listed in [traffic.md](docs/research/traffic.md) | Press photos that were only looked at | Shapes and colours of the vehicles of Phase 6a |
 | Photos of Al-Rashid Street, old alleys, Karrada and shop streets | Listed in [architecture.md](docs/research/architecture.md) | Public domain, CC0, CC BY and CC BY-SA | Shapes and proportions of the facade kit |
 
 All opened on 2026-12-26 and 2026-12-27. The first three come from the [Arabic Wikipedia article](https://ar.wikipedia.org/wiki/%D8%B3%D8%A7%D8%AD%D8%A9_%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1_(%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF)). No outside models, textures, sounds or photos have been added to the game yet. Trees, leaves, facades, shanasheel, columns, gates, shop signs, shop interiors, paving, tram rails, lamps, planters, café chairs, tea stands, books, water, sky, the motorcycle, its rider, the engine sound and all 16 famous places with their statues are made by our own code. The motorcycle is our own design and shows no brand.

@@ -19,13 +19,13 @@ export interface Slice {
   readonly high: number
 }
 
-const minus = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-const cross = (a: Point, b: Point): Point => [
+export const minus = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+export const cross = (a: Point, b: Point): Point => [
   a[1] * b[2] - a[2] * b[1],
   a[2] * b[0] - a[0] * b[2],
   a[0] * b[1] - a[1] * b[0],
 ]
-const unit = (a: Point): Point => {
+export const unit = (a: Point): Point => {
   const length = Math.hypot(...a) || 1
   return [a[0] / length, a[1] / length, a[2] / length]
 }
@@ -63,18 +63,49 @@ function smooth(slices: readonly Slice[], steps: number): Slice[] {
   return out
 }
 
+/** Plain lists of numbers, so that a worker can make them too. */
+export interface ShapeData {
+  readonly position: number[]
+  readonly normal: number[]
+  readonly tint: number[]
+  readonly lamp: number[]
+  readonly moved: number[]
+  readonly index: number[]
+}
+
 export class ShapeWriter {
-  private readonly position: number[] = []
-  private readonly normal: number[] = []
-  private readonly tint: number[] = []
-  private readonly lamp: number[] = []
-  private readonly moved: number[] = []
-  private readonly index: number[] = []
+  protected readonly index: number[] = []
+  private readonly data: ShapeData = {
+    ...{ position: [], normal: [], tint: [], lamp: [], moved: [], index: this.index },
+  }
+  /** Below 1, round things get fewer sides. Enough for something far away. */
+  protected readonly roundness: number
+
+  constructor(roundness = 1) {
+    this.roundness = roundness
+  }
+
+  /** How many corners there are so far. */
+  protected get count(): number {
+    return this.data.position.length / 3
+  }
+
+  protected corner(point: Point, normal: Point, finish: Finish, moved: Point): void {
+    const [red, green, blue] = rgb(finish.colour)
+    this.data.position.push(...point)
+    this.data.normal.push(...normal)
+    this.data.tint.push(red / 255, green / 255, blue / 255, finish.gloss)
+    this.data.lamp.push(finish.lamp ?? 0)
+    this.data.moved.push(...moved)
+  }
+
+  private fewer(sides: number, least: number): number {
+    return Math.max(Math.min(sides, least), Math.round(sides * this.roundness))
+  }
 
   /** A surface that is a grid of points, closed in the second direction. Its normals follow the shape. */
   private grid(rows: readonly (readonly Point[])[], finish: Finish, rest = rows): void {
-    const [red, green, blue] = rgb(finish.colour)
-    const first = this.position.length / 3
+    const first = this.count
     const sides = rows[0]?.length ?? 0
     rows.forEach((row, i) =>
       row.forEach((point, j) => {
@@ -85,11 +116,7 @@ export class ShapeWriter {
         const ring = flat ? (i === 0 ? 1 : i - 1) : i
         const around = minus(get(ring, j + 1), get(ring, j - 1))
         const along = minus(get(ring + 1, j), get(ring - 1, j))
-        this.position.push(...point)
-        this.normal.push(...unit(cross(along, around)))
-        this.tint.push(red / 255, green / 255, blue / 255, finish.gloss)
-        this.lamp.push(finish.lamp ?? 0)
-        this.moved.push(...minus(rest[i]?.[j] ?? point, point))
+        this.corner(point, unit(cross(along, around)), finish, minus(rest[i]?.[j] ?? point, point))
       }),
     )
     for (let i = 0; i + 1 < rows.length; i++)
@@ -114,13 +141,20 @@ export class ShapeWriter {
       rest?: readonly Slice[]
     } = {},
   ): void {
-    const { sides = 14, steps = 4, square = 2, up = [0, 1, 0], rest } = options
+    const { square = 2, up = [0, 1, 0], rest } = options
+    const sides = this.fewer(options.sides ?? 14, 4)
+    const steps = this.fewer(options.steps ?? 4, 1)
     const rows = (list: readonly Slice[]): Point[][] => {
       const path = smooth(list, steps)
+      /** The next slice that lies somewhere else. A flat side has two slices in the same place, which have no direction. */
+      const other = (i: number, step: 1 | -1): Point => {
+        const { at } = path[i] as Slice
+        for (let k = i + step; path[k]; k += step)
+          if (Math.hypot(...minus((path[k] as Slice).at, at)) > 1e-6) return (path[k] as Slice).at
+        return at
+      }
       const rings = path.map(({ at, wide, high }, i) => {
-        const before = path[Math.max(0, i - 1)]?.at ?? at
-        const after = path[Math.min(path.length - 1, i + 1)]?.at ?? at
-        const forward = unit(minus(after, before))
+        const forward = unit(minus(other(i, 1), other(i, -1)))
         // A shape that runs straight up needs another direction to call "up".
         const upright: Point = Math.abs(forward[1]) > 0.92 && up[1] === 1 ? [0, 0, 1] : up
         const right = unit(cross(forward, upright))
@@ -168,8 +202,9 @@ export class ShapeWriter {
   }
 
   ball([x, y, z]: Point, [wide, high, long]: Point, finish: Finish): void {
-    const slices = Array.from({ length: 11 }, (_, i): Slice => {
-      const angle = (i / 10) * Math.PI
+    const rings = this.fewer(10, 5)
+    const slices = Array.from({ length: rings + 1 }, (_, i): Slice => {
+      const angle = (i / rings) * Math.PI
       const size = Math.max(0.02, Math.sin(angle))
       return { at: [x, y, z - Math.cos(angle) * long], wide: wide * size, high: high * size }
     })
@@ -198,12 +233,13 @@ export class ShapeWriter {
     finish: Finish,
     { from = 0, to = 360, square = 2 }: { from?: number; to?: number; square?: number } = {},
   ): void {
-    const count = Math.max(6, Math.round(Math.abs(to - from) / 10))
+    const count = Math.max(6, Math.round((Math.abs(to - from) / 10) * this.roundness))
+    const sides = this.fewer(12, 5)
     const rows = Array.from({ length: count + 1 }, (_, i): Point[] => {
       const angle = ((from + ((to - from) * i) / count) * Math.PI) / 180
       const out: Point = [0, Math.sin(angle), -Math.cos(angle)]
-      return Array.from({ length: 12 }, (__, j): Point => {
-        const turn = (j / 12) * Math.PI * 2
+      return Array.from({ length: sides }, (__, j): Point => {
+        const turn = (j / sides) * Math.PI * 2
         const round = (v: number): number => Math.sign(v) * Math.abs(v) ** (2 / square)
         const away = radius + round(Math.sin(turn)) * high
         return [x - round(Math.cos(turn)) * wide, y + out[1] * away, z + out[2] * away]
@@ -213,17 +249,21 @@ export class ShapeWriter {
   }
 
   finish(): BufferGeometry {
-    const geometry = new BufferGeometry()
-    const add = (name: string, values: number[], size: number): void => {
-      geometry.setAttribute(name, new BufferAttribute(new Float32Array(values), size))
-    }
-    add('position', this.position, 3)
-    add('normal', this.normal, 3)
-    add('tint', this.tint, 4)
-    add('lamp', this.lamp, 1)
-    add('rest', this.moved, 3)
-    geometry.setIndex(this.index)
-    geometry.computeBoundingSphere()
-    return geometry
+    return geometryOf(this.data)
   }
+}
+
+function geometryOf({ position, normal, tint, lamp, moved, index }: ShapeData): BufferGeometry {
+  const geometry = new BufferGeometry()
+  const add = (name: string, values: number[], size: number): void => {
+    geometry.setAttribute(name, new BufferAttribute(new Float32Array(values), size))
+  }
+  add('position', position, 3)
+  add('normal', normal, 3)
+  add('tint', tint, 4)
+  add('lamp', lamp, 1)
+  add('rest', moved, 3)
+  geometry.setIndex(index)
+  geometry.computeBoundingSphere()
+  return geometry
 }

@@ -75,3 +75,18 @@ export interface StartingPlace extends PlaceName {
   readonly heading: number
   readonly municipality: string
 }
+
+/** A real traffic light, for the traffic that comes from one direction. */
+export interface TrafficSignal {
+  /** On the line of the street, not at the pole. */
+  readonly x: number
+  readonly y: number
+  /** Where the traffic goes that it is for, in radians clockwise from north. */
+  readonly heading: number
+  /** Half the width of the street in metres. */
+  readonly half: number
+  /** Lights of one crossing change together. */
+  readonly crossing: number
+  /** Streets of the same phase have green at the same time. */
+  readonly phase: 0 | 1
+}

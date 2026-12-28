@@ -2,6 +2,7 @@ import { Vector3 } from 'three/webgpu'
 import { CAMERA, HUD_MS, QUALITY, STREET_NAME_BELOW, VIEW, type Quality } from '@/config/city.ts'
 import { LANDMARKS } from '@/config/landmarks.ts'
 import { CLICK, READY_AROUND } from '@/config/ride.ts'
+import { TRAFFIC } from '@/config/traffic.ts'
 import { EventBus } from '@/engine/core/events.ts'
 import { openCity, type CityFiles, type CityIndex } from '@/engine/world/city-index.ts'
 import { locate, type Location } from '@/engine/world/locate.ts'
@@ -15,6 +16,9 @@ import type { SegmentGrid } from '@/engine/ride/segment-grid.ts'
 import { StreetPicker, type Pick } from '@/engine/ride/street-picker.ts'
 import { CityTerrain } from '@/engine/ride/terrain.ts'
 import type { Controls } from '@/engine/ride/motorcycle.ts'
+import { Fleet } from '@/engine/traffic/fleet.ts'
+import { TrafficSound } from '@/engine/traffic/traffic-sound.ts'
+import { Traffic } from '@/engine/traffic/traffic.ts'
 import { FarLayer } from './far-layer.ts'
 import { LandmarkLayer } from './landmark-layer.ts'
 import { CityLoader } from './loader.ts'
@@ -45,6 +49,7 @@ export interface CityNumbers {
   readonly drawCalls: number
   readonly triangles: number
   readonly tiles: number
+  readonly vehicles: number
   readonly sharpness: number
   readonly detail: number
 }
@@ -83,6 +88,9 @@ interface Parts {
   readonly terrain: CityTerrain
   readonly picker: StreetPicker
   readonly ride: Ride
+  readonly traffic: Traffic
+  readonly fleet: Fleet
+  readonly others: TrafficSound
 }
 
 /** Metres around a place that are loaded before the first flight ends. */
@@ -232,13 +240,14 @@ export class CityView {
     this.resizer.disconnect()
     this.events.clear()
     if (!this.parts) return
-    const { stage, loader, near, far, landmarks, ride } = this.parts
+    const { stage, loader, near, far, landmarks, ride, fleet } = this.parts
     void stage.renderer.setAnimationLoop(null)
     ride.dispose()
     loader.dispose()
     near.dispose()
     far.dispose()
     landmarks.dispose()
+    fleet.dispose()
     stage.dispose()
   }
 
@@ -249,6 +258,19 @@ export class CityView {
     loader.request({ kind: 'overview', key: 'overview', url: files.url('overview.bin') })
     const stage = new Stage(this.canvas, files, this.quality, this.options)
     const onChange = (): void => stage.shadows.changed()
+    const traffic = new Traffic({
+      quality: this.quality,
+      signals: () => this.index?.signals ?? [],
+      news: {
+        horn: (from) => this.parts?.others.horn(from),
+        bell: (from) => this.parts?.others.bell(from),
+      },
+    })
+    const fleet = new Fleet({
+      parent: stage.scene,
+      material: stage.vehicles,
+      quality: this.quality,
+    })
     const near = new TileLayer({
       parent: stage.scene,
       files,
@@ -257,6 +279,10 @@ export class CityView {
       mask: stage.mask,
       quality: this.quality,
       onChange,
+      onTile: (key, tile) => {
+        if (tile) traffic.addTile(key, tile.links)
+        else traffic.removeTile(key)
+      },
     })
     const far = new FarLayer({
       parent: stage.scene,
@@ -275,7 +301,12 @@ export class CityView {
       onChange,
     })
     const terrain = new CityTerrain(() => [...near.rideData(), ...landmarks.rideData()])
-    const ride = new Ride({ parent: stage.scene, terrain, onLeave: () => this.leave() })
+    const ride = new Ride({
+      parent: stage.scene,
+      terrain,
+      meet: (...place) => traffic.touch(...place),
+      onLeave: () => this.leave(),
+    })
     ride.mute = this.muted
     const picker = new StreetPicker({
       terrain,
@@ -283,7 +314,10 @@ export class CityView {
       isDetailed: (x, y) => near.hasAround(x, y, 0),
       roofAt: (x, y) => Math.max(near.roofAt(x, y), landmarks.roofAt(x, y)),
     })
-    this.parts = { files, stage, loader, near, far, landmarks, terrain, picker, ride }
+    this.parts = {
+      ...{ files, stage, loader, near, far, landmarks, terrain, picker, ride },
+      ...{ traffic, fleet, others: new TrafficSound(ride.outlet) },
+    }
     const [names] = await Promise.all([files.names(), stage.renderer.init()])
     if (this.disposed) return
     this.index = { manifest: files.manifest, ...names }
@@ -332,11 +366,14 @@ export class CityView {
 
   private receive(response: CityResponse): void {
     if (!this.parts) return
-    const { stage, near, far, landmarks } = this.parts
+    const { stage, near, far, landmarks, fleet } = this.parts
     if (response.kind === 'tile') near.receive(response.key, response.tile)
     else if (response.kind === 'landmark') landmarks.receive(response.key, response.landmark)
     else if (response.kind === 'far') far.receive(response.key, response.boxes)
-    else if (response.kind === 'cover') stage.addCover(response.cover)
+    else if (response.kind === 'fleet') {
+      fleet.receive(response.models)
+      void stage.prepareHidden(fleet.root).then(() => (fleet.root.visible = true))
+    } else if (response.kind === 'cover') stage.addCover(response.cover)
     else if (response.kind === 'overview') {
       stage.addOverview(response.overview)
       this.farStreets = response.streets
@@ -374,6 +411,7 @@ export class CityView {
     }
     near.update(stage.camera.position)
     landmarks.update(stage.camera.position)
+    this.moveTraffic(seconds)
     this.load()
     stage.render(now / 1000)
 
@@ -464,6 +502,7 @@ export class CityView {
     this.chosen = null
     if (spot) {
       const look = new Vector3(pose.x, 0, -pose.y)
+      this.parts.traffic.makeRoom(spot.x, spot.y)
       ride.begin(spot, this.options.calm ? null : { eye: stage.camera.position, look })
       return
     }
@@ -486,10 +525,33 @@ export class CityView {
   }
   private readonly riderPlace = new Vector3()
 
+  /** Lets everybody drive on, and shows them. */
+  private moveTraffic(seconds: number): void {
+    if (!this.parts?.fleet.root.visible) return
+    const { traffic, fleet, stage, ride, others } = this.parts
+    const { position: eye } = stage.camera
+    const { pose } = this.camera
+    const you = this.riding
+    const [x, y] = you ? [ride.ahead.x, ride.ahead.y] : [pose.x, pose.y]
+    const distance = you ? RIDE_SHADOWS.distance : pose.distance
+    traffic.update(seconds, { x, y, distance, eye: { x: eye.x, y: -eye.z }, you })
+    fleet.update(traffic, eye, distance + this.quality.busy * 1.4)
+    const { ahead } = RIDE_SHADOWS
+    if (you) {
+      others.update(traffic, you)
+      stage.shadows.followTraffic(
+        you.x + Math.sin(you.heading) * ahead * 2,
+        -(you.y + Math.cos(you.heading) * ahead * 2),
+        distance,
+      )
+    } else
+      stage.shadows.followTraffic(pose.x, -pose.y, distance < TRAFFIC.highest ? distance : null)
+  }
+
   /** Asks for the parts of the city that are missing around the camera. */
   private load(): void {
     if (!this.parts) return
-    const { stage, near, far, landmarks, ride } = this.parts
+    const { stage, loader, near, far, landmarks, ride, fleet } = this.parts
     const { position: eye } = stage.camera
     const next = ride.active ? ride.ahead : (this.chosen ?? this.camera.destination)
     if (this.camera.flying && !ride.active) near.prepare(next.x, next.y, PREPARE)
@@ -501,6 +563,7 @@ export class CityView {
     far.load(eye)
     // On the skyline they can wait until the city is there.
     if (near.complete) landmarks.load(eye, this.quality.far)
+    if (near.complete && !fleet.ready) loader.request({ kind: 'fleet', key: 'fleet' })
   }
 
   private placeCamera(seconds: number): void {
@@ -522,7 +585,7 @@ export class CityView {
     if (this.options.measure) this.frames.push(milliseconds)
     if (now - this.lastHud < HUD_MS || !this.index || !this.parts) return
     this.lastHud = now
-    const { near, landmarks, stage, ride } = this.parts
+    const { near, landmarks, stage, ride, traffic } = this.parts
     const { distance } = this.camera.pose
     const { hover } = this.input
     if (this.mode === 'fly' && hover) {
@@ -550,6 +613,7 @@ export class CityView {
       drawCalls,
       triangles,
       tiles: near.count,
+      vehicles: traffic.vehicles.length,
       sharpness: this.smoothness.sharpness,
       detail: this.smoothness.detail,
     })

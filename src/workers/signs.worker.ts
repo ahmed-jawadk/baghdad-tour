@@ -4,7 +4,14 @@ import plain from '@fontsource/changa/files/changa-arabic-700-normal.woff2?url'
 import bold from '@fontsource/lalezar/files/lalezar-arabic-400-normal.woff2?url'
 import kufi from '@fontsource/reem-kufi/files/reem-kufi-arabic-700-normal.woff2?url'
 import { BADGES, SIGNS, type Sign, type SignHand } from '@/content/shop-signs.ts'
-import { BADGE_COLUMNS, BADGE_TOP, SHEET, SIGN_COLUMNS } from '@/engine/city/look/sign-layout.ts'
+import { VEHICLE_SIGNS, type VehicleSign } from '@/content/vehicle-signs.ts'
+import {
+  BADGE_COLUMNS,
+  BADGE_TOP,
+  SHEET,
+  SIGN_COLUMNS,
+  VEHICLE_PLACES,
+} from '@/engine/city/look/sign-layout.ts'
 import { messageOf } from './unpack.ts'
 
 const FONTS: Readonly<Record<SignHand, string>> = { ruqaa, bold, kufi, plain }
@@ -23,7 +30,7 @@ function write(
   hand: SignHand,
   { x, y, size, most }: { x: number; y: number; size: number; most: number },
 ): number {
-  const sized = (pixels: number): string => `${pixels * SCALE[hand]}px sign-${hand}`
+  const sized = (pixels: number): string => `${pixels * SCALE[hand]}px sign-${hand}, sans-serif`
   brush.font = sized(size)
   const wide = brush.measureText(text).width
   if (wide > most) brush.font = sized((size * most) / wide)
@@ -92,6 +99,11 @@ async function paint(): Promise<Uint8Array<ArrayBuffer>> {
     const [column, row] = [i % BADGE_COLUMNS, Math.floor(i / BADGE_COLUMNS)]
     paintBadge(brush, word, column * SHEET.badge, BADGE_TOP + row * SHEET.badge)
   })
+  for (const [name, { left, top, width, height }] of Object.entries(VEHICLE_PLACES)) {
+    const { text, hand } = VEHICLE_SIGNS[name as VehicleSign]
+    const place = { x: left + width / 2, y: top + height / 2, size: 74, most: width - 16 }
+    write(brush, text, hand, place)
+  }
   const { data } = brush.getImageData(0, 0, size, size)
   const pixels = new Uint8Array(size * size * 2)
   for (let i = 0; i < size * size; i++) {

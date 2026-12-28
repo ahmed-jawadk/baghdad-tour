@@ -21,6 +21,12 @@ export interface Quality {
   readonly fineParts: number
   /** Metres from the camera where the sculptures of famous places change to simple ones. */
   readonly fineLandmarks: number
+  /** The most vehicles at the same time, and metres around you where they drive. */
+  readonly vehicles: number
+  readonly busy: number
+  /** Metres from the camera where a vehicle changes to a simpler shape, and how far its shadow reaches. */
+  readonly fineVehicles: number
+  readonly vehicleShadows: number
   readonly workers: number
   /** Finished tiles handed to the graphics card in one frame. */
   readonly uploadsPerFrame: number
@@ -39,6 +45,10 @@ export const QUALITY: Readonly<Record<'high' | 'low', Quality>> = {
     roofItems: 750,
     fineParts: 260,
     fineLandmarks: 230,
+    vehicles: 160,
+    busy: 310,
+    fineVehicles: 48,
+    vehicleShadows: 70,
     workers: 3,
     uploadsPerFrame: 2,
   },
@@ -54,6 +64,10 @@ export const QUALITY: Readonly<Record<'high' | 'low', Quality>> = {
     roofItems: 400,
     fineParts: 110,
     fineLandmarks: 110,
+    vehicles: 64,
+    busy: 200,
+    fineVehicles: 24,
+    vehicleShadows: 34,
     workers: 2,
     uploadsPerFrame: 1,
   },

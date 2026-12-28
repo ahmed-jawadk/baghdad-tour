@@ -42,6 +42,7 @@ import { readRaisedRoads } from './elevation.ts'
 import { readLandmarks } from './landmarks.ts'
 import { readPavements } from './pavements.ts'
 import { readDistricts, readStartingPlaces } from './places.ts'
+import { readSignals } from './signals.ts'
 
 interface RoadRow {
   readonly id: string
@@ -333,6 +334,7 @@ export async function tiles(db: Database): Promise<void> {
   files.set('districts.json', Buffer.from(JSON.stringify(await readDistricts(db))))
   files.set('landmarks.json', Buffer.from(JSON.stringify(landmarks)))
   files.set('places.json', Buffer.from(JSON.stringify(await readStartingPlaces(db))))
+  files.set('signals.json', Buffer.from(JSON.stringify(await readSignals(db))))
   for (const [name, bytes] of [...files].sort(([a], [b]) => (a < b ? -1 : 1)))
     hash.update(name).update(bytes)
   const build = hash.digest('hex').slice(0, 10)
@@ -367,6 +369,7 @@ export async function tiles(db: Database): Promise<void> {
     'districts.json',
     'landmarks.json',
     'places.json',
+    'signals.json',
   ])
     log(`  ${name}: ${((files.get(name)?.length ?? 0) / 1000).toFixed(0)} KB`)
 }

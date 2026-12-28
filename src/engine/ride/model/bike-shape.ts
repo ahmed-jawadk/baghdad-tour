@@ -3,7 +3,8 @@ import type { BufferGeometry } from 'three/webgpu'
 import { BIKE } from '@/config/ride.ts'
 import { ShapeWriter, type Finish, type Point, type Slice } from './shape-writer.ts'
 
-const PAINT: Finish = { colour: '#1c6f75', gloss: 0.55 }
+/** The colour of your motorcycle. Other people have the same model in other colours. */
+export const PAINT: Finish = { colour: '#1c6f75', gloss: 0.55 }
 const CREAM: Finish = { colour: '#e9dfc6', gloss: 0.5 }
 const CHROME: Finish = { colour: '#c4c8cb', gloss: 1 }
 const STEEL: Finish = { colour: '#8f9294', gloss: 0.55 }
@@ -25,6 +26,11 @@ export const STEERING = { at: [0, 0.8, -0.43] as Point, rake: 0.38 }
 /** Both wheels are drawn around their own axle. */
 export function wheelShape(front: boolean): BufferGeometry {
   const shape = new ShapeWriter()
+  addWheel(shape, front)
+  return shape.finish()
+}
+
+export function addWheel(shape: ShapeWriter, front: boolean, spokes = 32): void {
   const middle: Point = [0, 0, 0]
   const tyre = front ? 0.038 : 0.046
   shape.ring(middle, HIGH - tyre, [tyre, tyre], RUBBER, { square: 2.4 })
@@ -44,7 +50,6 @@ export function wheelShape(front: boolean): BufferGeometry {
     ],
     ALUMINIUM,
   )
-  const spokes = 32
   for (let i = 0; i < spokes; i++) {
     const side = i % 2 ? 1 : -1
     const angle = (i / spokes) * Math.PI * 2
@@ -63,12 +68,16 @@ export function wheelShape(front: boolean): BufferGeometry {
     )
   }
   if (!front) shape.ring([-0.07, 0, 0], 0.082, [0.003, 0.012], STEEL, { square: 4 })
-  return shape.finish()
 }
 
 /** Fork, front mudguard, headlight and handlebar: everything that turns with the front wheel. */
 export function steeringShape(): BufferGeometry {
   const shape = new ShapeWriter()
+  addSteering(shape)
+  return shape.finish()
+}
+
+export function addSteering(shape: ShapeWriter): void {
   for (const side of SIDES) {
     const x = side * 0.082
     shape.tube(
@@ -198,7 +207,6 @@ export function steeringShape(): BufferGeometry {
       { sides: 18, steps: 1 },
     )
   }
-  return shape.finish()
 }
 
 /** Frame, engine, tank, seat and everything else that stays in one piece. */

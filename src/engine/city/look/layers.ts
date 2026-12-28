@@ -14,6 +14,8 @@ export const LAYER = {
   highShadow: 4,
   /** Only in the small shadow picture around the motorcycle. */
   rider: 5,
+  /** Only in the shadow picture of the traffic, which is drawn every time, because vehicles move. */
+  traffic: 6,
 } as const
 
 export function onLayers(object: Object3D, ...layers: number[]): void {
