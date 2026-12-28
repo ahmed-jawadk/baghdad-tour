@@ -34,6 +34,11 @@ export const SURFACES = [
   'glow',
   /** Polished metal that mirrors the sky. */
   'metal',
+  /** Only on the famous places. See look/ornament.ts. */
+  'tile',
+  'carved',
+  'bronze',
+  'clock',
 ] as const
 export type Surface = (typeof SURFACES)[number]
 export const surfaceCode = (surface: Surface): number => SURFACES.indexOf(surface)

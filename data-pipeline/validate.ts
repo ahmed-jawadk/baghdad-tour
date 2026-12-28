@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { decodeFar, TILES_PER_CHUNK } from '../src/shared/far.ts'
 import { lonLatToWorld } from '../src/shared/geo.ts'
+import type { LandmarkSite } from '../src/shared/landmarks.ts'
 import { formatName } from '../src/shared/streets.ts'
 import {
   decodeTile,
@@ -339,6 +340,18 @@ const tallest = [...tiles.values()].reduce(
 check(
   Math.abs(tallest - tallestFar) <= 0.5,
   `the tallest building is ${tallest} m close by and ${tallestFar} m from far away`,
+)
+
+// 10. Famous places have their own models, and no plain building stands in the same place.
+const landmarks = JSON.parse(readFileSync(`${folder}landmarks.json`, 'utf8')) as LandmarkSite[]
+const models = [...tiles.values()].flatMap((t) => t.buildings.filter((b) => b.landmark))
+const homeless = landmarks.filter(
+  ({ x, y }) => !models.some(({ rings }) => insideShape(x, y, rings.slice(0, 1))),
+)
+check(landmarks.length >= 16, `${landmarks.length} famous places have a position`)
+check(
+  homeless.length === 0,
+  `the detailed city leaves room for all of them${homeless.length ? `, but not for ${homeless.map((l) => l.id).join(', ')}` : ''}`,
 )
 
 const failed = results.filter((r) => !r.ok)

@@ -31,6 +31,7 @@ const tower: Building = {
     style: 'modern',
     height: 20,
     heightEstimated: false,
+    landmark: false,
     name: null,
   },
   rings: [[100, 100, 120, 100, 120, 120, 100, 120]],

@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { LAYERS } from '../../src/config/city.ts'
 import { ARCADE, SIGN, YARD } from '../../src/config/facade.ts'
-import { badgePicture, BADGES, signPicture, SIGNS } from '../../src/content/shop-signs.ts'
+import {
+  badgePicture,
+  BADGES,
+  SHABANDAR_SIGN,
+  signPicture,
+  SIGNS,
+} from '../../src/content/shop-signs.ts'
 import { FINISHES, NUMBERS_PER_BOX, type Finish } from '../../src/engine/city/build/box-writer.ts'
 import { layOutLots } from '../../src/engine/city/build/lots.ts'
 import { SURFACES, type MeshData, type Surface } from '../../src/engine/city/build/mesh-writer.ts'
@@ -20,7 +26,7 @@ const block = (x: number, y: number, wide: number, deep: number): number[] => [
 ]
 const building = (rings: number[][], more: Partial<Building> = {}): Building => ({
   ...{ kind: 'house', source: 'plot', style: 'modern', height: 7.7, heightEstimated: true },
-  ...{ name: null, rings },
+  ...{ name: null, landmark: false, rings },
   ...more,
 })
 /** Runs from west to east at y = 50, so houses stand north of it. */
@@ -187,8 +193,15 @@ describe('shop signs', () => {
       new Set(Array.from({ length: 200 }, (_, i) => SIGNS[signPicture(street, i / 200)]?.name))
     expect(all('books')).toContain('مكتبة الحروف')
     expect(all('books')).not.toContain('أسواق النخلة')
-    expect(all('copper')).toEqual(new Set(SIGNS.slice(-4).map(({ name }) => name)))
-    expect(all('mixed').size + all('books').size + all('copper').size).toBe(SIGNS.length)
+    const copper = SIGNS.filter(({ trade }) => trade === 'copper').map(({ name }) => name)
+    expect(all('copper')).toEqual(new Set(copper))
+    expect(all('mixed').size + all('books').size + all('copper').size).toBe(SIGNS.length - 1)
     expect(BADGES[badgePicture('books', 0)]).toBe('كتب')
+  })
+
+  it('never give the real sign of مقهى الشابندر to an invented shop', () => {
+    expect(SIGNS[SHABANDAR_SIGN]?.name).toBe('الشابندر')
+    for (const street of SHOP_STREETS)
+      for (let i = 0; i < 200; i++) expect(signPicture(street, i / 200)).not.toBe(SHABANDAR_SIGN)
   })
 })

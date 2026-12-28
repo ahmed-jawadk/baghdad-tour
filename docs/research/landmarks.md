@@ -3,7 +3,9 @@
 All pages accessed 2026-12-26. Positions come from OpenStreetMap (first point of the mapped shape, to about 50 m).
 "Unverified" means no source has confirmed it yet, so it must not appear in the game.
 
-## 1. Copyright: a decision is needed before Phase 5
+What the 16 finished models are built on is in [landmark-models.md](landmark-models.md).
+
+## 1. Copyright: the owner accepted the risk on 2026-12-26
 
 Iraq has **no freedom of panorama** ([Commons: copyright rules for Iraq](https://commons.wikimedia.org/wiki/Commons:Copyright_rules_by_territory/Iraq)). In countries with that rule, anyone may reproduce public sculptures. In Iraq, a work stays protected for the artist's life plus 50 years.
 

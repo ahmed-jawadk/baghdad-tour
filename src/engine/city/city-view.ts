@@ -1,5 +1,6 @@
 import { Vector3 } from 'three/webgpu'
 import { CAMERA, HUD_MS, QUALITY, STREET_NAME_BELOW, VIEW, type Quality } from '@/config/city.ts'
+import { LANDMARKS } from '@/config/landmarks.ts'
 import { CLICK, READY_AROUND } from '@/config/ride.ts'
 import { EventBus } from '@/engine/core/events.ts'
 import { openCity, type CityFiles, type CityIndex } from '@/engine/world/city-index.ts'
@@ -15,6 +16,7 @@ import { StreetPicker, type Pick } from '@/engine/ride/street-picker.ts'
 import { CityTerrain } from '@/engine/ride/terrain.ts'
 import type { Controls } from '@/engine/ride/motorcycle.ts'
 import { FarLayer } from './far-layer.ts'
+import { LandmarkLayer } from './landmark-layer.ts'
 import { CityLoader } from './loader.ts'
 import { Smoothness } from './smoothness.ts'
 import { Stage } from './stage.ts'
@@ -27,6 +29,8 @@ export interface CityHere extends Location {
   readonly heading: number
   /** Kilometres per hour on the motorcycle, or null while flying. */
   readonly speed: number | null
+  /** The famous place that you are close to. */
+  readonly landmark: string | null
 }
 
 /** Flying over the city, looking for a street to land on, or riding. */
@@ -75,6 +79,7 @@ interface Parts {
   readonly loader: CityLoader
   readonly near: TileLayer
   readonly far: FarLayer
+  readonly landmarks: LandmarkLayer
   readonly terrain: CityTerrain
   readonly picker: StreetPicker
   readonly ride: Ride
@@ -227,12 +232,13 @@ export class CityView {
     this.resizer.disconnect()
     this.events.clear()
     if (!this.parts) return
-    const { stage, loader, near, far, ride } = this.parts
+    const { stage, loader, near, far, landmarks, ride } = this.parts
     void stage.renderer.setAnimationLoop(null)
     ride.dispose()
     loader.dispose()
     near.dispose()
     far.dispose()
+    landmarks.dispose()
     stage.dispose()
   }
 
@@ -260,16 +266,24 @@ export class CityView {
       reach: this.quality.far,
       onChange,
     })
-    const terrain = new CityTerrain(() => near.rideData())
+    const landmarks = new LandmarkLayer({
+      parent: stage.scene,
+      sites: () => this.index?.landmarks ?? [],
+      loader,
+      materials: stage.tileMaterials,
+      quality: this.quality,
+      onChange,
+    })
+    const terrain = new CityTerrain(() => [...near.rideData(), ...landmarks.rideData()])
     const ride = new Ride({ parent: stage.scene, terrain, onLeave: () => this.leave() })
     ride.mute = this.muted
     const picker = new StreetPicker({
       terrain,
       farStreets: () => this.farStreets,
       isDetailed: (x, y) => near.hasAround(x, y, 0),
-      roofAt: (x, y) => near.roofAt(x, y),
+      roofAt: (x, y) => Math.max(near.roofAt(x, y), landmarks.roofAt(x, y)),
     })
-    this.parts = { files, stage, loader, near, far, terrain, picker, ride }
+    this.parts = { files, stage, loader, near, far, landmarks, terrain, picker, ride }
     const [names] = await Promise.all([files.names(), stage.renderer.init()])
     if (this.disposed) return
     this.index = { manifest: files.manifest, ...names }
@@ -282,7 +296,10 @@ export class CityView {
     await shaders.far
     if (this.disposed) return
     this.events.emit('ready', this.index)
-    void shaders.near.then(() => near.start())
+    void shaders.near.then(() => {
+      near.start()
+      landmarks.start()
+    })
     await stage.renderer.setAnimationLoop((now) => this.frame(now))
   }
 
@@ -315,8 +332,9 @@ export class CityView {
 
   private receive(response: CityResponse): void {
     if (!this.parts) return
-    const { stage, near, far } = this.parts
+    const { stage, near, far, landmarks } = this.parts
     if (response.kind === 'tile') near.receive(response.key, response.tile)
+    else if (response.kind === 'landmark') landmarks.receive(response.key, response.landmark)
     else if (response.kind === 'far') far.receive(response.key, response.boxes)
     else if (response.kind === 'cover') stage.addCover(response.cover)
     else if (response.kind === 'overview') {
@@ -342,7 +360,7 @@ export class CityView {
     this.last = now
     // After switching to another browser tab, time must not jump.
     const seconds = Math.min(0.1, milliseconds / 1000)
-    const { stage, near, loader, files } = this.parts
+    const { stage, near, landmarks, loader, files } = this.parts
 
     this.input.update(seconds)
     if (this.mode === 'landing') this.land()
@@ -355,10 +373,11 @@ export class CityView {
       stage.shadows.followRider(null)
     }
     near.update(stage.camera.position)
+    landmarks.update(stage.camera.position)
     this.load()
     stage.render(now / 1000)
 
-    if (!this.arrived && !this.camera.flying && near.complete) {
+    if (!this.arrived && !this.camera.flying && near.complete && landmarks.complete) {
       this.arrived = true
       this.events.emit('arrived', true)
       loader.request({ kind: 'cover', key: 'cover', url: files.url('fabric.bin') })
@@ -425,7 +444,7 @@ export class CityView {
   /** Looks for a street as soon as the city around the camera is there. */
   private land(): void {
     if (!this.parts) return
-    const { near, terrain, ride, stage } = this.parts
+    const { near, landmarks, terrain, ride, stage } = this.parts
     if (ride.active) {
       if (ride.landed) this.setMode('ride')
       return
@@ -434,7 +453,10 @@ export class CityView {
     const { pose } = this.camera
     const { heading } = pose
     const { x, y } = chosen ?? pose
-    const waiting = this.camera.flying || !near.hasAround(x, y, READY_AROUND)
+    const waiting =
+      this.camera.flying ||
+      !near.hasAround(x, y, READY_AROUND) ||
+      !landmarks.hasAround(x, y, READY_AROUND)
     if (waiting) return
     const spot =
       (chosen?.exact ? chosen : chosen && terrain.streetAt(chosen, CLICK.farError, heading)) ??
@@ -467,20 +489,26 @@ export class CityView {
   /** Asks for the parts of the city that are missing around the camera. */
   private load(): void {
     if (!this.parts) return
-    const { stage, near, far, ride } = this.parts
+    const { stage, near, far, landmarks, ride } = this.parts
+    const { position: eye } = stage.camera
     const next = ride.active ? ride.ahead : (this.chosen ?? this.camera.destination)
     if (this.camera.flying && !ride.active) near.prepare(next.x, next.y, PREPARE)
     // On a slow device the detailed area can be smaller than what a ride needs.
     else if (this.mode === 'landing' && !ride.active) near.prepare(next.x, next.y, READY_AROUND)
-    near.load(stage.camera.position, next.x, next.y)
-    far.load(stage.camera.position)
+    landmarks.load(eye, LANDMARKS.first)
+    if (this.arrived) landmarks.loadFine(eye)
+    near.load(eye, next.x, next.y)
+    far.load(eye)
+    // On the skyline they can wait until the city is there.
+    if (near.complete) landmarks.load(eye, this.quality.far)
   }
 
   private placeCamera(seconds: number): void {
     if (!this.parts) return
-    const { stage, near } = this.parts
+    const { stage, near, landmarks } = this.parts
     const { x, y, up } = this.camera.eye
-    const lowest = Math.max(CAMERA.aboveGround, near.roofAt(x, y) + CAMERA.aboveRoof)
+    const roof = Math.max(near.roofAt(x, y), landmarks.roofAt(x, y))
+    const lowest = Math.max(CAMERA.aboveGround, roof + CAMERA.aboveRoof)
     const missing = Math.max(0, lowest - up)
     // Rise quickly over a roof, and come down slowly behind it.
     const speed = missing > this.lift ? 14 : 3
@@ -494,7 +522,7 @@ export class CityView {
     if (this.options.measure) this.frames.push(milliseconds)
     if (now - this.lastHud < HUD_MS || !this.index || !this.parts) return
     this.lastHud = now
-    const { near, stage, ride } = this.parts
+    const { near, landmarks, stage, ride } = this.parts
     const { distance } = this.camera.pose
     const { hover } = this.input
     if (this.mode === 'fly' && hover) {
@@ -507,6 +535,7 @@ export class CityView {
       street: ride.active || distance < STREET_NAME_BELOW ? near.streetAt(x, y) : null,
       heading,
       speed: ride.active ? ride.numbers.speed : null,
+      landmark: ride.active || distance < LANDMARKS.first ? landmarks.at(x, y) : null,
     })
     if (!this.options.measure || this.frames.length < 30) return
     const { frames } = this

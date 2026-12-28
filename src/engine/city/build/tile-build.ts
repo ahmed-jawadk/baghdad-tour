@@ -5,6 +5,7 @@ import { TILE_SIZE, type AreaPiece, type PlaceName, type Tile } from '@/shared/t
 import { BoxWriter } from './box-writer.ts'
 import { BuildingBuilder } from './buildings.ts'
 import { Dresser } from './dress.ts'
+import { footprintsOf, type Footprints } from './footprints.ts'
 import { addAreas, addPavements, addRoads, addWalks, onTileBorder } from './ground.ts'
 import { layOutLots, type Lot } from './lots.ts'
 import { buffersOf, MeshWriter, type MeshData } from './mesh-writer.ts'
@@ -16,14 +17,6 @@ import { addBridges, addSunken } from './structures.ts'
 import { buildWater, type WaterMeshes } from './water.ts'
 import { buildRideData, type RideData } from '@/engine/ride/ride-data.ts'
 import { buffersOfGrid } from '@/engine/ride/segment-grid.ts'
-
-/** Outlines and heights of buildings, so the camera can stay out of them. */
-export interface Footprints {
-  readonly heights: Float32Array<ArrayBuffer>
-  /** Where the outline of each building starts in `points`, plus one last entry for the end. */
-  readonly starts: Uint32Array<ArrayBuffer>
-  readonly points: Float32Array<ArrayBuffer>
-}
 
 export interface NamedStreet {
   readonly name: PlaceName
@@ -71,7 +64,9 @@ const yardGround = ({ yard }: Lot): AreaPiece[] =>
 
 /** What the picture and the ride have in common, so the motorcycle always meets the city that you see. */
 function plan(mapped: Tile) {
-  const lots = layOutLots(mapped)
+  const whole = layOutLots(mapped)
+  // Famous places have their own models. Their neighbours still have to know that something stands there.
+  const lots = whole.filter(({ building }) => !building.landmark)
   // Houses behind a garden wall are smaller than their plot.
   const tile = { ...mapped, buildings: lots.map((lot) => lot.building) }
   /** Everything that a wall or a line may have to open for. */
@@ -87,7 +82,7 @@ function plan(mapped: Tile) {
     ...lots.flatMap(({ yard }) => yard?.tree ?? []),
   ]
   const promenades = layOutPromenades(tile)
-  const dresser = new Dresser(tile, lots)
+  const dresser = new Dresser(tile, whole)
   const props = layOutProps(tile, lots, promenades, dresser)
   return { lots, tile, around, buildings, piers, trees, promenades, dresser, props }
 }
@@ -155,25 +150,13 @@ export function buildTile(mapped: Tile): TileMeshes {
         },
     trees: placed(false),
     palms: placed(true),
-    footprints: footprintsOf(tile),
+    footprints: footprintsOf(
+      tile.buildings.map(({ rings, height }) => ({ outline: rings[0] ?? [], height })),
+    ),
     ride: rideOf(planned),
     streets: tile.roads.flatMap(({ name, points, width, level }) =>
       name && level >= 0 ? [{ name, points, width }] : [],
     ),
-  }
-}
-
-function footprintsOf({ buildings }: Tile): Footprints {
-  const starts = [0]
-  const points: number[] = []
-  for (const { rings } of buildings) {
-    points.push(...(rings[0] ?? []))
-    starts.push(points.length)
-  }
-  return {
-    heights: new Float32Array(buildings.map((b) => b.height)),
-    starts: new Uint32Array(starts),
-    points: new Float32Array(points),
   }
 }
 

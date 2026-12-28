@@ -1,0 +1,60 @@
+import { expect, test, type Page } from '@playwright/test'
+import type { LandmarkLayer } from '../../src/engine/city/landmark-layer.ts'
+
+const arrived = (page: Page): Promise<void> =>
+  expect(page.locator('main')).toHaveAttribute('data-arrived', 'true', { timeout: 20_000 })
+
+const show = (page: Page, x: number, y: number, distance = 60): Promise<void> =>
+  page.evaluate((pose) => window.city.show(pose), { x, y, distance, pitch: 0.5, heading: 0.9 })
+
+/** Asks the engine whether every famous place near the camera is on screen. */
+const complete = (page: Page): Promise<boolean> =>
+  page.evaluate(
+    () =>
+      (window.city as unknown as { parts: { landmarks: LandmarkLayer } }).parts.landmarks.complete,
+  )
+
+test.describe('famous places', () => {
+  test.use({ locale: 'ar-IQ' })
+
+  for (const renderer of ['webgpu', 'webgl'])
+    test(`names the artists of نصب الحرية and كهرمانة, with ${renderer}`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+      await page.goto(`/?measure&renderer=${renderer}`)
+      await arrived(page)
+      const card = page.getByTestId('landmark')
+      await show(page, 47, 49)
+      await expect(card).toContainText('نصب الحرية')
+      await expect(card).toContainText('جواد سليم')
+      await expect(card).toContainText('رفعة الجادرجي')
+      await show(page, 1427, -1832)
+      await expect(card).toContainText('محمد غني حكمت', { timeout: 10_000 })
+      await expect.poll(() => complete(page), { timeout: 15_000 }).toBe(true)
+      expect(errors).toEqual([])
+    })
+
+  test('closes the card, and shows it again at the next place', async ({ page }) => {
+    await page.goto('/?measure')
+    await arrived(page)
+    const card = page.getByTestId('landmark')
+    await show(page, 47, 49)
+    await expect(card).toContainText('نصب الحرية')
+    await card.getByRole('button', { name: 'إغلاق' }).click()
+    await expect(card).toHaveCount(0)
+    await show(page, 3492, 1715, 150)
+    await expect(card).toContainText('نصب الشهيد', { timeout: 10_000 })
+    // Far from everything there is no card.
+    await show(page, 900, 900)
+    await expect(card).toHaveCount(0)
+  })
+
+  test('speaks English too', async ({ page }) => {
+    await page.goto('/?measure')
+    await arrived(page)
+    await page.getByRole('button', { name: 'English' }).click()
+    await show(page, 47, 49)
+    await expect(page.getByTestId('landmark')).toContainText('Sculptor Jawad Saleem')
+  })
+})

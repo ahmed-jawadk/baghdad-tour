@@ -36,6 +36,7 @@ const road = (more: Partial<RoadPiece>): RoadPiece => ({
 })
 const house = (ring: number[], more: Partial<Building> = {}): Building => ({
   ...{ kind: 'generic', source: 'traced', style: 'arcade', height: 11.9, heightEstimated: true },
+  landmark: false,
   ...{ name: null, rings: [ring] },
   ...more,
 })

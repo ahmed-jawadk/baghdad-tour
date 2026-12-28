@@ -8,10 +8,12 @@ import { expect } from 'vitest'
 import { STEP } from '../../src/config/ride.ts'
 import { isDriven } from '../../src/engine/city/build/ground.ts'
 import { buildRide } from '../../src/engine/city/build/tile-build.ts'
+import { buildLandmark } from '../../src/engine/city/landmarks/build-landmark.ts'
 import { Motorcycle, standing, type BikeState } from '../../src/engine/ride/motorcycle.ts'
 import type { RideData } from '../../src/engine/ride/ride-data.ts'
 import { CityTerrain } from '../../src/engine/ride/terrain.ts'
-import { decodeTile, tileIndex, tileKey, type RoadPiece } from '../../src/shared/tile.ts'
+import { decodeTile, TILE_SIZE, tileIndex, tileKey, type RoadPiece } from '../../src/shared/tile.ts'
+import type { LandmarkSite } from '../../src/shared/landmarks.ts'
 import type { Manifest } from '../../src/shared/world.ts'
 
 const world = 'public/world/'
@@ -21,6 +23,13 @@ const keys = manifest.tiles.flatMap((run) =>
   Array.from({ length: run.count }, (_, i) => tileKey(run.tx + i, run.ty)),
 )
 export const open = (key: string) => decodeTile(gunzipSync(readFileSync(fileOf(key))))
+
+/** The famous places have walls too, and none of them may stand in a street. */
+export const landmarks = (
+  JSON.parse(readFileSync(`${world}${manifest.build}/landmarks.json`, 'utf8')) as LandmarkSite[]
+).map((site) => ({ ...site, ride: buildLandmark(site, false).ride }))
+/** Metres. The largest place reaches 130 m from its middle. */
+const LANDMARK_REACH = 170
 
 /** The roads are sorted by place, so tiles that were not needed for a while will not be needed again. */
 const REMEMBERED = 400
@@ -159,7 +168,9 @@ export function film(line: readonly number[], speed: number): BikeState[] {
 
 function tilesAround(x: number, y: number): RideData[] {
   const [tx, ty] = [tileIndex(x), tileIndex(y)]
-  return [-1, 0, 1].flatMap((dx) =>
+  const tiles = [-1, 0, 1].flatMap((dx) =>
     [-1, 0, 1].flatMap((dy) => ground(tileKey(tx + dx, ty + dy)) ?? []),
   )
+  const places = landmarks.filter((l) => Math.hypot(l.x - x, l.y - y) < LANDMARK_REACH + TILE_SIZE)
+  return [...tiles, ...places.map(({ ride }) => ride)]
 }

@@ -19,6 +19,8 @@ export interface Quality {
   readonly roofItems: number
   /** Metres from the camera where the smallest parts of a facade disappear. */
   readonly fineParts: number
+  /** Metres from the camera where the sculptures of famous places change to simple ones. */
+  readonly fineLandmarks: number
   readonly workers: number
   /** Finished tiles handed to the graphics card in one frame. */
   readonly uploadsPerFrame: number
@@ -36,6 +38,7 @@ export const QUALITY: Readonly<Record<'high' | 'low', Quality>> = {
     simpleTrees: 420,
     roofItems: 750,
     fineParts: 260,
+    fineLandmarks: 230,
     workers: 3,
     uploadsPerFrame: 2,
   },
@@ -50,6 +53,7 @@ export const QUALITY: Readonly<Record<'high' | 'low', Quality>> = {
     simpleTrees: 180,
     roofItems: 400,
     fineParts: 110,
+    fineLandmarks: 110,
     workers: 2,
     uploadsPerFrame: 1,
   },

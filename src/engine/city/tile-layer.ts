@@ -1,8 +1,9 @@
 import { Mesh, type BufferGeometry, type Material, type Object3D, type Vector3 } from 'three/webgpu'
 import type { Quality } from '@/config/city.ts'
-import { distanceToLine, insideRing } from '@/engine/world/geometry.ts'
+import { distanceToLine } from '@/engine/world/geometry.ts'
 import type { CityFiles } from '@/engine/world/city-index.ts'
 import { TILE_SIZE, tileIndex, tileKey, type PlaceName } from '@/shared/tile.ts'
+import { roofAt } from './build/footprints.ts'
 import type { TileMeshes } from './build/tile-build.ts'
 import { leafTree, palmTree } from './build/tree-shapes.ts'
 import type { RideData } from '@/engine/ride/ride-data.ts'
@@ -131,14 +132,8 @@ export class TileLayer {
   roofAt(x: number, y: number): number {
     let highest = 0
     // A building belongs to the tile of its middle, so it can reach into the next one.
-    for (const { data } of this.around(x, y)) {
-      const { heights, starts, points } = data.footprints
-      heights.forEach((height, i) => {
-        if (height <= highest) return
-        const outline = points.subarray(starts[i], starts[i + 1])
-        if (insideRing(x, y, outline as unknown as readonly number[])) highest = height
-      })
-    }
+    for (const { data } of this.around(x, y))
+      highest = Math.max(highest, roofAt(data.footprints, x, y))
     return highest
   }
 
