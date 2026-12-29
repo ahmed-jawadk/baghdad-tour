@@ -35,6 +35,8 @@ const SHARE = 0.46
 const STRAIGHT = 0.035
 /** Radians between two points of a curve. */
 const FINE = 0.16
+/** Metres before and after a point where the direction changes. */
+const BLEND = 1.2
 
 /**
  * The line that a vehicle drives along, as if on rails. It grows at the front while the vehicle chooses where to go
@@ -90,9 +92,32 @@ export class Path {
     out.x = a.x + (b.x - a.x) * t
     out.y = a.y + (b.y - a.y) * t
     out.up = a.up + (b.up - a.up) * Math.max(0, Math.min(1, t))
-    out.dirX = (b.x - a.x) / length
-    out.dirY = (b.y - a.y) / length
+    this.directionAt(i, along, out)
     return out
+  }
+
+  /** The direction turns smoothly from one piece to the next. Whoever drives beside the line would jump otherwise. */
+  private directionAt(i: number, along: number, out: PathSpot): void {
+    const [x, y] = this.pieceAt(i)
+    const [a, b] = [this.points[i]?.along ?? 0, this.points[i + 1]?.along ?? 0]
+    const reach = Math.min(BLEND, (b - a) / 2) || 1
+    const [fromStart, toEnd] = [along - a, b - along]
+    const atStart = fromStart < toEnd
+    const share = 0.5 * (1 - Math.max(0, Math.min(1, (atStart ? fromStart : toEnd) / reach)))
+    const [ox, oy] = share > 0 ? this.pieceAt(atStart ? i - 1 : i + 1, i) : [x, y]
+    const [dx, dy] = [x + (ox - x) * share, y + (oy - y) * share]
+    const length = Math.hypot(dx, dy)
+    // Exactly turning back has no direction in between.
+    out.dirX = length > 0.01 ? dx / length : x
+    out.dirY = length > 0.01 ? dy / length : y
+  }
+
+  /** The direction of one piece, or of another one when it doesn't exist. */
+  private pieceAt(i: number, otherwise = i): readonly [number, number] {
+    const [a, b] = [this.points[i], this.points[i + 1]]
+    if (!a || !b) return otherwise === i ? [0, 1] : this.pieceAt(otherwise)
+    const length = b.along - a.along || 1
+    return [(b.x - a.x) / length, (b.y - a.y) / length]
   }
 
   /**
@@ -127,6 +152,17 @@ export class Path {
       lowest = Math.min(lowest, Math.sqrt(point.limit ** 2 + 2 * brake * ahead))
     }
     return lowest
+  }
+
+  /** The radius of the tightest curve between two places, or Infinity. */
+  tightest(from: number, to: number): number {
+    let lowest = Infinity
+    for (let i = this.indexAt(from); i < this.points.length; i++) {
+      const point = this.points[i]
+      if (!point || point.along > to) break
+      if (point.along >= from) lowest = Math.min(lowest, point.limit)
+    }
+    return lowest ** 2 / DRIVING.corner
   }
 
   /** Points between two places, as a list of x and y. */

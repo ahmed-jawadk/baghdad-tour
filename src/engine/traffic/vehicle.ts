@@ -6,10 +6,18 @@ import {
   type VehicleType,
 } from '@/config/traffic.ts'
 import { Path, type Corner, type PathSpot } from './path.ts'
-import { coverWithCircles, poseOn, type Pose } from './pose.ts'
+import { coverWithCircles, frontAxle, poseOn, type Pose } from './pose.ts'
 import { lightAt, mayEnter, release, type Rider } from './right-of-way.ts'
 import type { Crosser, Crossing, RoadNode } from './road-net.ts'
-import { chooseNext, favouriteLane, laneLine, lanesOf, startOf, type Leg } from './route.ts'
+import {
+  chooseNext,
+  favouriteLane,
+  laneLine,
+  lanesOf,
+  startOf,
+  type LanePoint,
+  type Leg,
+} from './route.ts'
 import { isFree, lookAhead, type Looker, type Mover, type Obstacle } from './senses.ts'
 
 /** What all drivers share in one step. */
@@ -62,8 +70,48 @@ const spot: PathSpot = { x: 0, y: 0, up: 0, dirX: 0, dirY: 1 }
 /** Radians. Less than this is the same street that goes on. */
 const STRAIGHT_ON = 0.27
 const TURNS_BACK = 2.6
+/** A shorter link is only the middle of a junction. Its own line would send the driver in a zigzag. */
+const TINY = 4
+/** Metres at both ends of a lane without points of its own, so that a curve into it has room. */
+const CLEAR_ENDS = 4
 /** Corners of a street itself, which are not junctions. */
 const BEND = 3.5
+
+/** The end of a lane: the place, the direction of travel there, and how many metres of it may be cut off. */
+type LaneEnd = readonly [
+  { readonly x: number; readonly y: number },
+  dirX: number,
+  dirY: number,
+  room: number,
+]
+
+/** How much to cut off two lanes, so that the line between them turns as little as possible. */
+function gentlest(
+  [last, ax, ay, before]: LaneEnd,
+  [first, bx, by, after]: LaneEnd,
+): readonly [number, number] {
+  let [best, sharpest] = [[0, 0] as readonly [number, number], Infinity]
+  for (const cut of [0, 1.5, 3, 5, 8, 12]) {
+    const [back, on] = [Math.min(cut, before), Math.min(cut, after)]
+    const x = first.x + bx * on - last.x + ax * back
+    const y = first.y + by * on - last.y + ay * back
+    const turn = (dirX: number, dirY: number): number =>
+      Math.abs(Math.atan2(dirX * y - dirY * x, dirX * x + dirY * y))
+    const sharp = Math.max(turn(ax, ay), turn(bx, by))
+    if (sharp < sharpest - 0.05) [best, sharpest] = [[back, on], sharp]
+  }
+  return best
+}
+
+function clearEnds(line: readonly LanePoint[]): readonly LanePoint[] {
+  const ends = [line[0], line.at(-1)]
+  return line.filter(
+    (point, i) =>
+      i === 0 ||
+      i === line.length - 1 ||
+      ends.every((end) => end && Math.hypot(end[0] - point[0], end[1] - point[1]) > CLEAR_ENDS),
+  )
+}
 
 /** One driver with their vehicle. It decides in every step how fast and where on the street to drive. */
 export class Vehicle implements Mover, Looker, Crosser {
@@ -87,18 +135,23 @@ export class Vehicle implements Mover, Looker, Crosser {
   /** Seconds since it appeared, and seconds that it hasn't moved. */
   age = 0
   still = 0
+  /** Seconds since it began to disappear, or 0. */
+  leaving = 0
   pose: Pose
   before: Pose
   vx = 0
   vy = 0
-  private rearShift = 0
   private bored = 0
+  /** Seconds that the brake light stays on. */
+  private lamp = 0
   private quiet = 0
   private ended = false
   /** Who stands in our way now. */
   facing: Mover | null = null
   private readonly stretches: Stretch[] = []
   private readonly lights: LightAhead[] = []
+  /** Legs before tiny links, whose junctions belong to the next curve. */
+  private readonly passed: Leg[] = []
   readonly kind: VehicleKind
   /** Decides who gives in when two drivers wait for each other. */
   readonly number: number
@@ -167,14 +220,13 @@ export class Vehicle implements Mover, Looker, Crosser {
     this.complain(obstacle, street, seconds)
 
     push = between(push, -DRIVING.hardest, type.pull)
-    this.braking = push < -0.7 || this.speed < 0.15
+    this.lamp = push < -0.7 || this.speed < 0.15 ? DRIVING.brakeLight : this.lamp - seconds
+    this.braking = this.lamp > 0
     this.speed = Math.max(0, this.speed + push * seconds)
     if (this.speed < 0.02 && push <= 0) this.speed = 0
     this.still = this.speed < 0.1 ? this.still + seconds : 0
     const moved = this.speed * seconds
-    this.along += moved
-    // The rear follows the front a little later, as if somebody had turned the wheel.
-    this.rearShift += (this.shift - this.rearShift) * Math.min(1, moved / type.wheelbase)
+    this.along += this.alongPath(moved)
     this.pose = this.stand(this.before, moved, seconds)
     this.vx = Math.sin(this.pose.heading) * this.speed
     this.vy = Math.cos(this.pose.heading) * this.speed
@@ -201,15 +253,15 @@ export class Vehicle implements Mover, Looker, Crosser {
   }
 
   private stand(before: Pose | null, moved: number, seconds: number): Pose {
-    return poseOn(
-      this.path,
-      this.type,
-      this.along,
-      [this.shift, this.rearShift],
-      before,
-      seconds,
-      moved,
-    )
+    return poseOn(this.path, this.type, this.along, this.shift, before, seconds, moved)
+  }
+
+  /** In a bend, the way of the wheels is longer or shorter than the line. The vehicle keeps its speed. */
+  private alongPath(moved: number): number {
+    if (moved === 0) return 0
+    const [ax, ay] = frontAxle(this.path, this.type, this.along, this.shift)
+    const [bx, by] = frontAxle(this.path, this.type, this.along + moved, this.shift)
+    return moved * between(moved / Math.max(1e-6, Math.hypot(bx - ax, by - ay)), 0.35, 1.8)
   }
 
   /** Metres to the next line where it has to stop, or Infinity. */
@@ -299,6 +351,11 @@ export class Vehicle implements Mover, Looker, Crosser {
       if (this.bored > 1.6 && isFree(this, street.movers, 0, 9, this)) this.goal = 0
     }
     this.goal = between(this.goal, Math.min(0, least), Math.max(0, most))
+    // Back to the lane in time for the next bend. The further away from it, the earlier.
+    const ahead = this.along + 6 + Math.abs(this.shift) * Math.max(4, this.speed)
+    const behind = this.along - this.type.nose - this.type.wheelbase
+    const room = this.path.tightest(behind, ahead) * DRIVING.asideInBend
+    this.goal = between(this.goal, -room, room)
     // Nobody slides sideways while standing.
     const most1 = Math.min(DRIVING.sideways, this.speed * 0.3) * seconds
     this.shift += between(this.goal - this.shift, -most1, most1)
@@ -354,16 +411,27 @@ export class Vehicle implements Mover, Looker, Crosser {
   private drive(leg: Leg): void {
     const offset = favouriteLane(leg.link, this.kind, this.taste)
     const [least, most] = lanesOf(leg.link, this.kind)
-    const line = laneLine(leg, offset).map(([x, y, up]) => ({ x, y, up, round: BEND }))
     const previous = this.stretches.at(-1)
+    if (previous && leg.link.length < TINY && previous.leg.link !== leg.link) {
+      this.passed.push(previous.leg)
+      const { least, most } = previous
+      this.stretches.push({ leg, from: Math.max(previous.from, this.path.end), least, most })
+      return
+    }
+    const line = clearEnds(laneLine(leg, offset)).map(([x, y, up]) => ({ x, y, up, round: BEND }))
     let from = 0
-    if (previous) from = this.join(previous, leg, line)
+    if (previous) from = this.join(previous, leg, line, most - offset)
     else line.forEach((corner) => this.path.add(corner))
     this.stretches.push({ leg, from, least: least - offset, most: most - offset })
   }
 
   /** Connects two lanes with a curve and remembers where the junction is. Returns where the new link begins. */
-  private join(previous: Stretch, leg: Leg, [first, ...rest]: readonly Corner[]): number {
+  private join(
+    previous: Stretch,
+    leg: Leg,
+    [first, ...rest]: readonly Corner[],
+    most: number,
+  ): number {
     const { path, type } = this
     const { tail } = path
     const [second] = rest
@@ -386,8 +454,20 @@ export class Vehicle implements Mover, Looker, Crosser {
       path.add({ ...two, onCurve: end })
     }
     if (angle > TURNS_BACK) {
-      const round = aside / 2
-      pair({ ...last, round }, { ...first, round })
+      // Turns around in one go, so it swings out to both edges of the street first.
+      const wide = Math.max(0, Math.min(previous.most, most))
+      const round = aside / 2 + wide
+      const swing = Math.min(5, come * 0.6, go * 0.4)
+      path.replaceLast({ ...last, x: last.x - ax * swing, y: last.y - ay * swing, round: BEND })
+      path.add({ x: last.x + ay * wide, y: last.y - ax * wide, up: last.up, round, onCurve: begin })
+      path.add({
+        x: first.x + by * wide,
+        y: first.y - bx * wide,
+        up: first.up,
+        round,
+        onCurve: end,
+      })
+      path.add({ ...first, x: first.x + bx * swing, y: first.y + by * swing, round: BEND })
     } else if (angle < STRAIGHT_ON) {
       if (aside < 0.15) path.replaceLast({ ...first, up, onCurve: both })
       else {
@@ -407,11 +487,23 @@ export class Vehicle implements Mover, Looker, Crosser {
       const [x, y] = [last.x + ax * ahead, last.y + ay * ahead]
       const possible = ahead > -come * 0.8 && ahead < 16 && behind > -16 && behind < go * 0.8
       if (possible) path.replaceLast({ x, y, up, round: type.turn, onCurve: both })
-      else pair({ ...last, round: type.turn }, { ...first, round: type.turn })
+      else {
+        const [back, on] = gentlest([last, ax, ay, come * 0.8], [first, bx, by, go * 0.8])
+        pair(
+          { x: last.x - ax * back, y: last.y - ay * back, up: last.up, round: type.turn },
+          { x: first.x + bx * on, y: first.y + by * on, up: first.up, round: type.turn },
+        )
+      }
     }
     rest.forEach((corner) => path.add(corner))
-    const enter = this.meetOthers(previous.leg, leg, start, stop)
-    this.watchLights(previous, stop, enter)
+    const legs = [...this.passed, previous.leg, leg]
+    this.passed.length = 0
+    let enter = Infinity
+    legs.slice(1).forEach((after, i) => {
+      enter = Math.min(enter, this.meetOthers(legs[i] as Leg, after, start, stop))
+    })
+    for (const before of legs.slice(0, -1))
+      this.watchLights({ ...previous, leg: before }, stop, enter)
     return stop
   }
 

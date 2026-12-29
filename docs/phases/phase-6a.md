@@ -87,6 +87,13 @@ Empty cache, 20 Mbps, 1920 × 1080. In brackets: Phase 5.
 4. **The two bus signs:** are باب المعظم and ساحة التحرير good, or do you want other places?
 5. **Horns:** do they fit, or are they annoying?
 
+## After the owner's review, 2026-12-29
+- **Half as much traffic.** At most 80 vehicles around you instead of 160, and 36 instead of 64 on a phone. One number changes it: `amount` in `src/config/traffic.ts`.
+- **No more glitching.** Vehicles could spin around, jump sideways and drive backwards in tight bends. Now only the front axle follows the line and the rear axle is pulled along behind it, as on a real vehicle.
+- Drivers go back to their lane before a bend, avoid hairpins and dead ends, and see earlier that somebody is changing into their lane.
+- `npm run test:roads -- traffic` fails when a vehicle spins, jumps or drives backwards.
+- **Still open:** the Kia, which waits for the owner's photos.
+
 ## Next
 Phase 6b, people: walkers, sellers and visitors on شارع المتنبي and شارع الرشيد, and named characters who speak Baghdadi. I will need you to review every sentence.
 

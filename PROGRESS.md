@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 6a, Traffic and tram. Finished on 2026-12-28, waiting for the owner's review on the branch `phase-6`. Nothing is committed yet, so the owner can read the changes.
+**Current phase:** 6a, Traffic and tram. Finished on 2026-12-28, on the branch `phase-6`. The owner reviewed it: less traffic and no glitching (both done on 2026-12-29), and a Kia like in the owner's photos (waiting for the photos).
 **Done:** Phase 0 (tag `phase-0`), then Phase 1, 2, 3, 4a, 4b and 5 (tags `phase-1-approved` to `phase-3-approved`, `phase-4a-approved` and `phase-4b-approved`). The tags have a longer name because branches are called `phase-1` and so on. Phase 5 was merged by the owner in pull request 2 and has no tag yet.
 **Next:** Phase 6b, People. Don't start without approval.
 
@@ -24,7 +24,8 @@
 - The game calls the Tahrir area الباب الشرقي, not حي الكيلاني.
 
 ## Open issues
-- The owner has to judge the traffic: colours of the Kia, how full the streets are, the signs on the buses, horns and bell. See `docs/phases/phase-6a.md`.
+- The Kia has to look like the owner's photos. They were sent in a chat on another computer, so they are needed again.
+- The owner has to judge the traffic: the signs on the buses, horns and bell. See `docs/phases/phase-6a.md`.
 - 61% of streets inside the neighbourhoods have no name or code. There we show the neighbourhood.
 - One street, "كورنيش الصدامية", keeps its name hidden until somebody knows today's name.
 - Trees, windows, water tanks and roof colours on the map are ours. The data only says where parks and buildings are.
@@ -62,3 +63,4 @@
 - 2026-12-28: Phase 5. 16 famous places as their own models, written in code, so Blender was not needed. Domes and minarets stand exactly where the map has them. Place cards with the creator of every monument, only with facts from two sources.
 - 2026-12-28: Phase 5 approved and merged by the owner.
 - 2026-12-28: Phase 6a. Traffic on the real street network with 100 real traffic lights, and ترام الرشيد. All vehicles are written in code. Shadows of moving things need their own shadow picture without the shortcut for still objects.
+- 2026-12-29: Phase 6a, owner's review. Half as much traffic (`TRAFFIC.amount`). Vehicles no longer spin, jump, drive backwards or slide into each other: the rear axle is pulled along behind the front one, drivers are back in their lane before a bend, and avoid hairpins and dead ends. `npm run test:roads -- traffic` checks this now.

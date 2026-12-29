@@ -83,6 +83,13 @@ const bend = (from: Leg, to: Leg): number => {
   return Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)))
 }
 
+/** A turn sharper than this is only taken when there is no other way. Nobody drives like that in traffic. */
+const SHARP = 2
+const RARELY = 0.01
+
+/** True when the street ends there and the only way on is back. */
+const isDeadEnd = (leg: Leg): boolean => endOf(leg).links.every((link) => link === leg.link)
+
 export const fits = (link: Link, kind: VehicleKind): boolean =>
   link.half * 2 >= VEHICLE_TYPES[kind].street && (link.life.shares[kind] ?? 0) > 0
 
@@ -99,7 +106,8 @@ export function chooseNext(from: Leg, kind: VehicleKind, random: () => number): 
       if (angle > 2.6 || (link === from.link && link.from !== link.to)) continue
       const straight = angle < 0.5 ? 3.5 : 1
       const size = 0.4 + ROAD_RANK[link.kind]
-      options.push({ leg, weight: fits(link, kind) ? straight * size : 0 })
+      const odd = angle > SHARP || isDeadEnd(leg) ? RARELY : 1
+      options.push({ leg, weight: fits(link, kind) ? straight * size * odd : 0 })
     }
   let rest = random() * options.reduce((sum, { weight }) => sum + weight, 0)
   for (const { leg, weight } of options) if (weight > 0 && (rest -= weight) <= 0) return leg

@@ -148,6 +148,6 @@ export class Tram implements Mover, Looker {
   }
 
   private stand(before: Pose | null, moved: number, seconds: number): Pose {
-    return poseOn(this.path, TYPE, this.along, [0, 0], before, seconds, moved)
+    return poseOn(this.path, TYPE, this.along, 0, before, seconds, moved)
   }
 }

@@ -73,13 +73,18 @@ export function lookAhead(
   for (const mover of movers) {
     if (mover === self || mover === ignore) continue
     const near = self.half + mover.half + DRIVING.beside
-    const far = half + DRIVING.lookStep + mover.reach + near
+    const soon = Math.hypot(mover.vx, mover.vy) * DRIVING.foresee
+    const far = half + DRIVING.lookStep + mover.reach + near + soon
     const dx = mover.x - mx
     const dy = mover.y - my
     if (dx * dx + dy * dy > far * far || Math.abs(mover.up - self.up) > OTHER_LEVEL) continue
-    for (let c = 0; c < mover.circles.length; c += 2) {
-      const x = mover.circles[c] ?? 0
-      const y = mover.circles[c + 1] ?? 0
+    // Somebody who drives the same way may be about to change into our lane, so look at where they will be, too.
+    const same = mover.vx * (way[2] ?? 0) + mover.vy * (way[3] ?? 0) > 1
+    const { length } = mover.circles
+    for (let c = 0; c < (same ? length * 2 : length); c += 2) {
+      const later = c < length ? 0 : DRIVING.foresee
+      const x = (mover.circles[c % length] ?? 0) + mover.vx * later
+      const y = (mover.circles[(c % length) + 1] ?? 0) + mover.vy * later
       for (let i = 0; i < count;) {
         const ahead = i * DRIVING.lookStep
         if (best && ahead - near > best.gap) break

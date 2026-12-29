@@ -31,31 +31,65 @@ export const blendPose = (a: Pose, b: Pose, t: number): Pose => ({
 const front: PathSpot = { x: 0, y: 0, up: 0, dirX: 0, dirY: 1 }
 const rear: PathSpot = { x: 0, y: 0, up: 0, dirX: 0, dirY: 1 }
 
-/** Works out how something with two axles stands on its path. `shift` moves it to the right of the line. */
+/** Places before and after the axle that count for steering, as shares of the reach. */
+const STEER = [-1, -0.5, 0, 0.5, 1] as const
+/** Nobody turns the wheel in an instant: it takes about this share of the wheelbase. */
+const STEER_REACH = 0.7
+
+/**
+ * Where the front axle is. `shift` moves it to the right of the line. It takes the middle of a short piece of the line,
+ * so a kink on the map becomes a gentle bend.
+ */
+export function frontAxle(
+  path: Path,
+  type: VehicleType,
+  along: number,
+  shift: number,
+): readonly [x: number, y: number] {
+  const at = along - type.nose
+  const reach = Math.max(0, Math.min(type.wheelbase * STEER_REACH, path.end - at))
+  let [x, y] = [0, 0]
+  for (const share of STEER) {
+    path.at(at + share * reach, front)
+    x += (front.x + front.dirY * shift) / STEER.length
+    y += (front.y - front.dirX * shift) / STEER.length
+  }
+  path.at(at, front)
+  return [x, y]
+}
+
+/**
+ * Works out how something with two axles stands on its path. Only the front axle follows the path. The rear axle is
+ * pulled along behind it, as on a real vehicle, so nothing can snap around or slide sideways.
+ */
 export function poseOn(
   path: Path,
   type: VehicleType,
   along: number,
-  shift: readonly [front: number, rear: number],
+  shift: number,
   before: Pose | null,
   seconds: number,
   moved: number,
 ): Pose {
-  path.at(along - type.nose, front)
+  const [fx, fy] = frontAxle(path, type, along, shift)
+  const frontUp = front.up
   path.at(along - type.nose - type.wheelbase, rear)
-  const [fx, fy] = [front.x + front.dirY * shift[0], front.y - front.dirX * shift[0]]
-  const [rx, ry] = [rear.x + rear.dirY * shift[1], rear.y - rear.dirX * shift[1]]
-  const wanted = Math.atan2(fx - rx, fy - ry)
+  const half = type.wheelbase / 2
+  const [oldX, oldY] = before
+    ? [before.x - Math.sin(before.heading) * half, before.y - Math.cos(before.heading) * half]
+    : [rear.x + rear.dirY * shift, rear.y - rear.dirX * shift]
+  const wanted = Math.atan2(fx - oldX, fy - oldY)
   const old = before?.heading ?? wanted
-  const turn = Math.atan2(Math.sin(wanted - old), Math.cos(wanted - old))
-  const pull = type.leans && before ? Math.atan((moved * turn) / (seconds * seconds * 9.81)) : 0
-  const lean = before ? before.lean + (between(pull, -0.5, 0.5) - before.lean) * 0.2 : 0
+  const heading = old + Math.atan2(Math.sin(wanted - old), Math.cos(wanted - old))
+  const pull =
+    type.leans && before ? Math.atan((moved * (heading - old)) / (seconds * seconds * 9.81)) : 0
+  const lean = before ? before.lean + (between(pull, -0.5, 0.5) - before.lean) * 0.12 : 0
   return {
-    x: (fx + rx) / 2,
-    y: (fy + ry) / 2,
-    up: (front.up + rear.up) / 2,
-    heading: old + turn,
-    pitch: Math.atan((front.up - rear.up) / type.wheelbase),
+    x: fx - Math.sin(heading) * half,
+    y: fy - Math.cos(heading) * half,
+    up: (frontUp + rear.up) / 2,
+    heading,
+    pitch: Math.atan((frontUp - rear.up) / type.wheelbase),
     lean,
     rolled: (before?.rolled ?? 0) + moved,
   }

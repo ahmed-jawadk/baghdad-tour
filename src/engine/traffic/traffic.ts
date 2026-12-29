@@ -56,6 +56,8 @@ export interface Shown {
   readonly grown: number
 }
 
+const between01 = (value: number): number => Math.max(0, Math.min(1, value))
+
 /** Everybody else counts from 1. */
 const TRAM_NUMBER = 0
 /** Vehicles made in one picture: many when you arrive, and few while you ride. */
@@ -147,8 +149,11 @@ export class Traffic {
 
   /** Everything to draw. */
   *shown(): Iterable<Shown> {
-    for (const { kind, before, pose, braking, number, age } of this.vehicles)
-      yield { kind, before, pose, braking, number, grown: Math.min(1, age / TRAFFIC.appear) }
+    for (const vehicle of this.vehicles) {
+      const { kind, before, pose, braking, number, age, leaving } = vehicle
+      const grown = between01(Math.min(age, TRAFFIC.appear - leaving) / TRAFFIC.appear)
+      yield { kind, before, pose, braking, number, grown }
+    }
     if (this.tram) {
       const { before, pose, braking } = this.tram
       yield { kind: 'tram', before, pose, braking, number: TRAM_NUMBER, grown: 1 }
@@ -165,7 +170,7 @@ export class Traffic {
     if (Math.hypot(x - this.center.x, y - this.center.y) > reach * 0.6) this.arriving = true
     this.center = { x, y }
     this.lookAround(reach)
-    this.removeFar(view, reach)
+    this.removeFar(view, reach, seconds)
     this.fill(view, reach)
 
     this.rest = Math.min(this.rest + seconds, TRAFFIC.mostSteps * TRAFFIC.step)
@@ -239,19 +244,21 @@ export class Traffic {
       const [x, y] = link.middle
       if (Math.hypot(x - center.x, y - center.y) > reach + link.length / 2) return []
       const busy = link.kind === 'street' && link.shops ? SHOPS_ARE_BUSY : 1
-      return [{ link, share: (link.length / 100) * link.life.density * busy }]
+      return [{ link, share: (link.length / 100) * link.life.density * busy * TRAFFIC.amount }]
     })
     this.wanted = this.around.reduce((sum, { share }) => sum + share, 0)
   }
 
-  private removeFar({ eye }: TrafficView, reach: number): void {
+  private removeFar({ eye }: TrafficView, reach: number, seconds: number): void {
     const { center, vehicles } = this
     for (let i = vehicles.length - 1; i >= 0; i--) {
       const vehicle = vehicles[i] as Vehicle
       const away = Math.hypot(vehicle.x - center.x, vehicle.y - center.y)
       const seen = Math.hypot(vehicle.x - eye.x, vehicle.y - eye.y) < STUCK_AWAY
       const lost = !seen && (vehicle.finished || vehicle.still > STUCK) && !vehicle.held
-      if (away <= reach * TRAFFIC.leaveAfter && !lost) continue
+      if (vehicle.leaving === 0 && away <= reach * TRAFFIC.leaveAfter && !lost) continue
+      vehicle.leaving += seconds
+      if (vehicle.leaving < TRAFFIC.appear) continue
       vehicle.leave()
       vehicles.splice(i, 1)
     }

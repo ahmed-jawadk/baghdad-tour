@@ -124,13 +124,15 @@ export const STREET_LIFE: Partial<Readonly<Record<RoadKind, StreetLife>>> = {
 export const SHOPS_ARE_BUSY = 3
 
 export const TRAFFIC = {
+  /** How full all streets are. 1 is busy, as in the first version, and the owner wanted less (2026-12-29). */
+  amount: 0.5,
   /** Seconds of one simulation step. Pictures are blended between two steps. */
   step: 1 / 30,
   /** After a pause, such as another browser tab, no more than this many steps at once. */
   mostSteps: 4,
   /** From this height above the street nobody can see a tuk-tuk any more. */
   highest: 1150,
-  /** Seconds that a new vehicle takes to appear, far away from you. */
+  /** Seconds that a vehicle takes to appear or to disappear, far away from you. */
   appear: 0.7,
   /** Vehicles appear beyond this share of the busy area, unless you have just arrived. */
   appearFrom: 0.55,
@@ -155,6 +157,10 @@ export const DRIVING = {
   hardest: 7,
   /** Metres per second sideways. */
   sideways: 1.3,
+  /** In a bend, they stay this close to their lane, as a share of its radius. Further inside there is no room to turn. */
+  asideInBend: 0.4,
+  /** Seconds that they think ahead about somebody who drives beside them. */
+  foresee: 0.6,
   /** Drivers look this far ahead at least, and at most. */
   look: [9, 48],
   /** Metres between two points of the way ahead that they check. */
@@ -163,6 +169,8 @@ export const DRIVING = {
   giveWay: 3.2,
   /** After this many seconds others let a driver in, and after the second number nothing holds them back. */
   patience: [4, 14],
+  /** Seconds that a brake light stays on at least, so that it doesn't flicker. */
+  brakeLight: 0.6,
   /** Seconds behind you before somebody uses the horn, and between two horns. */
   hornAfter: 2.6,
   hornPause: 7,

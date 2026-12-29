@@ -231,7 +231,7 @@ describe('drivers', () => {
           if (a !== b && touchBox(b.pose, b.type, a.x, a.y, 0.05)) touching++
       }
     })
-    expect(traffic.vehicles.length).toBeGreaterThan(15)
+    expect(traffic.vehicles.length).toBeGreaterThan(8)
     expect(moving / seen).toBeGreaterThan(0.6)
     expect(touching / seen).toBeLessThan(0.002)
   })
@@ -265,7 +265,7 @@ describe('drivers', () => {
       for (const { x, y, reach } of traffic.vehicles)
         expect(Math.hypot(x - 200, y - 200)).toBeGreaterThan(Math.min(1, reach))
     })
-    expect(passed).toBeGreaterThan(8)
+    expect(passed).toBeGreaterThan(4)
   })
 
   it('leave nothing behind when the city is seen from high up', () => {
