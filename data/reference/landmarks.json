@@ -16,9 +16,10 @@
     { "id": "kahramana", "ways": [932198933], "clear": 8.5 },
     { "id": "shaheed", "ways": [1089391780], "clear": 96 },
     { "id": "baghdad-tower", "buildings": ["برج بغداد"] },
-    { "id": "kadhimiya", "ways": [1058585283, 1058585277, 1058585308, 1058585307], "at": [[44.337494, 33.380658]] },
+    { "id": "kadhimiya", "ways": [1058585283, 1058585277, 1058585308, 1058585307, 1058585284], "at": [[44.337494, 33.380658]], "pavedCourts": true },
     { "id": "abu-hanifa", "buildings": ["جامع أبو حنيفة النعمان"] },
     { "id": "adhamiya-clock", "buildings": ["ساعة الأعظمية"] },
+    { "id": "abbasid-palace", "buildings": ["القصر العباسي"] },
     { "id": "jumhuriya-arch", "ways": [1176936667], "onBridge": true }
   ]
 }

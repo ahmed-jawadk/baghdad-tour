@@ -1,15 +1,15 @@
 import type { Ring } from '@/engine/city/build/lathe.ts'
 import { Shaper, type Local } from '../kit/shaper.ts'
-import { smooth, stone, tiles } from '../kit/stuff.ts'
+import { smooth, tiles } from '../kit/stuff.ts'
 import { roundOf, type ModelBuilder, type Solid } from '../model.ts'
 
 /** Ismail Fatah Al-Turk, 1983: a dome of 40 m, split in two halves that have slid apart. */
 const TURQUOISE = tiles('plain', '#2a9ea6', 1.6)
 const INSIDE = tiles('plain', '#2b7f8c', 1.6)
 const RIM = tiles('plain', '#47b0b3', 1.2)
-const PAVING = stone('#d9cfbb')
+const PAVING = smooth('#d9cfbb')
 const EDGE = smooth('#e4dccb')
-const STEEL = smooth('#d8d4cc')
+const [RED, WHITE, BLACK] = [smooth('#c0202c'), smooth('#f0ede6'), smooth('#17171a')]
 
 /** Height and radius, read from a photo from the front. The dome is widest above the ground, like a drop. */
 const DOME: readonly Ring[] = [
@@ -43,6 +43,7 @@ export const buildShaheed: ModelBuilder = (site, { main }) => {
   return [
     // A place to remember. The motorcycle stays outside.
     roundOf(model, [0, 0], PLATFORM.radius, -0.5, 1.2),
+    roundOf(model, [0, 0], FLAG.wide / 2, 0, FLAG.high),
     ...halves.map((half): Solid => ({ ring: half.worldRing(footOf()), foot: 0, top: 36 })),
   ]
 }
@@ -128,7 +129,58 @@ function addPlatform(model: Shaper): void {
   )
 }
 
-/** The pole of the flag that hangs between the halves. */
+/** Read from a photo, where the people below give the scale. */
+const FLAG = { high: 8.4, wide: 2.5, folds: 7, twist: 0.62 } as const
+
+/**
+ * The flag of Iraq as a sculpture: cloth that winds upwards around itself. The stripes are upright, because the flag
+ * hangs. We leave the writing out.
+ */
 function addFlag(model: Shaper): void {
-  model.rod([0, 0, PLATFORM.high], [0, 0, 9], 0.09, STEEL, 6)
+  const { high, wide, folds, twist } = FLAG
+  const stripes = [RED, WHITE, BLACK]
+  const [columns, rows] = [54, 16]
+  const place = (column: number, row: number): Local => {
+    const up = row / rows
+    const angle = (column / columns + up * twist) * Math.PI * 2
+    // Broad at the foot, narrow below the middle, and open again at the top, with deep folds.
+    const waist = 0.62 + 0.42 * Math.cos(up * Math.PI * 1.7) ** 2 * (up < 0.55 ? 1 : 0.75)
+    const fold = 1 + 0.17 * Math.sin((column / columns) * folds * Math.PI * 2 + up * 4)
+    const radius = (wide / 2) * waist * fold
+    // The upper edge of the cloth rises and falls.
+    const edge = high * (1 - 0.04 * up * (1 + Math.sin((column / columns) * Math.PI * 4)))
+    return [Math.cos(angle) * radius, -Math.sin(angle) * radius, PLATFORM.high + up * edge]
+  }
+  for (let column = 0; column < columns; column++) {
+    const stuff = stripes[Math.floor((column / columns) * 6) % 3] ?? WHITE
+    for (let row = 0; row < rows; row++) {
+      const [a, b, c, d] = [
+        place(column, row),
+        place(column + 1, row),
+        place(column + 1, row + 1),
+        place(column, row + 1),
+      ]
+      model.face([a, b, c], stuff)
+      model.face([a, c, d], stuff)
+    }
+  }
+  model.turned(
+    [0, 0, PLATFORM.high],
+    [
+      [0, 2.6],
+      [0.3, 2.3],
+      [0.301, 0.02],
+    ],
+    24,
+    smooth('#4a4a4c'),
+  )
+  model.turned(
+    [0, 0, PLATFORM.high + high * 0.86],
+    [
+      [0, wide * 0.42],
+      [0.001, 0.01],
+    ],
+    20,
+    BLACK,
+  )
 }

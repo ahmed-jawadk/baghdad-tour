@@ -6,6 +6,7 @@ import { buffersOfGrid, buildGrid } from '@/engine/ride/segment-grid.ts'
 import type { LandmarkSite } from '@/shared/landmarks.ts'
 import { at } from '@/shared/outline.ts'
 import type { ModelBuilder, Solid } from './model.ts'
+import { buildAbbasidPalace } from './models/abbasid-palace.ts'
 import { buildAbuHanifa, buildAdhamiyaClock } from './models/abu-hanifa.ts'
 import { buildBaghdadTower } from './models/baghdad-tower.ts'
 import { buildFreedom } from './models/freedom.ts'
@@ -40,6 +41,7 @@ export const MODELS: Readonly<Record<string, ModelBuilder>> = {
   'qishla-clock': buildQishlaClock,
   mutanabbi: buildMutanabbi,
   rusafi: buildRusafi,
+  'abbasid-palace': buildAbbasidPalace,
   'jumhuriya-arch': buildJumhuriyaArch,
 }
 

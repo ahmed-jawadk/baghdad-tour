@@ -50,6 +50,12 @@ export const carved = (hex: string, size = 0.7): Stuff => ({
   surface: 'carved',
   detail: (along, up) => [along / size, up / size, 0, 0],
 })
+/** Brick laid in a zigzag of short raised bars, as on the Abbasid Palace and the old minaret. `size` is one bar in metres. */
+export const woven = (hex: string, size = 0.5): Stuff => ({
+  colour: rgb(hex),
+  surface: 'carved',
+  detail: (along, up) => [along / size, up / size, 1, 0],
+})
 /** Glazed tiles with one of the painted patterns. `size` is the size of one motif in metres. */
 export const tiles = (pattern: TilePattern, hex: string, size = 1): Stuff => ({
   colour: rgb(hex),

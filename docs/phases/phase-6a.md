@@ -116,6 +116,29 @@ The owner found walls across جسر الطابقين and جسر الجمهوري
 
 ![The arch on جسر الجمهورية, from the motorcycle](img/phase-6a-jumhuriya-arch.jpg)
 ![The same arch from above](img/phase-6a-jumhuriya-arch-air.jpg)
+
+## Famous places compared with photos (2026-12-31)
+
+| Place | What was wrong | Now |
+|---|---|---|
+| جامع الحيدر خانة | Minaret on the wrong side, a gate that no longer exists, dome with a faint pattern | Minaret on the northern corner, both gates of today, scrolls on the dome |
+| جامع أبي حنيفة | Minaret at the wrong dome, high turquoise domes of the 1960s, no gate | Minaret at the eastern dome with its golden cap, ribbed brick domes, the gate in the east |
+| ساعة الأعظمية | Rings and a wide top that it does not have | One pattern of stars, and clocks in frames with eight sides |
+| جامع الخلفاء | Windows in the walls of the hall, a plain foot of the minaret, no gate | Closed hall above a dark ground floor, carved foot, the gate on شارع الجمهورية |
+| نصب الشهيد | Only a pole where the flag stands | The flag as a sculpture, without writing |
+| القصر العباسي | Missing | New, the 18th place |
+| العتبة الكاظمية | Ordinary houses and trees in the courtyards, no porches, no clock tower, no western gate, domes and gates too high, blue walls outside | Empty paved courtyards, porches on columns with golden niches, the clock tower, باب صاحب الزمان, lower domes and gates, a yellow brick wall, ribbed golden caps |
+
+All glazed tiles had small speckles, also on الكاظمية. The cause was one exact comparison in the shader, the small program that colours every pixel on the graphics card.
+
+Photos, and everything that is still an estimate: [landmark-models.md](../research/landmark-models.md).
+
+![جامع الحيدر خانة](img/phase-6a-photo-haydar.jpg)
+![جامع أبي حنيفة](img/phase-6a-photo-hanifa.jpg)
+![جامع الخلفاء](img/phase-6a-photo-khulafa.jpg)
+![القصر العباسي](img/phase-6a-photo-abbasid.jpg)
+![نصب الشهيد](img/phase-6a-photo-shaheed.jpg)
+![العتبة الكاظمية](img/phase-6a-photo-kadhimiya.jpg)
 ![The lower deck of the two-storey bridge](img/phase-6a-two-storey.jpg)
 
 ## Next

@@ -171,20 +171,22 @@ export class Shaper {
     if (lid) this.plate(rings, top, lid)
   }
 
-  /** A flat floor or roof with any outline. */
-  plate(rings: readonly Outline[], up: number, stuff: Stuff): void {
+  /** A flat floor or roof with any outline. A ceiling is seen from below. */
+  plate(rings: readonly Outline[], up: number, stuff: Stuff, ceiling = false): void {
     const { points, index } = triangulate(rings)
     const placed: number[] = []
     for (let i = 0; i < points.length; i += 2) {
       const [right, front] = [at(points, i), at(points, i + 1)]
-      placed.push(this.corner([right, front, up], [0, 0, 1], stuff, right, front, up))
+      placed.push(
+        this.corner([right, front, up], [0, 0, ceiling ? -1 : 1], stuff, right, front, up),
+      )
     }
     for (let i = 0; i < index.length; i += 3)
       // `triangulate` turns the other way, because front points down on its paper.
       this.triangle(
         placed[index[i] ?? 0] ?? 0,
-        placed[index[i + 2] ?? 0] ?? 0,
-        placed[index[i + 1] ?? 0] ?? 0,
+        placed[index[i + (ceiling ? 1 : 2)] ?? 0] ?? 0,
+        placed[index[i + (ceiling ? 2 : 1)] ?? 0] ?? 0,
       )
   }
 

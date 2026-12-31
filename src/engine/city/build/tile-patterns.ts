@@ -8,6 +8,8 @@ export const TILE_PATTERNS = [
   'border',
   /** Dense flowers on dark blue, for the panels between windows. */
   'flowers',
+  /** Vines and flowers on a ground of the chosen colour, for yellow bands and panels. */
+  'garden',
   /** Diamonds of glazed brick around a minaret. */
   'diamonds',
 ] as const

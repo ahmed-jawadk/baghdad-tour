@@ -14,6 +14,8 @@ interface PlaceInput {
   readonly lat?: number
   readonly lon?: number
   readonly hood?: string
+  /** What you look at, in degrees clockwise from north. Such a place may lie on a named street without a junction. */
+  readonly heading?: number
   readonly default?: boolean
 }
 
@@ -76,7 +78,7 @@ export async function readDistricts(db: Database): Promise<Districts> {
   }
 }
 
-/** Moves every starting place to the nearest named junction that connects to the rest of the city. */
+/** Moves every starting place to the nearest named junction or street that connects to the rest of the city. */
 export async function readStartingPlaces(db: Database): Promise<StartingPlace[]> {
   const rows = await db.all<{
     refs: string[]
@@ -100,10 +102,11 @@ export async function readStartingPlaces(db: Database): Promise<StartingPlace[]>
   log(
     `road network: ${connected.size} of ${graph.size} points are connected (${((100 * connected.size) / graph.size).toFixed(1)}%)`,
   )
-  const junctions = [...connected].flatMap((id) => {
+  const spots = [...connected].flatMap((id) => {
     const node = graph.get(id)
-    return node && node.canStart && node.named && node.next.size >= 3 ? [node] : []
+    return node && node.canStart && node.named ? [node] : []
   })
+  const junctions = spots.filter((node) => node.next.size >= 3)
 
   const input = JSON.parse(readFileSync(FILES.startingPlaces, 'utf8')) as { places: PlaceInput[] }
   const result: StartingPlace[] = []
@@ -118,9 +121,11 @@ export async function readStartingPlaces(db: Database): Promise<StartingPlace[]>
     if (!wanted) throw new Error(`No position for starting place ${place.id}`)
     const { x, y } = wanted
     const distance = (n: { x: number; y: number }): number => Math.hypot(n.x - x, n.y - y)
-    const score = (n: (typeof junctions)[number]): number =>
+    const score = (n: (typeof spots)[number]): number =>
       distance(n) + (n.main ? 0 : SIDE_STREET_PENALTY)
-    const best = junctions.reduce((a, b) => (score(b) < score(a) ? b : a))
+    const best = (place.heading === undefined ? junctions : spots).reduce((a, b) =>
+      score(b) < score(a) ? b : a,
+    )
     // Face the neighbour that is furthest away: usually the longest clear view.
     const ahead = [...best.next]
       .flatMap((id) => graph.get(id) ?? [])
@@ -140,6 +145,7 @@ export async function readStartingPlaces(db: Database): Promise<StartingPlace[]>
       x: Math.round(best.x * 10) / 10,
       y: Math.round(best.y * 10) / 10,
       heading:
+        place.heading ??
         Math.round((Math.atan2(ahead.x - best.x, ahead.y - best.y) * 180) / Math.PI + 360) % 360,
       municipality: home?.municipality ?? '',
     })

@@ -12,6 +12,8 @@ interface LandmarkInput {
   readonly points?: readonly number[]
   readonly clear?: number
   readonly onBridge?: boolean
+  /** Its courtyards are paved squares, so none of our invented trees stand there. */
+  readonly pavedCourts?: boolean
   readonly at?: readonly (readonly [lon: number, lat: number])[]
 }
 
@@ -20,7 +22,8 @@ const round = (metres: number): number => Math.round(metres * CENTIMETRES) / CEN
 
 /**
  * Finds the famous places that have their own model, and creates the table landmark_buildings: the buildings on the map
- * that these models replace. Returns the outline and position of every one, for the file landmarks.json.
+ * that these models replace. The table landmark_courts has what would stand in their courtyards, and landmark_squares
+ * has the paved ones. Returns the outline and position of every one, for the file landmarks.json.
  */
 export async function readLandmarks(
   db: Database,
@@ -58,6 +61,16 @@ export async function readLandmarks(
   await db.run(`CREATE OR REPLACE TABLE landmark_buildings AS SELECT DISTINCT b.id FROM buildings b
     JOIN landmark_shapes s ON ST_Distance(ST_Centroid(b.g), ST_Centroid(s.g)) < 1
       OR (ST_Area(b.g) < ST_Area(s.g) / 2 AND ST_Contains(ST_Buffer(s.g, 2.5), ST_Centroid(b.g)))`)
+
+  // Shapes that a computer found in pictures from space. Inside a courtyard these are awnings, not houses.
+  await db.run(`CREATE OR REPLACE TABLE landmark_courts AS SELECT DISTINCT b.id FROM buildings b
+    JOIN landmark_shapes s ON ST_GeometryType(s.g) = 'POLYGON' AND ST_NumInteriorRings(s.g) > 0
+      AND ST_Contains(ST_MakePolygon(ST_ExteriorRing(s.g)), ST_Centroid(b.g))
+    WHERE b.source <> 'traced'`)
+  const paved = landmarks.filter((l) => l.pavedCourts).map((l) => quote(l.id))
+  await db.run(`CREATE OR REPLACE TABLE landmark_squares AS
+    SELECT ST_MakePolygon(ST_ExteriorRing(g)) AS g FROM landmark_shapes
+    WHERE landmark IN (${paved.join(', ')}) AND ST_NumInteriorRings(g) > 0`)
 
   const rows = await db.all<{ landmark: string; what: string; x: number; y: number; g: string }>(
     `SELECT landmark, what, ST_X(ST_Centroid(g)) AS x, ST_Y(ST_Centroid(g)) AS y, ST_AsGeoJSON(g) AS g

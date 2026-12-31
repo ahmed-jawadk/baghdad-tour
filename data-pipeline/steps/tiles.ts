@@ -309,6 +309,15 @@ export async function tiles(db: Database): Promise<void> {
     if (site.clear > 0)
       for (const tile of city.values())
         if (reachesTile(site, tile)) tile.buildings.push(standIn(site))
+  const squares = await db.all<{
+    tx: number
+    ty: number
+    shape: string
+  }>(`SELECT tx, ty, ST_AsGeoJSON(part) AS shape FROM (
+      SELECT t.tx, t.ty, unnest(ST_Dump(ST_Intersection(s.g, t.g))).geom AS part FROM landmark_squares s JOIN grid t ON ST_Intersects(s.g, t.g))
+    WHERE ST_GeometryType(part) = 'POLYGON'`)
+  for (const { tx, ty, shape } of squares)
+    city.get(tileKey(tx, ty))?.areas.push({ kind: 'plaza', name: null, rings: ringsOf(shape) })
   const columns = grid.map((t) => t.tx)
   const files = new Map<string, Buffer>()
   const fabric = new FabricGrid(grid)
@@ -320,7 +329,8 @@ export async function tiles(db: Database): Promise<void> {
         SELECT floor(ST_X(ST_Centroid(b.g)) / ${TILE_SIZE})::INT AS tx, floor(ST_Y(ST_Centroid(b.g)) / ${TILE_SIZE})::INT AS ty, b.id,
           b.source, b.kind, t.style, b.ar, b.en, b.height, f.area, f.main_road, f.military, f.municipality, ST_AsGeoJSON(b.g) AS shape,
           b.id IN (SELECT id FROM compounds) AS compound, b.id IN (SELECT id FROM landmark_buildings) AS landmark
-        FROM buildings b JOIN building_facts f USING (id) JOIN building_style t USING (id) WHERE ST_GeometryType(b.g) = 'POLYGON' AND b.id NOT IN (SELECT id FROM below_bridges))
+        FROM buildings b JOIN building_facts f USING (id) JOIN building_style t USING (id) WHERE ST_GeometryType(b.g) = 'POLYGON' AND b.id NOT IN (SELECT id FROM below_bridges)
+          AND b.id NOT IN (SELECT id FROM landmark_courts))
       WHERE tx >= ${from} AND tx < ${from + COLUMNS_AT_ONCE} ORDER BY id`)
     for (const row of rows) {
       const building = withPassages(row, corridors.get(row.id))

@@ -55,6 +55,57 @@ export function addDome(
   if (finial > 0) addFinial(shaper, [place[0], place[1], place[2] + high], finial)
 }
 
+/**
+ * A dome or a cap made of round ribs, like a peeled orange. `outline` is the height and radius of the ribs, and `deep`
+ * is the share of the radius that the grooves between them go inwards.
+ */
+export function addRibbed(
+  shaper: Shaper,
+  place: Local,
+  outline: readonly Ring[],
+  { ribs, deep, stuff, steps = 4 }: { ribs: number; deep: number; stuff: Stuff; steps?: number },
+): void {
+  closeBelow(shaper, place, outline[0]?.[1] ?? 0, stuff)
+  const [right, front, up] = place
+  const rib = (Math.PI * 2) / ribs
+  const corner = (ring: number, angle: number, middle: number): number => {
+    const [height, radius] = outline[ring] ?? [0, 0]
+    const [low, thick] = outline[ring - 1] ?? [height, radius]
+    const [high, thin] = outline[ring + 1] ?? [height, radius]
+    const long = Math.hypot(high - low, thick - thin) || 1
+    // Where in its rib the corner is, seen from the side of its own face, so the groove keeps a sharp edge.
+    const turn = (ribs / 2) * (((middle % rib) + rib) % rib) + (ribs / 2) * (angle - middle)
+    const reach = 1 - deep * (1 - Math.sin(turn))
+    const lean = -deep * (ribs / 2) * Math.cos(turn)
+    const size = Math.hypot(reach, lean)
+    const [out, along] = [reach / size, lean / size]
+    const [c, s] = [Math.cos(angle), Math.sin(angle)]
+    const rise = (high - low) / long
+    return shaper.corner(
+      [right + c * radius * reach, front - s * radius * reach, up + height],
+      [(c * out - s * along) * rise, (-s * out - c * along) * rise, (thick - thin) / long],
+      stuff,
+      angle * radius,
+      up + height,
+      up + (outline.at(-1)?.[0] ?? 0),
+    )
+  }
+  const count = ribs * steps
+  for (let ring = 1; ring < outline.length; ring++)
+    for (let side = 0; side < count; side++) {
+      const [from, to] = [(side / count) * Math.PI * 2, ((side + 1) / count) * Math.PI * 2]
+      const middle = (from + to) / 2
+      const [a, b, c, d] = [
+        corner(ring - 1, from, middle),
+        corner(ring - 1, to, middle),
+        corner(ring, to, middle),
+        corner(ring, from, middle),
+      ] as const
+      shaper.triangle(a, b, c)
+      shaper.triangle(a, c, d)
+    }
+}
+
 /** One piece of a minaret from the bottom up: its height, the radius at its foot and at its top. */
 export interface Stage {
   readonly high: number
@@ -198,4 +249,16 @@ export function addDrum(
 /** The low wall around a flat roof, along the edge of a facade. */
 export function addParapet(wall: Facade, up: number, high: number, stuff: Stuff, out = 0.12): void {
   wall.raised([rectangle(0, up, wall.length, up + high)], -0.3, out, stuff)
+}
+
+/** A piece of wall that stands `out` metres in front of another one: a gate. It starts at `along`. */
+export function standBefore(
+  shaper: Shaper,
+  wall: Facade,
+  along: number,
+  wide: number,
+  out: number,
+): Facade {
+  const [from, to] = [wall.place(along, 0, out), wall.place(along + wide, 0, out)]
+  return new Facade(shaper, [from[0], from[1]], [to[0], to[1]])
 }

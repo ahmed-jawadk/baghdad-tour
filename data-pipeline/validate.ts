@@ -349,7 +349,7 @@ const models = [...tiles.values()].flatMap((t) => t.buildings.filter((b) => b.la
 const homeless = landmarks.filter(
   ({ x, y }) => !models.some(({ rings }) => insideShape(x, y, rings.slice(0, 1))),
 )
-check(landmarks.length >= 17, `${landmarks.length} famous places have a position`)
+check(landmarks.length >= 18, `${landmarks.length} famous places have a position`)
 check(
   homeless.length === 0,
   `the detailed city leaves room for all of them${homeless.length ? `, but not for ${homeless.map((l) => l.id).join(', ')}` : ''}`,

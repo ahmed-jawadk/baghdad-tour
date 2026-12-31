@@ -44,7 +44,9 @@ export function glazedTiles(noise: Texture): Vec3 {
   return Fn(() => {
     const place = vec2(detail.x, detail.y).toVar()
     const pixel = fwidth(place.x).max(fwidth(place.y)).toVar()
-    const is = (pattern: TilePattern) => detail.z.equal(TILE_PATTERNS.indexOf(pattern))
+    // The number is never exact: between the corners of a triangle the graphics card rounds it a little.
+    const is = (pattern: TilePattern) =>
+      detail.z.sub(TILE_PATTERNS.indexOf(pattern)).abs().lessThan(0.5)
     const ground = surfaceColour.toVar()
     const navy = color(NAVY)
     const gold = color(GOLD)
@@ -67,27 +69,23 @@ export function glazedTiles(noise: Texture): Vec3 {
       ground.assign(mix(ground, ground.mul(0.6), joints.mul(0.5)))
     })
     If(is('vines'), () => {
-      const swap = cell.x.add(cell.y).mod(2).mul(2).sub(1)
-      // Two rows of rings that overlap look like one endless vine.
-      const ring = stroke(away.sub(0.36), 0.055, pixel)
+      // One curling branch in every cell. Neighbours turn the other way, so together they look like one endless vine.
+      const swap = cell.x.add(cell.y).mod(2).abs().mul(2).sub(1)
+      const wound = away.div(0.27).sub(angle.mul(swap).div(Math.PI * 2))
+      const branch = stroke(wound.fract().sub(0.5).mul(0.27), 0.042, pixel).mul(
+        smoothstep(0.47, 0.44, away),
+      )
       const corner = place.add(0.5).fract().sub(0.5)
-      const other = stroke(corner.length().sub(0.44), 0.045, pixel)
-      const curl = stroke(
-        at
-          .sub(vec2(swap.mul(0.13), 0.1))
-          .length()
-          .sub(0.12),
-        0.024,
-        pixel,
-      )
-      ground.assign(
-        mix(ground, navy, ring.max(other).max(curl).mul(near).add(near.oneMinus().mul(0.3))),
-      )
-      const leaf = smoothstep(0.17, 0.13, away.mul(angle.mul(3).add(1.57).sin().mul(0.34).add(1)))
-      const heart = smoothstep(0.075, 0.05, away)
-      const flower = smoothstep(0.13, 0.1, corner.length().mul(corner.x.abs().mul(2).add(0.9)))
-      ground.assign(mix(ground, gold, leaf.mul(near).add(near.oneMinus().mul(0.1))))
-      ground.assign(mix(ground, cream, heart.max(flower).mul(near)))
+      const stem = stroke(corner.length().sub(0.25), 0.034, pixel)
+      const far = smoothstep(0.75, 0.2, pixel)
+      ground.assign(mix(ground, navy, branch.max(stem).mul(far).add(far.oneMinus().mul(0.22))))
+      const petals = (from: Float, turned: Float, count: number): Float =>
+        from.mul(turned.mul(count).cos().mul(0.2).add(1)) as unknown as Float
+      const open = petals(corner.length() as unknown as Float, atan(corner.y, corner.x), 4)
+      const bud = petals(away as unknown as Float, angle, 3)
+      const yellow = smoothstep(0.19, 0.16, open).max(smoothstep(0.13, 0.1, bud))
+      ground.assign(mix(ground, gold, yellow.mul(far).add(far.oneMinus().mul(0.12))))
+      ground.assign(mix(ground, cream, smoothstep(0.075, 0.05, open).mul(near)))
     })
     If(is('border'), () => {
       const petals = away.mul(angle.mul(4).cos().mul(-0.24).add(1))
@@ -117,15 +115,29 @@ export function glazedTiles(noise: Texture): Vec3 {
       ground.assign(mix(ground, color('#e9e0c8'), smoothstep(0.08, 0.05, away)))
       ground.assign(mix(color('#3f6f94'), ground, smoothstep(0.3, 0.07, pixel)))
     })
+    If(is('garden'), () => {
+      const wave = place.y
+        .mul(Math.PI * 2)
+        .sin()
+        .mul(0.26)
+      const stems = stroke(at.x.sub(wave), 0.045, pixel).max(stroke(at.x.add(wave), 0.045, pixel))
+      const flower = away.mul(angle.mul(4).cos().mul(0.2).add(1))
+      const painted = mix(ground, navy, stems.mul(0.8)).toVar()
+      painted.assign(mix(painted, color('#2b9aa6'), smoothstep(0.21, 0.17, flower)))
+      painted.assign(mix(painted, cream, smoothstep(0.09, 0.06, away)))
+      ground.assign(mix(mix(ground, navy, 0.2), painted, near))
+    })
     If(is('diamonds'), () => {
       // Turned by 45 degrees, so the squares stand on their corners.
       const turned = vec2(place.x.add(place.y), place.x.sub(place.y))
       const inner = turned.fract().sub(0.5).abs()
       const band = inner.x.max(inner.y)
       const brick = color('#c39a5c')
-      const filled = mix(brick, ground, select(band.lessThan(0.17), 1, 0))
-      const pattern = mix(filled, navy, select(band.greaterThan(0.4), 1, 0))
-      ground.assign(mix(mix(brick, ground, 0.35), pattern, near))
+      // Mostly brick. Only a net of thin lines and the heart of every diamond are glazed.
+      const net = smoothstep(0.41, 0.43, band).max(smoothstep(0.13, 0.11, band))
+      const second = stroke(band.sub(0.27), 0.035, pixel)
+      const pattern = mix(mix(brick, ground, net), navy, second)
+      ground.assign(mix(mix(brick, ground, 0.3), pattern, near))
     })
     const worn = patches(noise, positionWorld.xz.add(positionWorld.y), 5)
     ground.mulAssign(worn.r.mul(0.22).add(0.87))
@@ -138,7 +150,7 @@ export function glazedTiles(noise: Texture): Vec3 {
   })() as unknown as Vec3
 }
 
-/** Brick that was cut into eight-pointed stars and diamonds before it was laid, so the low sun draws their edges. */
+/** Brick with a relief, so the low sun draws its edges: eight-pointed stars, or a zigzag of short bars. */
 export const carvedBrick = Fn(() => {
   const place = vec2(detail.x, detail.y)
   const pixel = fwidth(place.x).max(fwidth(place.y))
@@ -152,7 +164,15 @@ export const carvedBrick = Fn(() => {
     .max(stroke(star.sub(0.2), 0.02, pixel))
     .max(stroke(at.x.sub(at.y), 0.016, pixel).mul(smoothstep(0.3, 0.32, star)))
   const deep = smoothstep(0.17, 0.13, star).max(smoothstep(0.35, 0.4, star).mul(0.6))
-  const relief = mix(float(0.86), band.mul(0.24).add(0.96).sub(deep.mul(0.38)), near)
+  const stars = band.mul(0.24).add(0.96).sub(deep.mul(0.38))
+  // Squares that stand on a corner, each with two grooves. The grooves change direction from one to the next.
+  const slanted = vec2(place.x.add(place.y), place.x.sub(place.y)).mul(0.7071).toVar()
+  const square = slanted.floor()
+  const inside = slanted.fract()
+  const across = select(square.x.add(square.y).mod(2).abs().lessThan(0.5), inside.x, inside.y)
+  const groove = stroke(across.mul(2).fract().sub(0.5).div(2), 0.11, pixel)
+  const bars = groove.mul(-0.36).add(1.08)
+  const relief = mix(float(0.86), select(detail.z.greaterThan(0.5), bars, stars), near)
   return surfaceColour.mul(relief)
 })
 

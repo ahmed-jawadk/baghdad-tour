@@ -142,6 +142,13 @@ export const LANDMARK_TEXTS: Readonly<Record<string, LandmarkText>> = {
       en: 'The clock tower in front of the Abu Hanifa Mosque.',
     },
   },
+  'abbasid-palace': {
+    name: { ar: 'القصر العباسي', en: 'Abbasid Palace' },
+    about: {
+      ar: 'من أواخر العصر العباسي، حول ساحة بطابقين من الأقواس. يختلف الباحثون: أكان قصراً أم مدرسة؟',
+      en: 'From the late Abbasid age, with two floors of arches around a courtyard. Scholars disagree whether it was a palace or a school.',
+    },
+  },
   'jumhuriya-arch': {
     name: { ar: 'قوس جسر الجمهورية', en: 'Republic Bridge Arch' },
     about: {

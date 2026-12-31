@@ -142,7 +142,7 @@ test.describe('the city in 3D', () => {
     await page.goto('/')
     await arrived(page)
     await page.getByRole('button', { name: 'افتح القائمة' }).click()
-    await page.getByRole('button', { name: 'الكاظمية' }).click()
+    await page.getByRole('button', { name: 'الكاظمية', exact: true }).click()
     await expect(page.getByTestId('here')).not.toContainText('الباب الشرقي')
     await page.getByRole('button', { name: 'الخريطة' }).click()
     await expect(page.getByTestId('centre')).toContainText('الكاظمية')
