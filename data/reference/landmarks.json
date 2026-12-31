@@ -1,5 +1,5 @@
 {
-  "about": "Places that have their own model in src/engine/city/landmarks/models. 'buildings' are names on OpenStreetMap, 'ways' and 'points' are its ids, 'clear' is a circle in metres that the model fills and where nothing else may stand, and 'at' is a longitude and latitude inside a building without a name. The build takes their exact outline and position from the map, and also every dome and minaret that is mapped on them.",
+  "about": "Places that have their own model in src/engine/city/landmarks/models. 'buildings' are names on OpenStreetMap, 'ways' and 'points' are its ids, 'clear' is a circle in metres that the model fills and where nothing else may stand, 'onBridge' marks a place that stands on the bridge next to it, and 'at' is a longitude and latitude inside a building without a name. The build takes their exact outline and position from the map, and also every dome and minaret that is mapped on them.",
   "accessed": "2026-12-27",
   "source": "https://www.openstreetmap.org/way/ or /node/ + id",
   "landmarks": [
@@ -18,6 +18,7 @@
     { "id": "baghdad-tower", "buildings": ["برج بغداد"] },
     { "id": "kadhimiya", "ways": [1058585283, 1058585277, 1058585308, 1058585307], "at": [[44.337494, 33.380658]] },
     { "id": "abu-hanifa", "buildings": ["جامع أبو حنيفة النعمان"] },
-    { "id": "adhamiya-clock", "buildings": ["ساعة الأعظمية"] }
+    { "id": "adhamiya-clock", "buildings": ["ساعة الأعظمية"] },
+    { "id": "jumhuriya-arch", "ways": [1176936667], "onBridge": true }
   ]
 }

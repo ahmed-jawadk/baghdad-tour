@@ -10,6 +10,7 @@ import { buildAbuHanifa, buildAdhamiyaClock } from './models/abu-hanifa.ts'
 import { buildBaghdadTower } from './models/baghdad-tower.ts'
 import { buildFreedom } from './models/freedom.ts'
 import { buildHaydarKhana } from './models/haydar-khana.ts'
+import { buildJumhuriyaArch } from './models/jumhuriya-arch.ts'
 import { buildKadhimiya } from './models/kadhimiya.ts'
 import { buildKahramana } from './models/kahramana.ts'
 import { buildKhulafa } from './models/khulafa.ts'
@@ -39,6 +40,7 @@ export const MODELS: Readonly<Record<string, ModelBuilder>> = {
   'qishla-clock': buildQishlaClock,
   mutanabbi: buildMutanabbi,
   rusafi: buildRusafi,
+  'jumhuriya-arch': buildJumhuriyaArch,
 }
 
 /** One famous place, ready for the graphics card. */

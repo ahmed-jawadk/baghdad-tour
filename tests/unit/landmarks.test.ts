@@ -143,7 +143,7 @@ describe.skipIf(sites.length === 0)('models of famous places', () => {
 
 describe('the place you stand in front of', () => {
   const site = (id: string, x: number, y: number, ring: number[] = []): LandmarkSite => ({
-    ...{ id, x, y, clear: 0, rounds: [], shapes: ring.length ? [[ring]] : [] },
+    ...{ id, x, y, up: 0, clear: 0, rounds: [], shapes: ring.length ? [[ring]] : [] },
   })
   const wall = site('long wall', 50, 0, [0, -1, 100, -1, 100, 1, 0, 1])
   const statue = site('statue', 50, 80)

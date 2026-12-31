@@ -97,6 +97,8 @@ People join the traffic ring in Phase 6b.
 - **Springs** (`settle` in `motorcycle.ts`) also start softly. A value that only slows down at the end feels like a jump.
 - **What isn't drawn can't be touched.** Subways for people on foot are left out, otherwise the bike hits invisible walls.
 - **Walls open where roads join.** `railings.ts` decides this once, for what you see and for what you touch.
+- **Buildings open where roads pass through.** The map only has the outline of an arch or a gate. `data-pipeline/lib/passages.ts` divides it into parts beside the road and a part above it (`parts` in `tile.ts`). Colour, map and far city still use the whole outline.
+- **Piers never stand in a road.** `addPiers` looks at every road below the deck, over the whole width of the pier. When the middle is taken, two columns beside the lower road carry a beam.
 - **Roads beyond the border.** Every tile also holds the pieces of road up to 14 m outside it. They are not drawn. Without them, a tile would put a railing into a lane of its neighbour.
 - **Pavements** are cut out in the pipeline (`steps/pavements.ts`), because only the whole map knows which roads meet behind a tile border.
 - **The bike's shadow** has its own small shadow picture, drawn every time. All other shadows stand still.
@@ -206,4 +208,4 @@ The reference site averaged 117 FPS on this laptop but was still loading at 27 s
 
 ## Checks on every phase
 
-Unit tests, browser tests on desktop and phone size with WebGPU and WebGL 2, `npm run measure` (a first visit at 20 Mbps and a flight over the city: FPS, draw calls, memory, download size), `npm run measure:ride` (time until you ride, and FPS while riding) and `npm run test:roads` (rides along every bridge and underpass and a sample of streets, without graphics, and lists where something blocks the way. It lets traffic drive for a minute at four places and counts who touches, who is stuck and who drives at red. It also checks that the rider stays calm on Al-Jumhuriya Bridge and in the Tahrir underpass: less than 0.6 g up and down, less than 14° per second of nodding).
+Unit tests, browser tests on desktop and phone size with WebGPU and WebGL 2, `npm run measure` (a first visit at 20 Mbps and a flight over the city: FPS, draw calls, memory, download size), `npm run measure:ride` (time until you ride, and FPS while riding) and `npm run test:roads` (rides along every bridge and underpass and a sample of streets, without graphics, and lists where something blocks the way. It measures the free width of every bridge and ramp every two metres, because a rider who follows the middle misses walls at the joints. It lets traffic drive for a minute at four places and counts who touches, who is stuck and who drives at red. It also checks that the rider stays calm on Al-Jumhuriya Bridge and in the Tahrir underpass: less than 0.6 g up and down, less than 14° per second of nodding).

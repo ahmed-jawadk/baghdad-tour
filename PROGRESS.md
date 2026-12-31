@@ -39,14 +39,16 @@
 - The page crashed once on the built-in graphics chip with little free memory. Cause unknown, not seen again.
 - Draw calls reach 478 of 500 for short moments while the city loads. New things need to share the existing materials.
 - Which house has a shanasheel, a balcony or a garden is our guess, and so are the borders of the old quarters.
-- The owner has to read the 16 place cards in `src/content/landmarks.ts` and check the estimates in `docs/research/landmark-models.md`: the minarets of الحيدر خانة and أبو حنيفة, where the statues look, and the direction of نصب الشهيد.
+- The owner has to read the 17 place cards in `src/content/landmarks.ts` and check the estimates in `docs/research/landmark-models.md`: the minarets of الحيدر خانة and أبو حنيفة, where the statues look, and the direction of نصب الشهيد.
 - All other mosques are plain buildings, because we don't know their domes. The owner decides whether they may get simple ones.
 - Suggested for Phase 8: الجسر المعلق, القصر العباسي, إنقاذ الثقافة, شهريار وشهرزاد, تمثال السعدون, برج البنك المركزي, المتحف العراقي, ساحة الفردوس.
 - The S25 Ultra is not tested yet. `npm run phone` gives a secure address for it. Ask the owner for the numbers that `?measure` shows.
 - Names to decide: شارع خير الله طلفاح, its bridge, and سيوف القادسية.
 - May the motorcycle ride through streets that are closed to vehicles, such as Al-Mutanabbi Street?
 - The owner has to judge the engine sound and the words on the ride buttons.
-- 18 of 2,679 pieces of ramp are difficult to ride. `npm run test:roads` lists them.
+- 13 of 2,664 pieces of ramp are difficult to ride, and five places on ramps are closed, none of them on a bridge. `npm run test:roads` lists them.
+- Who designed the arch of جسر الجمهورية, and when? We found no source, so its card names nobody. Its height is measured in one photo.
+- The real جسر الجمهورية has yellow steel arches on round piers. Ours has plain piers. Suggested for Phase 8.
 
 ## Log
 - 2026-12-26: Phase 0. Reference played, data compared, research written.
@@ -64,3 +66,5 @@
 - 2026-12-28: Phase 5 approved and merged by the owner.
 - 2026-12-28: Phase 6a. Traffic on the real street network with 100 real traffic lights, and ترام الرشيد. All vehicles are written in code. Shadows of moving things need their own shadow picture without the shortcut for still objects.
 - 2026-12-29: Phase 6a, owner's review. Half as much traffic (`TRAFFIC.amount`). Vehicles no longer spin, jump, drive backwards or slide into each other: the rear axle is pulled along behind the front one, drivers are back in their lane before a bend, and avoid hairpins and dead ends. `npm run test:roads -- traffic` checks this now.
+- 2026-12-31: Walls on bridges, found by the owner. Piers no longer stand in the road below, 153 arches, gates and houses above a street are open, and railings no longer cross narrow ramps. `npm run test:roads` measures the free width of every bridge. Tile format 7: run `npm run data:build -- --from tiles` once.
+- 2026-12-31: The arch of جسر الجمهورية has its own model, built from a photo that the owner sent. It is the 17th famous place. Run `npm run data:build -- --from tiles` once more.

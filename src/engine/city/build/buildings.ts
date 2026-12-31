@@ -7,10 +7,10 @@ import {
   TANK_COLOURS,
   UNIT_COLOUR,
 } from '@/config/facade.ts'
-import { insideShape } from '@/engine/world/geometry.ts'
+import { distanceToLine, insideShape } from '@/engine/world/geometry.ts'
 import { buildingLook, ROOF_COLOURS, WALL_COLOURS } from '@/shared/building-look.ts'
 import { at, inset, lengthAround, longestWall, orient, turn } from '@/shared/outline.ts'
-import type { Building, Coordinates } from '@/shared/tile.ts'
+import type { Building, BuildingPart, Coordinates } from '@/shared/tile.ts'
 import { BLANK, type Dress, type Dresser } from './dress.ts'
 import { addArcade, addBeam, addDownpipe, addLantern } from './kit/arcade.ts'
 import { addConcreteBalcony, addIronBalcony, addLongBalcony } from './kit/balcony.ts'
@@ -27,6 +27,7 @@ import { packShop, shopsAlong, type Shop } from './shops.ts'
 /** Walls start a little below the ground, so there is never a gap. */
 const FOOT = -0.4
 const UP: Corner = [0, 0, 1]
+const DOWN: Corner = [0, 0, -1]
 
 /** Everything about one building that its parts need to know. */
 interface Job {
@@ -79,18 +80,17 @@ export class BuildingBuilder {
     const area = turn(outline) / 2
     const job: Job = { building, colour, look: wall + seed, random }
 
-    if (arcade && !simple) this.addArcadeHouse(job, arcade, outline)
-    else
-      for (const ring of rings)
-        for (const piece of wallsOf(ring)) {
-          const dress = simple ? BLANK : this.dresser.of(building, outline, piece)
-          const shops =
-            dress.ground === 'shop'
-              ? shopsAlong(piece, dress.shops, this.dresser.isRestored(piece))
-              : []
-          this.addWalls(job, piece, dress, shops)
-          if (dress !== BLANK) this.addWallItems(job, piece, dress, shops)
-        }
+    const dressOf = (wall: Wall): Dress =>
+      simple ? BLANK : this.dresser.of(building, outline, wall)
+
+    if (building.parts) {
+      const roofs = this.addParts(job, building.parts, rings, dressOf)
+      if (roofs) {
+        for (const part of roofs) this.addRoof(part, height, roofColour, colour, false, seed)
+        return
+      }
+    } else if (arcade && !simple) this.addArcadeHouse(job, arcade, outline)
+    else for (const ring of rings) this.addOutline(job, ring, dressOf)
     if (yard) {
       addYard(yard, (line) => this.frame(line), colour, random)
       if (random() < 0.6) this.addPorchTo(job, yard.parts[0]?.line, outline)
@@ -99,6 +99,74 @@ export class BuildingBuilder {
     this.addRoof(rings, height, roofColour, shade(colour, 1.06), walled, seed)
     if (!simple)
       this.addRoofItems(rings, area, height - (walled ? PARAPET.height : 0), colour, random)
+  }
+
+  /** All walls around a building, or around a hole in it. */
+  private addOutline(job: Job, ring: Coordinates, dressOf: (wall: Wall) => Dress): void {
+    for (const piece of wallsOf(ring)) {
+      const dress = dressOf(piece)
+      const shops =
+        dress.ground === 'shop'
+          ? shopsAlong(piece, dress.shops, this.dresser.isRestored(piece))
+          : []
+      this.addWalls(job, piece, dress, shops)
+      if (dress !== BLANK) this.addWallItems(job, piece, dress, shops)
+    }
+  }
+
+  /**
+   * An arch, a gate or a house above a street: its parts stand beside the road and span it.
+   * Returns the outlines that need their own roof, or null when one roof covers all of them.
+   */
+  private addParts(
+    job: Job,
+    parts: readonly BuildingPart[],
+    whole: readonly Coordinates[],
+    dressOf: (wall: Wall) => Dress,
+  ): Coordinates[][] | null {
+    const { building, colour, look } = job
+    const edges = whole.map((ring) => [...ring, ...ring.slice(0, 2)])
+    /** False for the walls inside the passage, where a balcony or a shop would stand in the way. */
+    const outside = ({ ax, ay, bx, by }: Wall): boolean =>
+      edges.some((edge) => distanceToLine((ax + bx) / 2, (ay + by) / 2, edge) < 0.15)
+    const oriented = parts.map(({ foot, rings }) => ({ foot, rings: orient(rings) }))
+    for (const { foot, rings } of oriented) {
+      if (foot === 0) {
+        for (const ring of rings)
+          this.addOutline(job, ring, (wall) => (outside(wall) ? dressOf(wall) : BLANK))
+        continue
+      }
+      for (const ring of rings)
+        for (const wall of wallsOf(ring))
+          this.addWall(wall, foot, building.height, colour, 'plain', look)
+      this.addCeiling(rings, foot, shade(colour, 0.92))
+    }
+    const areaOf = (rings: readonly Coordinates[]): number =>
+      rings.reduce((sum, ring) => sum + turn(ring) / 2, 0)
+    const covered = oriented.reduce((sum, { rings }) => sum + areaOf(rings), 0)
+    return covered > areaOf(orient(whole)) * 0.98 ? null : oriented.map(({ rings }) => rings)
+  }
+
+  /** What you see above you while you ride through an arch. */
+  private addCeiling(rings: readonly Coordinates[], up: number, colour: Rgb): void {
+    const { points, index } = triangulate(rings)
+    const first: number[] = []
+    for (let i = 0; i < points.length; i += 2)
+      first.push(
+        this.mesh.corner(
+          [points[i] ?? 0, points[i + 1] ?? 0, up],
+          DOWN,
+          colour,
+          'concrete',
+          [0, 0, 0, 0],
+        ),
+      )
+    for (let i = 0; i < index.length; i += 3)
+      this.mesh.triangle(
+        first[index[i] as number] as number,
+        first[index[i + 2] as number] as number,
+        first[index[i + 1] as number] as number,
+      )
   }
 
   private frame(wall: Wall): WallFrame {

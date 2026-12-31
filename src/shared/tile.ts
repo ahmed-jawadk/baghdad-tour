@@ -9,7 +9,7 @@ export const TILE_SIZE = 256
 export const UNITS_PER_METRE = 20
 /** Heights need smaller steps of 5 mm. On a smooth ramp, 5 cm would be a bump. */
 const HEIGHT_UNITS = 200
-export const TILE_FORMAT_VERSION = 6
+export const TILE_FORMAT_VERSION = 7
 
 export const ROAD_KINDS = [
   'motorway',
@@ -92,6 +92,13 @@ export interface AreaPiece {
   readonly rings: readonly Coordinates[]
 }
 
+/** A piece of a building that a road passes through. */
+export interface BuildingPart {
+  /** Metres above the ground where it begins: 0 beside the road, and higher where it spans the road. */
+  readonly foot: number
+  readonly rings: readonly Coordinates[]
+}
+
 export interface Building {
   readonly kind: BuildingKind
   readonly source: BuildingSource
@@ -102,6 +109,8 @@ export interface Building {
   readonly landmark: boolean
   readonly name: PlaceName | null
   readonly rings: readonly Coordinates[]
+  /** Only for arches, gates and houses above a street: what really stands there, with the way left open. */
+  readonly parts?: readonly BuildingPart[]
 }
 
 export interface Tile {
@@ -253,8 +262,9 @@ const bits = (...values: boolean[]): number =>
   values.reduce((sum, on, i) => sum + (on ? 2 ** i : 0), 0)
 /** Flags take the lower six bits of the byte that describes a road, and the kind of shops the upper two. */
 const ROAD_FLAGS = 64
-/** The source and the estimated height take the lower three bits of a building's byte, then come style and landmark. */
+/** The source and the estimated height take the lower three bits of a building's byte, then come style, parts and landmark. */
 const BUILDING_FLAGS = 8
+const PARTS_FLAG = 64
 const LANDMARK_FLAG = 128
 const bit = (value: number, index: number): boolean => (value & (1 << index)) !== 0
 
@@ -326,11 +336,18 @@ export function encodeTile(tile: Tile): Uint8Array<ArrayBuffer> {
       BUILDING_SOURCES.indexOf(building.source) * 2 +
         (building.heightEstimated ? 1 : 0) +
         BUILDING_STYLES.indexOf(building.style) * BUILDING_FLAGS +
+        (building.parts ? PARTS_FLAG : 0) +
         (building.landmark ? LANDMARK_FLAG : 0),
     )
     body.unsigned(Math.round(building.height * 10))
     body.unsigned(nameIndex(building.name))
     writeRings(building.rings)
+    if (!building.parts) continue
+    body.unsigned(building.parts.length)
+    for (const { foot, rings } of building.parts) {
+      body.unsigned(Math.round(foot * 10))
+      writeRings(rings)
+    }
   }
   body.unsigned(tile.pavements.length)
   tile.pavements.forEach(writeRings)
@@ -397,18 +414,22 @@ export function decodeTile(bytes: Uint8Array): Tile {
     name: readName(),
     rings: readRings(),
   }))
+  const readPart = (): BuildingPart => ({ foot: input.unsigned() / 10, rings: readRings() })
   const buildings = Array.from({ length: input.unsigned() }, (): Building => {
     const kind = pick(BUILDING_KINDS, input.byte())
     const origin = input.byte()
     return {
       kind,
       source: pick(BUILDING_SOURCES, (origin % BUILDING_FLAGS) >> 1),
-      style: pick(BUILDING_STYLES, Math.floor((origin % LANDMARK_FLAG) / BUILDING_FLAGS)),
+      style: pick(BUILDING_STYLES, Math.floor((origin % PARTS_FLAG) / BUILDING_FLAGS)),
       landmark: origin >= LANDMARK_FLAG,
       heightEstimated: (origin & 1) === 1,
       height: input.unsigned() / 10,
       name: readName(),
       rings: readRings(),
+      ...((origin & PARTS_FLAG) !== 0 && {
+        parts: Array.from({ length: input.unsigned() }, readPart),
+      }),
     }
   })
   const pavements = Array.from({ length: input.unsigned() }, readRings)

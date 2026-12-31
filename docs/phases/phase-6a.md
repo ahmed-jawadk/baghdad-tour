@@ -94,6 +94,30 @@ Empty cache, 20 Mbps, 1920 × 1080. In brackets: Phase 5.
 - `npm run test:roads -- traffic` fails when a vehicle spins, jumps or drives backwards.
 - **Still open:** the Kia, which waits for the owner's photos.
 
+## Walls on bridges, 2026-12-31
+The owner found walls across جسر الطابقين and جسر الجمهورية. A new check measured every road in the city, every two metres, and found three causes:
+
+| Cause | Where | Now |
+|---|---|---|
+| The piers of an upper bridge stood in the road below it | الجسر ذو الطابقين, and flyovers above other ramps | Columns on both sides of the lower road, with a beam |
+| The map gives only the outline of an arch or a gate, and the game made a solid block of it | قوس جسر الجمهورية, gates, houses above a lane: 153 buildings | The way is open, and the top stays above it when the building is high enough |
+| A railing opened for a joining ramp only when one of its posts stood in it | Two narrow ramps | It also looks between the posts |
+
+- The arch of جسر الجمهورية is a real one ([OpenStreetMap way 1176936667](https://www.openstreetmap.org/way/1176936667), read on 2026-12-31). After the owner sent a photo it got its own model: two beams with the stripes of the flag, the purple square between them and the spike above. It stands beside the road on slim posts, and the way below it is free. See [landmark-models.md](../research/landmark-models.md) for what is measured and what is estimated.
+- The old test missed all this: it rode each piece of road alone and stopped a few metres before its end. `passage-north` and `passage-south` in `npm run test:roads` now fail when any bridge is closed.
+- The tile format is now version 7. After pulling this, run `npm run data:build -- --from tiles` once.
+
+**Still closed, and why**
+- Two steep driveways into the tunnel near -459, 763 and -406, 711, where the map gives too little room for a ramp.
+- The end of the lane 120-5 beside a ramp. You can still turn into the street there.
+- Car parks, driveways that end in a building, and walled government sites.
+- Some alleys of the old town, such as 117-54, are only one or two metres wide between hand-drawn houses.
+- In 13 pieces of ramp (18 before) the test rider still gets lost, because a street and a ramp lie on top of each other on the map.
+
+![The arch on جسر الجمهورية, from the motorcycle](img/phase-6a-jumhuriya-arch.jpg)
+![The same arch from above](img/phase-6a-jumhuriya-arch-air.jpg)
+![The lower deck of the two-storey bridge](img/phase-6a-two-storey.jpg)
+
 ## Next
 Phase 6b, people: walkers, sellers and visitors on شارع المتنبي and شارع الرشيد, and named characters who speak Baghdadi. I will need you to review every sentence.
 

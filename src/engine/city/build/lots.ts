@@ -71,6 +71,7 @@ export function layOutLots({ buildings, roads, beyond }: Tile): Lot[] {
   const driven = new Streets(ground.filter((r) => r.kind !== 'path'))
   const neighbours = new Neighbours(buildings)
   return buildings.map((building): Lot => {
+    if (building.parts) return { building, arcade: null, yard: null }
     const arcade = building.style === 'arcade' ? buildArcade(building, shopping, neighbours) : null
     const lot = building.style === 'villa' ? buildYard(building, driven, neighbours) : null
     return lot ?? { building, arcade, yard: null }

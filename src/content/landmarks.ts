@@ -142,4 +142,11 @@ export const LANDMARK_TEXTS: Readonly<Record<string, LandmarkText>> = {
       en: 'The clock tower in front of the Abu Hanifa Mosque.',
     },
   },
+  'jumhuriya-arch': {
+    name: { ar: 'قوس جسر الجمهورية', en: 'Republic Bridge Arch' },
+    about: {
+      ar: 'قوس بألوان العلم العراقي فوق جسر الجمهورية.',
+      en: 'An arch in the colours of the Iraqi flag above Republic Bridge.',
+    },
+  },
 }

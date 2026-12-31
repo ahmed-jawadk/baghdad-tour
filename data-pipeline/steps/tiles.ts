@@ -37,9 +37,11 @@ import { FabricGrid } from '../lib/fabric.ts'
 import type { RaisedLine } from '../lib/elevation.ts'
 import { estimateHeight } from '../lib/heights.ts'
 import { log } from '../lib/log.ts'
+import { openForPassages, type Corridor } from '../lib/passages.ts'
 import { seededRandom, seedFromPosition } from '../../src/shared/random.ts'
 import { readRaisedRoads } from './elevation.ts'
 import { readLandmarks } from './landmarks.ts'
+import { readCorridors } from './passages.ts'
 import { readPavements } from './pavements.ts'
 import { readDistricts, readStartingPlaces } from './places.ts'
 import { readSignals } from './signals.ts'
@@ -70,6 +72,7 @@ interface AreaRow {
 }
 
 interface BuildingRow {
+  readonly id: string
   readonly tx: number
   readonly ty: number
   readonly source: BuildingSource
@@ -168,6 +171,14 @@ function toBuilding(row: BuildingRow): Building {
         }),
     name: row.landmark || NAMED_KINDS.includes(kind) ? nameOf(row) : null,
   }
+}
+
+/** Where a road runs through a building, the way is open. Walled sites and famous places have their own shapes. */
+function withPassages(row: BuildingRow, corridors: readonly Corridor[] | undefined): Building {
+  const building = toBuilding(row)
+  if (!corridors || row.compound || row.landmark) return building
+  const parts = openForPassages(building.rings, building.height, corridors)
+  return parts ? { ...building, parts } : building
 }
 
 /** A statue or a platform is no building on the map. A round one takes its place, so that no tree grows there. */
@@ -292,7 +303,8 @@ export async function tiles(db: Database): Promise<void> {
   await db.run(`CREATE OR REPLACE TEMP TABLE below_bridges AS SELECT DISTINCT b.id FROM buildings b
     JOIN (SELECT ST_Buffer(g, width / 2 + 0.6, 2) AS g FROM roads WHERE level > 0 OR id IN (${[...raised].flatMap(([id, { heights }]) => (heights.some((h) => h > 0.8) ? [id] : [])).join(', ')})) r
       ON ST_Intersects(b.g, r.g) WHERE b.source <> 'traced'`)
-  const landmarks = await readLandmarks(db)
+  const corridors = await readCorridors(db, raised)
+  const landmarks = await readLandmarks(db, raised)
   for (const site of landmarks)
     if (site.clear > 0)
       for (const tile of city.values())
@@ -311,7 +323,7 @@ export async function tiles(db: Database): Promise<void> {
         FROM buildings b JOIN building_facts f USING (id) JOIN building_style t USING (id) WHERE ST_GeometryType(b.g) = 'POLYGON' AND b.id NOT IN (SELECT id FROM below_bridges))
       WHERE tx >= ${from} AND tx < ${from + COLUMNS_AT_ONCE} ORDER BY id`)
     for (const row of rows) {
-      const building = toBuilding(row)
+      const building = withPassages(row, corridors.get(row.id))
       const tile = city.get(tileKey(row.tx, row.ty))
       if (!tile) continue
       tile.buildings.push(building)

@@ -1,6 +1,6 @@
 # What the models of the famous places are built on
 
-Accessed 2026-12-27. All 16 models are our own work, written in code. Photos were only looked at: we link to them and don't ship them. Positions, outlines, domes and minarets come from [OpenStreetMap](https://www.openstreetmap.org/copyright), see `data/reference/landmarks.json`.
+Accessed 2026-12-27, the arch of جسر الجمهورية on 2026-12-31. All 17 models are our own work, written in code. Photos were only looked at: we link to them and don't ship them. Positions, outlines, domes and minarets come from [OpenStreetMap](https://www.openstreetmap.org/copyright), see `data/reference/landmarks.json`.
 
 ## Shapes
 
@@ -22,6 +22,9 @@ Accessed 2026-12-27. All 16 models are our own work, written in code. Photos wer
 | العتبة الكاظمية | [domes and towers](https://commons.wikimedia.org/wiki/File:Al-Kadhimiya_Mosque,_Kadhmain_Shrine.jpg) (Muhammad Mahdi Karim, GFDL 1.2), [domes](https://commons.wikimedia.org/wiki/File:Al_imam_musa_al_kadhim.jpg) (Mohammed Ali Marizad, CC BY 4.0), [tiles](https://commons.wikimedia.org/wiki/File:Close-Up_Shot_of_Imam_Al-Kathim_%26_Imam_Jawad%27s_Clocktower_and_Gate.jpg) (Vain25, CC BY 4.0) | Outlines, domes and towers with their heights from the map | Pattern of the walls. No writing is copied |
 | جامع أبي حنيفة | [1960](https://commons.wikimedia.org/wiki/File:Abu_Hanifa_Mosque_in_1960.jpg) (Great Soviet Encyclopedia, Public domain), [garden side](https://commons.wikimedia.org/wiki/File:%D8%AC%D8%A7%D9%85%D8%B9_%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D9%85_%D8%A3%D8%A8%D9%8A_%D8%AD%D9%86%D9%8A%D9%81%D8%A9.jpg) (unknown author, Public domain) | Outline and four domes from the map | Where the minaret stands, and the colour of the high domes |
 | ساعة الأعظمية | [tower](https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%A7%D9%85%D8%A7%D9%85_%D8%A7%D8%A8%D9%88_%D8%AD%D9%86%D9%8A%D9%81%D8%A9_%D8%A7%D9%84%D9%86%D8%B9%D9%85%D8%A7%D9%86.jpg) (Zaid isam, CC BY-SA 4.0) | Outline and 34 m from the map | Heights of the clocks |
+| قوس جسر الجمهورية | One press photo from the front, sent by the owner: وكالة الأنباء العراقية (ina.iq), photographer صفاء علوان, all rights reserved. Only looked at. We don't have the link of its page | Width and place from [the map](https://www.openstreetmap.org/way/1176936667). Beams, stripes, square, bars, spike and their proportions from the photo | Height: 13 m to the tip of the spike, measured with the 21 m of the map as the scale. The map estimates 11.5 m. How deep the beams are, that the back looks like the front, and the ledge below the posts |
+
+We searched for more photos of this arch on 2026-12-31 and found none. The search of Wikimedia Commons was out of order that day, so only its categories, the photos near the bridge and the [Arabic Wikipedia article](https://ar.wikipedia.org/wiki/جسر_الجمهورية) were checked. The [photo there](https://commons.wikimedia.org/wiki/File:20201003052517_IMG_8012_(1).jpg) (MK-STUDIO, CC BY-SA 4.0) shows the bridge from the side: yellow steel arches on round piers. The bridge in the game doesn't look like that yet.
 
 ## Facts on the place cards
 
@@ -45,6 +48,7 @@ A card only says what at least two sources say. Where they disagree, it leaves t
 | العتبة الكاظمية | Imams Musa al-Kadhim and Muhammad al-Jawad | [WikiShia](https://ar.wikishia.net/view/الحرم_الكاظمي), [Wikipedia](https://en.wikipedia.org/wiki/Al-Kazimiyya_Mosque) |  |
 | جامع أبي حنيفة | Resting place of Imam Abu Hanifa | [Al-Jarida](https://www.aljarida.com/articles/1462090684543135000), [Wikipedia](https://en.wikipedia.org/wiki/Abu_Hanifa_Mosque) |  |
 | ساعة الأعظمية | Only what everybody can see | No second source for its history | Year: 1919 on the map, 1930 in Al-Jarida. A family blog names عبد الرزاق محسوب as its maker |
+| قوس جسر الجمهورية | Only what everybody can see | We found no source for its artist or its year |  |
 
 ## Left out
 
@@ -53,4 +57,4 @@ A card only says what at least two sources say. Where they disagree, it leaves t
 - **إنقاذ الثقافة، شهريار وشهرزاد، تمثال السعدون، برج البنك المركزي، المتحف العراقي، ساحة الفردوس:** suggested for Phases 8a and 8b.
 - **سيوف القادسية, نصب الجندي المجهول and other monuments of the former state:** the owner decides.
 - **All other mosques of the city** stay plain. We don't know their domes, and we don't invent them.
-- Writing on tiles. Verses may not be shown with mistakes, so there are plain blue bands instead.
+- Writing on tiles. Verses may not be shown with mistakes, so there are plain blue bands instead. For the same reason the flag on the arch of جسر الجمهورية has no writing.

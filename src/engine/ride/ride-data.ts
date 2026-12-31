@@ -137,7 +137,13 @@ function addLot({ building, arcade, yard }: Lot, wall: AddWall): void {
     for (let i = 0; i < ring.length; i += 2)
       wall([at(ring, i), at(ring, i + 1)], [at(ring, i + 2), at(ring, i + 3)], span, span)
   }
-  const { height, rings } = building
+  const { height, rings, parts } = building
+  if (parts) {
+    // The way through an arch is open, and its top is far above the rider.
+    for (const part of parts)
+      for (const ring of part.rings) around(ring, [part.foot || -0.5, height])
+    return
+  }
   if (arcade) around(arcade.ground, [-0.5, ARCADE.height])
   for (const ring of rings) around(ring, [arcade ? ARCADE.height : -0.5, height])
   for (const [x, y] of arcade?.columns ?? []) {

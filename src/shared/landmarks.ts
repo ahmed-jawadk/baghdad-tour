@@ -14,6 +14,8 @@ export interface LandmarkSite {
   /** The middle of its first shape, in world metres. */
   readonly x: number
   readonly y: number
+  /** Height of the bridge that it stands on, in metres. 0 for all others. */
+  readonly up: number
   /** Outlines with their holes. Empty for a statue that is only a point on the map. */
   readonly shapes: readonly (readonly Coordinates[])[]
   /** Metres around the middle that the model fills, where the map has no building. 0 for all others. */

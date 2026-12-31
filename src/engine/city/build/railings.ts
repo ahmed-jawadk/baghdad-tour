@@ -42,9 +42,19 @@ export function openForRoads(
     })
   }
   const parts: RibbonStop[][] = [[]]
+  let last: RibbonStop | null = null
   for (const stop of divided(stops, PIECE)) {
+    // On the outside of a bend the wall is longer than the road, and a narrow ramp fits between two stops.
+    if (
+      last &&
+      divided([last, stop], PIECE / 4)
+        .slice(1, -1)
+        .some(joins)
+    )
+      parts.push([])
     if (joins(stop)) parts.push([])
     else parts.at(-1)?.push(stop)
+    last = stop
   }
   return parts.filter((part) => part.length > 1).map((part) => ({ side, stops: part }))
 }
