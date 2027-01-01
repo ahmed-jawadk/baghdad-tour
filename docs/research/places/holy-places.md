@@ -215,6 +215,9 @@ They stand left and right of the road when you come from الكرخ over جسر 
 **25. جامع براثا.** Way 86180544, 51 x 109 m. [photo, 2015] Two equal minarets in a chessboard of beige and grey stone with green caps. Rebuilt in the 1950s [2].
 
 **26. الشيخ معروف الكرخي.** Rebuilt in a modern form in 2001 with a new minaret ([Wikipedia][en-maruf]). No outline, no open photo. **Needs photos from the owner.**
+  - The owner added it to step 5 of the plan on 2027-01-01. We searched again that day. Wikimedia's picture search was out of order, and the articles on [the cemetery][en-maruf] and on [معروف الكرخي](https://ar.wikipedia.org/wiki/معروف_الكرخي) have no picture of the mosque. [One photo](https://commons.wikimedia.org/wiki/File:Karkh_Cemetery.jpg) (Yusuf Asar Yathar, CC BY 4.0, 2019) shows the graves there: pale brick blocks with flat lids and carved headstones.
+  - Only in Wikipedia so far: built around his grave in 1215 to 1216, rebuilt in 2001 in a modern style, twice as large, with a new minaret. **Unverified**, it needs a second source before it goes on a card.
+  - The map has no name on the building. Large shapes that a computer found near the cemetery: 1,135 m² at (-3420, 673) and 554 m² at (-3238, 523), in metres from ساحة التحرير. Which one it is, is open.
 
 ## Priority C and left out
 

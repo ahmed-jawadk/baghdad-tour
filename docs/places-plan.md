@@ -1,6 +1,6 @@
 # Plan: more real places
 
-Written on 2027-01-01. **Each step needs its own "go" from the owner.** Steps 1 to 3 are finished: see the reports for [step 1](phases/places-1.md), [step 2](phases/places-2.md) and [step 3](phases/places-3.md).
+Written on 2027-01-01. **Each step needs its own "go" from the owner.** Steps 1 to 4 are finished: see the reports for [step 1](phases/places-1.md), [step 2](phases/places-2.md), [step 3](phases/places-3.md) and [step 4](phases/places-4.md).
 
 It brings together five researches with about 200 entries (some places are in two of them): [old Baghdad and bridges](research/places/old-baghdad.md), [holy places](research/places/holy-places.md), [modern Baghdad](research/places/modern-baghdad.md), [monuments and street life](research/places/monuments-and-street-life.md), [universities](research/places/universities.md) (asked for later the same day). Also [المتحف العراقي](research/places/iraq-museum.md) and [what videos show](research/places/videos.md). Look, sizes, photos, sources and map ids of every place are there, not here.
 
@@ -20,8 +20,9 @@ Built once, in the step where they are first needed.
 |---|---|---|
 | Bridge pieces: pier, arch, steel edge, railing, lamp. Built, in `landmarks/kit/bridge/` | جسر الجمهورية | الأحرار, الشهداء, الأئمة. السنك and باب المعظم need a straight concrete deck and other piers |
 | Steel cage (trusses). Built, in `landmarks/kit/bridge/truss.ts` | جسر الصرافية | only there, but its laced beams fit any steel tower |
-| Cone of niches | قبر الست زبيدة | السهروردي |
-| Old Baghdadi minaret and dome | الوزير, الآصفية | about ten old mosques, and later the unnamed ones |
+| Cone of niches. Built, in `landmarks/kit/niche-cone.ts` | قبر الست زبيدة | السهروردي |
+| Old graves, small domed houses, low walls and walls with teeth. Built, in `landmarks/kit/graves.ts` and `rampart.ts` | the three places of step 4 | المقبرة الملكية, other cemeteries |
+| Old Baghdadi minaret and dome. The minaret of السهروردي is a first version, still inside its own model | الوزير, الآصفية | about ten old mosques, and later the unnamed ones |
 | Round tower, one outline turned around its middle | برج الزوراء | برج جزيرة بغداد |
 | Tower walls with balconies or sun blades | فندق فلسطين, فندق عشتار | شارع حيفا, مدينة الطب, برج جامعة بغداد |
 | Pool with fountain jets | ساحة الفردوس | قوس جامعة بغداد |
@@ -43,11 +44,13 @@ No new place, but it changes every ride.
 ### 3. جسر الصرافية (finished on 2027-01-01)
 Alone, because it is large and the strongest ride of all: you drive inside the steel. Only the old bridge, not the twin that is still being built.
 
-### 4. The two cones and the old gate
+### 4. The two cones and the old gate (finished on 2027-01-01)
 قبر الست زبيدة, الشيخ عمر السهروردي, الباب الوسطاني. Our map draws the first one about 1.5 times too wide.
 
-### 5. Old centre
+### 5. Old centre, and الشيخ معروف الكرخي
 الوزير and الآصفية at جسر الشهداء, جامع السراي, الأحمدية, المرادية, الأزبك, مقهى الزهاوي, عمارة عبود, عمارة مرجان (after a photo).
+
+**الشيخ معروف الكرخي**, added by the owner on 2027-01-01, because everybody knows it. It is in Karkh, in the cemetery where قبر الست زبيدة stands. It belongs to this step because it needs the same dome and minaret, and it gives the cemetery its second landmark. Before building: a photo of the mosque as it is since 2001, and which building on our map it is. See place 26 in [holy-places.md](research/places/holy-places.md).
 
 ### 6. From الخلاني to الفردوس
 كنيسة كريكور المنور للأرمن, كنيسة اللاتين, اتحاد الصناعات, نصب الشناشيل, ساحة الفردوس with عشتار, فلسطين and جامع 17 رمضان, المسرح الوطني.
@@ -111,4 +114,4 @@ In `PROGRESS.md`, "New places, decided on 2027-01-01".
 | The former name of جامعة النهرين | leave out |
 
 ## Photos that only the owner can get
-Most useful first: جسر الأئمة from the side, for its colour, the back gate of الجامعة التكنولوجية with the gear clock, seen from سريع محمد القاسم, عمارة مرجان in ساحة التحرير, ساحة الخلاني today, قبر الست زبيدة today, a lane with شناشيل houses, عبد الكريم قاسم on شارع الرشيد, المطعم التركي today, a لبلبي cart, a street name sign, الفانوس السحري, الجسر ذو الطابقين from the side, فندق بابل, مول العراق, شارع الصناعة by day, the gate of النهرين today, مسجد المصطفى today.
+Most useful first: جامع الشيخ معروف الكرخي from the street, with its dome and minaret, for step 5, جسر الأئمة from the side, for its colour, the back gate of الجامعة التكنولوجية with the gear clock, seen from سريع محمد القاسم, عمارة مرجان in ساحة التحرير, ساحة الخلاني today, قبر الست زبيدة today, a lane with شناشيل houses, عبد الكريم قاسم on شارع الرشيد, المطعم التركي today, a لبلبي cart, a street name sign, الفانوس السحري, الجسر ذو الطابقين from the side, فندق بابل, مول العراق, شارع الصناعة by day, the gate of النهرين today, مسجد المصطفى today.
