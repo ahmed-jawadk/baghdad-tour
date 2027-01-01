@@ -1,6 +1,6 @@
 # Plan: more real places
 
-Written on 2027-01-01. **Each step needs its own "go" from the owner.** Step 1 is finished: see [the report](phases/places-1.md).
+Written on 2027-01-01. **Each step needs its own "go" from the owner.** Steps 1 and 2 are finished: see the reports for [step 1](phases/places-1.md) and [step 2](phases/places-2.md).
 
 It brings together five researches with about 200 entries (some places are in two of them): [old Baghdad and bridges](research/places/old-baghdad.md), [holy places](research/places/holy-places.md), [modern Baghdad](research/places/modern-baghdad.md), [monuments and street life](research/places/monuments-and-street-life.md), [universities](research/places/universities.md) (asked for later the same day). Also [المتحف العراقي](research/places/iraq-museum.md) and [what videos show](research/places/videos.md). Look, sizes, photos, sources and map ids of every place are there, not here.
 
@@ -18,7 +18,7 @@ Built once, in the step where they are first needed.
 
 | Part | First used for | Used again for |
 |---|---|---|
-| Bridge pieces: pier, arch, steel edge, railing, lamp | جسر الجمهورية | الأحرار, الشهداء, الأئمة, السنك, باب المعظم |
+| Bridge pieces: pier, arch, steel edge, railing, lamp. Built, in `landmarks/kit/bridge/` | جسر الجمهورية | الأحرار, الشهداء, الأئمة. السنك and باب المعظم need a straight concrete deck and other piers |
 | Steel cage (trusses) | جسر الصرافية | only there |
 | Cone of niches | قبر الست زبيدة | السهروردي |
 | Old Baghdadi minaret and dome | الوزير, الآصفية | about ten old mosques, and later the unnamed ones |
@@ -37,7 +37,7 @@ No new place, but it changes every ride.
 - Use the 7,201 trees, 189 rows of trees and about 4,000 lamps that are in our map data and not read yet.
 - Yellow and white kerbs on main streets, and the green middle strip with palms.
 
-### 2. Bridges of the old centre
+### 2. Bridges of the old centre (finished on 2027-01-01)
 جسر الجمهورية (the yellow steel arches), then الأحرار, الشهداء and الأئمة.
 
 ### 3. جسر الصرافية
@@ -98,7 +98,8 @@ In `PROGRESS.md`, "New places, decided on 2027-01-01".
 | Question | Recommended |
 |---|---|
 | What do people call the bridge with one tower and cables near الأعظمية? | owner decides |
-| جسر الأئمة without cables? | yes |
+| جسر الأئمة without cables? Built like this on 2027-01-01 | yes |
+| What colour is جسر الأئمة today? It is plain grey until somebody knows | owner decides |
 | المقبرة الملكية as a quiet landmark, outside only? | yes |
 | Grave of Gertrude Bell, قصر شعشوع, closed cinemas | leave out |
 | المطعم التركي near the start: a plain clean building without a card? | yes |
@@ -110,4 +111,4 @@ In `PROGRESS.md`, "New places, decided on 2027-01-01".
 | The former name of جامعة النهرين | leave out |
 
 ## Photos that only the owner can get
-Most useful first: the back gate of الجامعة التكنولوجية with the gear clock, seen from سريع محمد القاسم, عمارة مرجان in ساحة التحرير, ساحة الخلاني today, قبر الست زبيدة today, a lane with شناشيل houses, عبد الكريم قاسم on شارع الرشيد, المطعم التركي today, a لبلبي cart, a street name sign, الفانوس السحري, الجسر ذو الطابقين from the side, فندق بابل, مول العراق, شارع الصناعة by day, the gate of النهرين today, مسجد المصطفى today.
+Most useful first: جسر الأئمة from the side, for its colour, the back gate of الجامعة التكنولوجية with the gear clock, seen from سريع محمد القاسم, عمارة مرجان in ساحة التحرير, ساحة الخلاني today, قبر الست زبيدة today, a lane with شناشيل houses, عبد الكريم قاسم on شارع الرشيد, المطعم التركي today, a لبلبي cart, a street name sign, الفانوس السحري, الجسر ذو الطابقين from the side, فندق بابل, مول العراق, شارع الصناعة by day, the gate of النهرين today, مسجد المصطفى today.

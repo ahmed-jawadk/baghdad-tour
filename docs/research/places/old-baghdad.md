@@ -144,7 +144,7 @@ From ساحة التحرير to كرادة مريم. Map: ways 4080878, 75415753
 - **Piers:** thick concrete walls with round ends, pale grey-brown, a few rings around them and a wider foot at the water. [photo]
 - **Spans:** about nine, so about 50 m each. I counted them on an air photo of the 1950s [est]. The part between the banks is 453 m, worked out from [the building report](https://informesdelaconstruccion.revistas.csic.es/index.php/informesdelaconstruccion/article/download/5395/6237/9445): 772 m minus 319 m of ramps.
 - **Footpaths** stick out on both sides beyond the main girders [1, same report].
-- **Railing:** low and dark, above a yellow edge. **Lamps:** grey posts with one arm, on both sides. [photo]
+- **Railing:** low and dark, above a yellow edge. **Lamps:** grey posts on both sides with two arms, the shorter and lower one above the river. [photo, corrected on 2027-01-01]
 - The road rises gently to the middle. For its sister, number 6, the drawing gives a slope of 1 in 30.
 
 **History:** designed by Coode and Partners of London, built by Siemens-Bauunion of Munich [1]. Opened on 23 March 1957 as the Queen Aliya bridge, renamed in 1958 ([Arabic Wikipedia](https://ar.wikipedia.org/wiki/جسر_الجمهورية)). algardenia names another German firm, Züblin. I trust the engineers' own report. It was bombed in 1991 and repaired.
@@ -167,7 +167,7 @@ From الصالحية to ساحة حافظ القاضي. Map: way 4078722, and a
 - **Old-style lanterns:** dark green posts on both sides, each with two white lanterns at different heights. This is the detail that makes it. [photo]
 - **Green lattice railing** in small diamonds. Kerbs painted black and yellow. Wide pale footpath on one side, narrow on the other. Two lanes. [photo]
 - **Spans:** at least five piers are visible, so six or seven spans [est].
-- Lamps stand about three to a span [est].
+- Lamps: one at every pier and one in the middle of every span. [photo, corrected on 2027-01-01]
 
 **History:** a floating bridge stood near here from 1918. The fixed one came in 1941 as King Faisal I Bridge and was renamed in 1958 [2] (Shafaq and [Arabic Wikipedia](https://ar.wikipedia.org/wiki/جسر_الأحرار)). Holloway Brothers list it with the next bridge, from 1936 ([Wikipedia](https://en.wikipedia.org/wiki/Holloway_Brothers_(London))).
 
