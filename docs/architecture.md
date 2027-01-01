@@ -186,13 +186,14 @@ All round things of a tile are one mesh with the material of the houses, so a fi
 | `src/content/landmarks.ts` | What the card says: name, creator, one sentence |
 | `src/engine/city/landmark-layer.ts` | Loads and shows them. They stay on screen up to 7 km, when the houses around them are only boxes |
 | `src/engine/city/landmarks/models/` | One file for each place |
-| `landmarks/kit/` | `Shaper` builds in simple directions (right, front, up). `Facade` cuts real openings into a wall. `parts.ts` has domes, minarets and honeycombs |
+| `landmarks/kit/` | `Shaper` builds in simple directions (right, front, up). `Facade` cuts real openings into a wall. `parts.ts` has domes, minarets and honeycombs, and `slab.ts` upright slabs of any outline, such as an arch or the tower of a bridge |
 | `landmarks/sculpt/` | Statues. `shapes.ts` describes soft shapes that melt into each other, and `skin.ts` puts a surface around them |
 | `look/ornament.ts` | Glazed tiles, carved brick, bronze and the face of a clock |
 
 - **No model files.** All models are code and are built by the workers in 2 to 170 ms, so they cost almost no download. Blender is not needed.
 - **Fine sculptures wait.** They take up to 0.7 s, so they are only made when you come close. Until then a simple version stands there.
 - **A flag in the tile** (`landmark`) says that a building has its own model. The detailed city leaves it out, but its neighbours still know that something stands there. The far city leaves it out as well.
+- **Open ground.** `open` in the list keeps trees away from a statue whose photos show an open square, and `paved` paves it. `hangs` is the part of a bridge that hangs on cables: the build finds the middle of the river, and the streets leave out their own piers there. In a tile, both are a landmark with a height of 0, and the flat map draws nothing for them.
 - **Solids** are what the motorcycle and the camera can't pass. Each model returns its own, and `npm run test:roads` checks that none of them stands in a street.
 - **A new place** needs four things: an entry in the list, a model, a text, and `npm run data:build -- --from tiles`. A test fails when one is missing.
 

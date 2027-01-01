@@ -141,6 +141,48 @@ Photos, and everything that is still an estimate: [landmark-models.md](../resear
 ![العتبة الكاظمية](img/phase-6a-photo-kadhimiya.jpg)
 ![The lower deck of the two-storey bridge](img/phase-6a-two-storey.jpg)
 
+## Four more famous places (2027-01-01)
+
+The owner asked for the places that were researched but not built. This is the first of two steps. All four have open-licensed photos, which an earlier search had missed.
+
+| Place | What was built | Where |
+|---|---|---|
+| الجسر المعلق | Two green towers with a pointed opening, two cables with their ropes, girders, walkways, and two piers in the river. You ride across it | Between الكرادة and كرادة مريم |
+| نصب إنقاذ الثقافة | The broken cylinder seal and the man with five arms, on round steps | The garden at شارع الزيتون |
+| شهريار وشهرزاد | Both figures, his bench on four steps, and a paved square | شارع أبي نواس |
+| تمثال السعدون | The statue on its bare stone blocks, as it is today | ساحة النصر |
+
+- **All four are in the list of places.** You arrive with the place ahead of you, and its card appears.
+- **A bridge that hangs on cables** has no piers of ours below it any more. The build finds the middle of the river, so the towers stand just inside both banks.
+- **Open squares:** our own trees no longer stand in front of a statue when photos show an open square.
+- **Cloth:** the sculpture kit can now stretch cloth between three points, for the tunic of شهريار.
+
+**Found while testing it like a visitor, and fixed**
+- The piers of the towers were invisible. Everything in a famous place that lies below the ground was hidden by the invisible lid over the river. Famous places are now drawn in the same order as the other piers.
+- الجسر المعلق and إنقاذ الثقافة showed no card on arrival, because no street comes close enough. The list can now say from how far a card appears.
+- On a phone, the ride button and the hint covered the last names in the list of places. They step aside while the list is open.
+
+**Measured** (strong chip, 1600 × 900, and phone settings)
+
+| | Most | Target |
+|---|---|---|
+| Draw calls at the four places | 216, phone 75 | 500, phone 200 |
+| FPS | 144, the limit of the screen | 60, phone 30 |
+| Time to calculate the finest of them, شهريار وشهرزاد | 0.4 s | 0.7 s |
+| First start in WebGL 2, with and without the four | 9.6 s and 10.1 s | 15 s |
+
+**Still open**
+- From شارع الزيتون, our own trees hide نصب إنقاذ الثقافة until you ride into the garden.
+- `npm run test:roads -- traffic` fails at ساحة التحرير: two vehicles pass at red, every time. These four places don't change streets or lights, and the traffic reads nothing else, so it was there before. It needs its own look.
+- Estimates to check: the height of the towers, the directions of إنقاذ الثقافة and شهريار وشهرزاد, and the size of السعدون. See [landmark-models.md](../research/landmark-models.md).
+
+![الجسر المعلق](img/places-suspension-bridge.jpg)
+![Riding over it](img/places-suspension-bridge-ride.jpg)
+![نصب إنقاذ الثقافة](img/places-saving-culture.jpg)
+![شهريار وشهرزاد](img/places-shahrazad.jpg)
+![تمثال السعدون](img/places-sadoun.jpg)
+![The list on a phone](img/places-phone.jpg)
+
 ## Next
 Phase 6b, people: walkers, sellers and visitors on شارع المتنبي and شارع الرشيد, and named characters who speak Baghdadi. I will need you to review every sentence.
 

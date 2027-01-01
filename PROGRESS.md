@@ -37,11 +37,15 @@
 - The "دليل المحلات والشوارع لمدينة بغداد 2025" of أمانة بغداد could fill missing street names. We don't have it yet.
 - The owner has to judge شارع الرشيد and شارع المتنبي: tea stands, strings of lights, and which other streets get the same treatment. See `docs/phases/phase-4b.md`.
 - The page crashed once on the built-in graphics chip with little free memory. Cause unknown, not seen again.
+- From شارع الزيتون, our own trees hide نصب إنقاذ الثقافة until you ride into the garden.
+- `npm run test:roads -- traffic` fails at ساحة التحرير with the map of 2026-12-31: two vehicles pass at red, every time.
+- In WebGL 2, the first start takes about 10 s on the strong chip. When other programs use the graphics card, browser tests can run out of time. Then run them with `--workers=2`.
 - Draw calls reach 478 of 500 for short moments while the city loads. New things need to share the existing materials.
 - Which house has a shanasheel, a balcony or a garden is our guess, and so are the borders of the old quarters.
-- The owner has to read the 18 place cards in `src/content/landmarks.ts` and check the estimates in `docs/research/landmark-models.md`: the gate of جامع الخلفاء, the western small dome of أبو حنيفة, the heights of القصر العباسي, the places of the clock tower and western gates of العتبة الكاظمية, where the statues look, and the direction of نصب الشهيد.
+- The owner has to read the 22 place cards in `src/content/landmarks.ts` and check the estimates in `docs/research/landmark-models.md`: the gate of جامع الخلفاء, the western small dome of أبو حنيفة, the heights of القصر العباسي, the places of the clock tower and western gates of العتبة الكاظمية, where the statues look, the direction of نصب الشهيد, the height of the towers of الجسر المعلق, and which way إنقاذ الثقافة and شهريار وشهرزاد look.
 - All other mosques are plain buildings, because we don't know their domes. The owner decides whether they may get simple ones.
-- Suggested for Phase 8: الجسر المعلق, إنقاذ الثقافة, شهريار وشهرزاد, تمثال السعدون, برج البنك المركزي, المتحف العراقي, ساحة الفردوس.
+- Second step of the new famous places, after the owner has seen the first four: برج البنك المركزي, المتحف العراقي, ساحة الفردوس.
+- تمثال السعدون shows a prime minister of the 1920s. Our rules say "no politicians' portraits". We read that as today's politics and party material, because he is a public monument and the owner chose it. The owner may decide otherwise.
 - The S25 Ultra is not tested yet. `npm run phone` gives a secure address for it. Ask the owner for the numbers that `?measure` shows.
 - Names to decide: شارع خير الله طلفاح, its bridge, and سيوف القادسية.
 - May the motorcycle ride through streets that are closed to vehicles, such as Al-Mutanabbi Street?
@@ -77,3 +81,4 @@ Written down on 2026-12-31. None of them is planned or approved yet.
 - 2026-12-31: The arch of جسر الجمهورية has its own model, built from a photo that the owner sent. It is the 17th famous place. Run `npm run data:build -- --from tiles` once more.
 - 2026-12-31: The other famous places compared with photos, asked for by the owner. The minarets of الحيدر خانة and أبو حنيفة stood in the wrong place. Three gates were wrong or missing. الخلفاء, ساعة الأعظمية and the flag of نصب الشهيد look like the photos now, and القصر العباسي is the 18th place. Fixed: speckles on all glazed tiles. Run `npm run data:build -- --from tiles` once more.
 - 2026-12-31: العتبة الكاظمية compared with photos too, asked for by the owner. New: porches on columns, the clock tower, باب صاحب الزمان and a brick outer wall. Domes and gates are lower, and no houses or trees stand in its courtyards any more. It is in the list of places too: you arrive at باب القبلة and look at the gate. Run `npm run data:build -- --from tiles` once more.
+- 2027-01-01: Four more famous places, asked for by the owner: الجسر المعلق, نصب إنقاذ الثقافة, شهريار وشهرزاد and تمثال السعدون. That makes 22. All are in the list of places. Trees of ours keep away from statues in open squares, and on a phone nothing covers the list of places any more. Run `npm run data:build -- --from tiles` once more.

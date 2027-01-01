@@ -3,7 +3,7 @@
 All pages accessed 2026-12-26. Positions come from OpenStreetMap (first point of the mapped shape, to about 50 m).
 "Unverified" means no source has confirmed it yet, so it must not appear in the game.
 
-What the 16 finished models are built on is in [landmark-models.md](landmark-models.md).
+What the 22 finished models are built on is in [landmark-models.md](landmark-models.md).
 
 ## 1. Copyright: the owner accepted the risk on 2026-12-26
 
@@ -14,6 +14,7 @@ Iraq has **no freedom of panorama** ([Commons: copyright rules for Iraq](https:/
 | Jawad Saleem | 1961 | 2011 | Freedom Monument. Others helped complete it, so "free to use" is likely but not certain. |
 | Mohammed Ghani Hikmat | [2011](https://en.wikipedia.org/wiki/Mohammed_Ghani_Hikmat) | 2061 | Kahramana, Shahryar and Scheherazade, Al-Mutanabbi statue, Saving Iraqi Culture |
 | Ismail Fatah Al-Turk | [2004](https://en.wikipedia.org/wiki/Ismail_Fatah_Al_Turk) | 2054 | Al-Shaheed Monument |
+| Taha Wahib | Unverified | At least 50 years after his death | Statue of عبد المحسن السعدون |
 | Zaha Hadid | 2016 (unverified here) | 2066 | Central Bank tower |
 
 **Recommendation:** make our own stylised versions from scratch, name the artist on every place card, never copy a scan or someone's model, and keep the game free. This lowers the risk but doesn't remove it, and this is not legal advice. If the game ever earns money, ask a lawyer and the artists' families first.
@@ -45,7 +46,7 @@ Iraq has **no freedom of panorama** ([Commons: copyright rules for Iraq](https:/
 |---|---|---|---|
 | Firdos Square | 33.3145, 44.4195 | On Al-Sa'doun Street, between Tahrir and Kahramana ([Wikipedia](https://en.wikipedia.org/wiki/Firdos_Square)) | Show today's square, not 2003 |
 | Abu Nuwas riverfront | along the river | From Al-Jumhuriya Bridge to the suspension bridge, known for cafés and masgouf ([ar.wikipedia](https://ar.wikipedia.org/wiki/شارع_أبو_نؤاس)) | |
-| Shahryar and Scheherazade | Abu Nuwas | Bronze pair by Hikmat, 1971, listed at 4.25 m ([Wikipedia](https://en.wikipedia.org/wiki/Mohammed_Ghani_Hikmat)) | Exact position to find |
+| Shahryar and Scheherazade | Abu Nuwas | Bronze pair by Hikmat, 1971, listed at 4.25 m ([Wikipedia](https://en.wikipedia.org/wiki/Mohammed_Ghani_Hikmat)) | Position from [OpenStreetMap](https://www.openstreetmap.org/node/6738780585) |
 | Kahramana fountain | 33.3114, 44.4241 | Hikmat, opened 1971. Shows Marjana from Ali Baba ([Wikipedia](https://en.wikipedia.org/wiki/Kahramana)). | |
 | Central Bank tower | 33.2895, 44.3836 | [Zaha Hadid Architects](https://www.zaha-hadid.com/?p=11953), about 170 m, Baghdad's tallest building | Due in 2026. Opening not confirmed, so the card won't claim it. |
 | University of Baghdad, Jadriya | 33.2766, 44.3785 | Founded 1957 ([Wikipedia](https://en.wikipedia.org/wiki/University_of_Baghdad)) | |
