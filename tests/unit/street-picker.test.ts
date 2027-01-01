@@ -102,6 +102,16 @@ describe('clicking on a street', () => {
     expect(streets.pick(look([100, -60, 90], [100, 20, 0.08]), 8, 0)?.up).toBeLessThan(0.2)
   })
 
+  it('finds a bridge at every height, so also where it rises', () => {
+    const missed = Array.from({ length: 50 }, (_, i) => 6 + i * 0.05).filter((height) => {
+      const heights = [height, height, height]
+      const bridge = road([0, 50, 100, 50, 256, 50], { level: 1, bridge: true, heights })
+      const sight = look([100, 40, 70], [100, 50, height + 0.08])
+      return picker({ roads: [bridge] }).pick(sight, 8, 0) === null
+    })
+    expect(missed).toEqual([])
+  })
+
   it('finds main streets from high up, before the detailed city is there', () => {
     const streets = picker({ roads: [street] }, false)
     const spot = streets.pick(look([100, -1500, 3000], [140, 60, 0]), 8, 0)

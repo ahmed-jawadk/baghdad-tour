@@ -86,10 +86,13 @@ export const CLICK = {
   beside: 1.5,
   /** Looking along the ground more flatly than this, nobody can aim at a street. */
   flattest: 0.03,
-  /** Metres: how high bridges and how deep underpasses are, and how finely we look between them. */
+  /**
+   * Metres: how high bridges and how deep underpasses are, and how finely we look between them. `layer` must be less
+   * than `BIKE.step`, because from further below a road counts as out of reach, and the click would go through it.
+   */
   highestBridge: 20,
   deepest: 7,
-  layer: 0.4,
+  layer: 0.25,
   /** Metres that a street seen from far away may lie beside its detailed version. */
   farError: 60,
   /** Half the width of the bike with some space, so nobody starts inside a railing. */
