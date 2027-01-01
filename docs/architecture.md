@@ -51,7 +51,7 @@ A **tile** is a square piece of the city that loads on its own.
 | Ring | Distance on a laptop, on a phone | Content |
 |---|---|---|
 | Traffic | up to 310 m, 200 m | Vehicles, their drivers and their shadows |
-| Near | up to 1.3 km, 750 m | Walls with windows, roofs, balconies, water tanks, trees, roads, pavements, bridges, underpasses |
+| Near | up to 1.3 km, 750 m | Walls with windows, roofs, balconies, water tanks, trees, lamps, roads, pavements, middle strips, bridges, underpasses |
 | Far | up to 7 km, 3.6 km | Every building as one box, main roads, river, parks. Far squares leave out small buildings |
 | Horizon | everything | One plain, coloured by how built up the city is, in dusty air |
 
@@ -142,6 +142,21 @@ Everybody drives along their own line, as if on rails, and only decides how fast
 2. **Everywhere else:** a "plot maker" cuts each street block into plots facing the street. Detected shapes only guide size and density. See [map-data.md](research/map-data.md).
 3. **Facade kit:** reusable parts placed by rules. A fixed seed per building gives the same result on every visit.
 4. **Landmarks:** separate models that replace the generated building. See below.
+
+### Real heights, trees, lamps and middle strips
+
+| File | Job |
+|---|---|
+| `data/reference/building-heights.json` | Heights that we know better than the map, and buildings that are built from their parts, each with its source |
+| `data-pipeline/steps/detailed-buildings.ts` | Finds these buildings and their parts |
+| `data-pipeline/steps/medians.ts` | Finds the strip between both directions of a street, and the middle of roundabouts |
+| `data-pipeline/steps/street-things.ts` | Trees and lamps from the map, moved off our asphalt |
+| `src/shared/blocks.ts` | The same stepped building as simple blocks, for the far city, the flat map and the camera |
+| `src/engine/world/medians.ts` | Cuts a strip from kerb to kerb: for its row of trees, and for the floor under the wheels |
+
+- **A height of 0** on the map means that nothing stands there. Only the parts inside count.
+- **Domes are not possible with parts.** A place with a dome needs its own model.
+- **Map questions with one condition.** When a join in DuckDB has `ST_Intersects` and a second condition, it compares every pair. Such a build took minutes instead of one second. Join first, filter afterwards.
 
 ### The facade kit
 

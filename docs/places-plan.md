@@ -1,6 +1,6 @@
 # Plan: more real places
 
-Written on 2027-01-01. **Nothing here is approved yet. Each step needs its own "go" from the owner.**
+Written on 2027-01-01. **Each step needs its own "go" from the owner.** Step 1 is finished: see [the report](phases/places-1.md).
 
 It brings together five researches with about 200 entries (some places are in two of them): [old Baghdad and bridges](research/places/old-baghdad.md), [holy places](research/places/holy-places.md), [modern Baghdad](research/places/modern-baghdad.md), [monuments and street life](research/places/monuments-and-street-life.md), [universities](research/places/universities.md) (asked for later the same day). Also [المتحف العراقي](research/places/iraq-museum.md) and [what videos show](research/places/videos.md). Look, sizes, photos, sources and map ids of every place are there, not here.
 
@@ -30,7 +30,7 @@ Built once, in the step where they are first needed.
 
 ## Steps
 
-### 1. The city itself: heights, trees, lamps, kerbs
+### 1. The city itself: heights, trees, lamps, kerbs (finished on 2027-01-01)
 No new place, but it changes every ride.
 - Correct heights that are wrong in our map data. Seen in the database: Rotana tower 14.5 m (should be about 120 m, one source), تاون سنتر 14.5 m, كايرو مول 21.3 m, عمارة عبود 13 m (about 30 m, estimate), فندق فلسطين 47 m, برج جامعة بغداد flat (should be 75.6 m). Look at all 31 buildings under 2 m, and at وزارة التخطيط, which is drawn as one huge block.
 - Remove six small invented buildings at قوس جامعة بغداد. The map gives its six pieces a height of 0, and our code reads 0 as "unknown" and makes up a height (`toBuilding` in `data-pipeline/steps/tiles.ts`, seen on 2027-01-01).

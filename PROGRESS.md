@@ -2,7 +2,8 @@
 
 **Current phase:** 6a, Traffic and tram. Finished on 2026-12-28, on the branch `phase-6`. The owner reviewed it: less traffic and no glitching (both done on 2026-12-29), and a Kia like in the owner's photos (waiting for the photos).
 **Done:** Phase 0 (tag `phase-0`), then Phase 1, 2, 3, 4a, 4b and 5 (tags `phase-1-approved` to `phase-3-approved`, `phase-4a-approved` and `phase-4b-approved`). The tags have a longer name because branches are called `phase-1` and so on. Phase 5 was merged by the owner in pull request 2 and has no tag yet.
-**Next:** Phase 6b, People. Don't start without approval.
+**Places plan:** step 1, the city itself, finished on 2027-01-01 (`docs/phases/places-1.md`) and waits for the owner's review.
+**Next:** step 2 of `docs/places-plan.md`, or Phase 6b, People. Don't start without approval.
 
 ## Decisions by the owner
 - Start at ساحة التحرير (Tahrir Square).
@@ -34,6 +35,7 @@
 - The game calls the Tahrir area الباب الشرقي, not حي الكيلاني.
 
 ## Open issues
+- The owner has to judge the green strips and painted kerbs on streets that they know, and the estimated heights in `data/reference/building-heights.json`.
 - ساحة الرصافي is bare earth in the game, but paved with pale stone since its restoration.
 - On a phone, the hint about the controls covers the top of the place card when a ride starts next to a famous place.
 - The owner has to judge the three new statues. If he likes them, المتنبي, السعدون and كهرمانة can be made the same way, and then the new statues of `docs/places-plan.md`.
@@ -42,7 +44,7 @@
 - The owner has to judge the traffic: the signs on the buses, horns and bell. See `docs/phases/phase-6a.md`.
 - 61% of streets inside the neighbourhoods have no name or code. There we show the neighbourhood.
 - One street, "كورنيش الصدامية", keeps its name hidden until somebody knows today's name.
-- Trees, windows, water tanks and roof colours on the map are ours. The data only says where parks and buildings are.
+- 12,841 trees are real. All other trees, and windows, water tanks and roof colours are ours. The data only says where parks and buildings are.
 - The size of our plots and most building heights are estimates.
 - Two builds from the same map give the same city, but the build name differs because items are stored in a different order. Fix before launch, so players don't download unchanged tiles again.
 - Monument copyright: the owner accepted the risk on 2026-12-26. Look again if the game ever earns money.
@@ -61,7 +63,7 @@
 - Second step of the new famous places, after the owner has seen the first four: برج البنك المركزي, المتحف العراقي, ساحة الفردوس.
 - تمثال السعدون shows a prime minister of the 1920s. Our rules say "no politicians' portraits". We read that as today's politics and party material, because he is a public monument and the owner chose it. The owner may decide otherwise.
 - The S25 Ultra is not tested yet. `npm run phone` gives a secure address for it. Ask the owner for the numbers that `?measure` shows.
-- Universities, researched on 2027-01-01 and not built: still open is on which street the blue gate of المستنصرية is. At قوس جامعة بغداد the game puts six small invented buildings, because the map says height 0. Step 1 of that plan removes them.
+- Universities, researched on 2027-01-01 and not built: still open is on which street the blue gate of المستنصرية is.
 - Names to decide: شارع خير الله طلفاح, its bridge, and سيوف القادسية.
 - May the motorcycle ride through streets that are closed to vehicles, such as Al-Mutanabbi Street?
 - The owner has to judge the engine sound and the words on the ride buttons.
@@ -99,3 +101,4 @@ Written down on 2026-12-31. None of them is planned or approved yet.
 - 2027-01-01: Four more famous places, asked for by the owner: الجسر المعلق, نصب إنقاذ الثقافة, شهريار وشهرزاد and تمثال السعدون. That makes 22. All are in the list of places. Trees of ours keep away from statues in open squares, and on a phone nothing covers the list of places any more. Run `npm run data:build -- --from tiles` once more.
 - 2027-01-01: شهريار وشهرزاد, الرصافي and إنقاذ الثقافة made again, because the owner found them unreal. A new workshop for statues starts from a real human body (CC0) and works like a sculptor with digital clay: `npm run statues`. The finished files are in git, so they don't have to be made again on other computers. الرصافي has his marble plinth with his name, and a ride there begins towards him. For that last part, run `npm run data:build -- --from tiles` once more.
 - 2027-01-01: Universities researched, asked for by the owner: جامعة بغداد, النهرين, التكنولوجية, المستنصرية and others, with photos from the internet. The report is `docs/research/places/universities.md`, and they have their place in steps 1, 9, 9b and 10 of `docs/places-plan.md`. Nothing is built. Only the name شارع الصناعة is new in the game: run `npm run data:build -- --from roads` once more.
+- 2027-01-01: Places plan, step 1. True heights from building parts and sources, the road at قوس جامعة بغداد is open, 12,841 trees and 2,302 lamps from the map, green strips with palms, and yellow and white kerbs. Tile format 8: run `npm run data:build -- --from tiles` once more.
