@@ -93,6 +93,8 @@ Good already: فندق عشتار (99 m), برج البنك المركزي (170 
 
 ### 1. قوس جامعة بغداد, the Open Mind arch
 
+> Corrected later the same day in [universities.md](universities.md): the arch **is** on OpenStreetMap, 150 m from the point below, and it is about 12 m deep. Use the numbers there.
+
 - **Name:** قوس الجامعة in everyday speech (please confirm). OpenStreetMap: **no outline**. The entrance is at about x -2040, y -5345, south of تقاطع جامعة بغداد. Two fountains there are mapped (885931303, 885931304).
 - **Recognised:** by almost everybody. It is the usual picture of the university. You see it from شارع الجادرية and the big junction.
 - **Look today [photo]:** three tall, narrow arches stand one behind the other and touch each other only in the legs. Between them you see the sky. At the very top each arch is **cut in two**: the halves do not touch. The cut is a narrow zigzag gap of about 0.4 m. That gap is the one detail that matters.
@@ -346,6 +348,8 @@ Good already: فندق عشتار (99 m), برج البنك المركزي (170 
 
 ### 23. برج جامعة بغداد
 
+> Corrected later the same day in [universities.md](universities.md): 75.6 m to the roof and 82.7 m with its hood, both from the map.
+
 - **Where:** x -2944, y -5984, way 1088987395, 28 x 25 m. You see it over the palms from the river and from الدورة.
 - **Look [photo]:** a sand-coloured square tower of about 20 floors. On one side deep square windows like a waffle, on the other smooth slabs with a dark slot and white bands in the middle. At about a quarter of the height **one floor is open**: you look through. On the roof a **half-round hood**. At night it glows yellow.
 - **Card:** together with the arch. **Work:** small. **Photos:** [by day](https://commons.wikimedia.org/wiki/File:University_of_Baghdad_Tower.jpg) (alameedy, CC0, 2016), [at night from الكرخ](https://commons.wikimedia.org/wiki/File:%D8%A8%D8%B1%D8%AC_%D8%AC%D8%A7%D9%85%D8%B9%D8%A9_%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF.jpg) (Solider 16IQ, CC BY-SA 4.0, 2017).
@@ -449,7 +453,7 @@ Only شارع 14 رمضان has an open photo. What makes each one different com
 - **دجلة مول** (x 6224, y -1911): open, but I found only a video title.
 - **مكسي مول, خليفة مول, مول فينيسيا:** shop chain, unclear state, unclear place. Names on the map only.
 - **قاعة الخلد:** government area, a court today on the map, and a dark history.
-- **الجامعة التكنولوجية:** no photo, and nobody names its buildings. شارع الصناعة is what people know.
+- **الجامعة التكنولوجية:** no photo found here. Researched again in [universities.md](universities.md), with photos.
 - **Newer stadiums** (الزوراء, المدينة, عمو بابا): no open photo found, and the pages on them were blocked.
 - **Towers of 50 to 80 floors:** the list on [Wikipedia][tall] is long, but nearly all are building sites.
 

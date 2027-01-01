@@ -2,7 +2,7 @@
 
 Written on 2027-01-01. **Nothing here is approved yet. Each step needs its own "go" from the owner.**
 
-It brings together four researches with about 190 entries (some places are in two of them): [old Baghdad and bridges](research/places/old-baghdad.md), [holy places](research/places/holy-places.md), [modern Baghdad](research/places/modern-baghdad.md), [monuments and street life](research/places/monuments-and-street-life.md). Also [المتحف العراقي](research/places/iraq-museum.md) and [what videos show](research/places/videos.md). Look, sizes, photos, sources and map ids of every place are there, not here.
+It brings together five researches with about 200 entries (some places are in two of them): [old Baghdad and bridges](research/places/old-baghdad.md), [holy places](research/places/holy-places.md), [modern Baghdad](research/places/modern-baghdad.md), [monuments and street life](research/places/monuments-and-street-life.md), [universities](research/places/universities.md) (asked for later the same day). Also [المتحف العراقي](research/places/iraq-museum.md) and [what videos show](research/places/videos.md). Look, sizes, photos, sources and map ids of every place are there, not here.
 
 ## How the order was chosen
 1. Near ساحة التحرير first, because every player starts there.
@@ -22,14 +22,18 @@ Built once, in the step where they are first needed.
 | Steel cage (trusses) | جسر الصرافية | only there |
 | Cone of niches | قبر الست زبيدة | السهروردي |
 | Old Baghdadi minaret and dome | الوزير, الآصفية | about ten old mosques, and later the unnamed ones |
-| Round tower, one outline turned around its middle | برج الزوراء | برج جزيرة بغداد, برج جامعة بغداد |
-| Tower walls with balconies or sun blades | فندق فلسطين, فندق عشتار | شارع حيفا, مدينة الطب |
+| Round tower, one outline turned around its middle | برج الزوراء | برج جزيرة بغداد |
+| Tower walls with balconies or sun blades | فندق فلسطين, فندق عشتار | شارع حيفا, مدينة الطب, برج جامعة بغداد |
+| Pool with fountain jets | ساحة الفردوس | قوس جامعة بغداد |
+| Round arch, one outline pulled along a line | قوس جامعة بغداد | gates of النهرين and التكنولوجية |
+| Blue glazed brick with square letters | بوابة المستنصرية | only there |
 
 ## Steps
 
 ### 1. The city itself: heights, trees, lamps, kerbs
 No new place, but it changes every ride.
-- Correct heights that are wrong in our map data. Seen in the database: Rotana tower 14.5 m (should be about 120 m, one source), تاون سنتر 14.5 m, كايرو مول 21.3 m, عمارة عبود 13 m (about 30 m, estimate), فندق فلسطين 47 m. Look at all 31 buildings under 2 m, and at وزارة التخطيط, which is drawn as one huge block.
+- Correct heights that are wrong in our map data. Seen in the database: Rotana tower 14.5 m (should be about 120 m, one source), تاون سنتر 14.5 m, كايرو مول 21.3 m, عمارة عبود 13 m (about 30 m, estimate), فندق فلسطين 47 m, برج جامعة بغداد flat (should be 75.6 m). Look at all 31 buildings under 2 m, and at وزارة التخطيط, which is drawn as one huge block.
+- Remove six small invented buildings at قوس جامعة بغداد. The map gives its six pieces a height of 0, and our code reads 0 as "unknown" and makes up a height (`toBuilding` in `data-pipeline/steps/tiles.ts`, seen on 2027-01-01).
 - Use the 7,201 trees, 189 rows of trees and about 4,000 lamps that are in our map data and not read yet.
 - Yellow and white kerbs on main streets, and the green middle strip with palms.
 
@@ -55,10 +59,13 @@ Alone. Large, very holy, and the owner should check it closely.
 المحطة العالمية, المتحف العراقي with its gate, towers of شارع حيفا, برج الزوراء and the wheel, الجندي المجهول and سيوف القادسية. The last two have ready 3D parts in the map data.
 
 ### 9. Modern Baghdad
-قوس جامعة بغداد and its tower, برج البنك المركزي, بغداد مول with the Rotana tower, then بابلون, مول المنصور, تاون سنتر and شارع 14 رمضان, and كايرو مول near حي القاهرة.
+First the entrance of جامعة بغداد as one piece: the arch that you ride through, its two pools, the palm avenue, the tower and مسجد المصطفى. Then the gate of جامعة النهرين, about 900 m away. Then برج البنك المركزي, بغداد مول with the Rotana tower, then بابلون, مول المنصور, تاون سنتر and شارع 14 رمضان, and كايرو مول near حي القاهرة.
+
+### 9b. Student streets
+شارع الصناعة with its computer shops, شارع المكتبات, and the coloured buildings of الجامعة التكنولوجية between them. Its main gate with the clock in the shape of a gear comes after a photo from the street.
 
 ### 10. الأعظمية and the river
-المقبرة الملكية, the bridge with one tower and cables, جسر باب المعظم, السنك, أبو نواس with مسكوف fires, بلم boats and gulls.
+الجامعة المستنصرية first, on the way from the centre: only its blue gate. Then المقبرة الملكية, the bridge with one tower and cables, جسر باب المعظم, السنك, أبو نواس with مسكوف fires, بلم boats and gulls.
 
 ### 11. Statues and monuments
 After the new method is approved. First جدارية فائق حسن, نصب بغداد and تمثال الأم. Then الملك فيصل الأول, عبد الكريم قاسم (after photos), أبو جعفر المنصور, عنترة. Then those that wait for photos: الفانوس السحري, البساط السحري, أشعار بغداد, الفارابي.
@@ -99,6 +106,12 @@ In `PROGRESS.md`, "New places, decided on 2027-01-01".
 | شارع 14 رمضان with the old white arches, until there is a photo of the new ones? | yes |
 | The new road on piers in front of أبو نواس | leave out for now |
 | Protected modern buildings: same risk accepted as for monuments? | yes, while the game is free |
+| May the player ride into جامعة بغداد? Its real gate is guarded. | yes, the palm avenue and the ring road. The other universities only from outside |
+| Is the gate of النهرين the one at جسر الجادرية, and is it still black and gold? | owner decides |
+| Which gate of التكنولوجية has the gear clock, and is it still there? | owner decides |
+| On which street is the blue gate of المستنصرية? | owner decides |
+| شارع الصناعة as the name instead of شارع التضامن? It waits in `data/reference/spoken-names.json`. | yes |
+| The former name of جامعة النهرين | leave out |
 
 ## Photos that only the owner can get
-Most useful first: عمارة مرجان in ساحة التحرير, ساحة الخلاني today, قبر الست زبيدة today, a lane with شناشيل houses, عبد الكريم قاسم on شارع الرشيد, المطعم التركي today, a لبلبي cart, a street name sign, الفانوس السحري, الجسر ذو الطابقين from the side, فندق بابل, مول العراق.
+Most useful first: the main gate of الجامعة التكنولوجية from the street, عمارة مرجان in ساحة التحرير, ساحة الخلاني today, قبر الست زبيدة today, a lane with شناشيل houses, عبد الكريم قاسم on شارع الرشيد, المطعم التركي today, a لبلبي cart, a street name sign, الفانوس السحري, الجسر ذو الطابقين from the side, فندق بابل, مول العراق, شارع الصناعة by day, the gate of النهرين today, مسجد المصطفى today.
