@@ -1,6 +1,6 @@
 # Plan: more real places
 
-Written on 2027-01-01. **Each step needs its own "go" from the owner.** Steps 1 to 4 are finished: see the reports for [step 1](phases/places-1.md), [step 2](phases/places-2.md), [step 3](phases/places-3.md) and [step 4](phases/places-4.md).
+Written on 2027-01-01. **Each step needs its own "go" from the owner.** Steps 1 to 5a are finished: see the reports for [step 1](phases/places-1.md), [step 2](phases/places-2.md), [step 3](phases/places-3.md), [step 4](phases/places-4.md) and [step 5a](phases/places-5a.md).
 
 It brings together five researches with about 200 entries (some places are in two of them): [old Baghdad and bridges](research/places/old-baghdad.md), [holy places](research/places/holy-places.md), [modern Baghdad](research/places/modern-baghdad.md), [monuments and street life](research/places/monuments-and-street-life.md), [universities](research/places/universities.md) (asked for later the same day). Also [المتحف العراقي](research/places/iraq-museum.md) and [what videos show](research/places/videos.md). Look, sizes, photos, sources and map ids of every place are there, not here.
 
@@ -22,6 +22,8 @@ Built once, in the step where they are first needed.
 | Steel cage (trusses). Built, in `landmarks/kit/bridge/truss.ts` | جسر الصرافية | only there, but its laced beams fit any steel tower |
 | Cone of niches. Built, in `landmarks/kit/niche-cone.ts` | قبر الست زبيدة | السهروردي |
 | Old graves, small domed houses, low walls and walls with teeth. Built, in `landmarks/kit/graves.ts` and `rampart.ts` | the three places of step 4 | المقبرة الملكية, other cemeteries |
+| Graves for a whole cemetery. Built, in `city/build/graves.ts`, one line for each in `data/reference/cemeteries.json` | مقبرة الشيخ معروف | مقبرة الشيخ جنيد, الشيخ عمر and the other large ones |
+| Curved surfaces (shells). Built, in `landmarks/kit/shell.ts` | جامع الشيخ معروف | modern roofs, such as the arch of جامعة بغداد |
 | Old Baghdadi minaret and dome. The minaret of السهروردي is a first version, still inside its own model | الوزير, الآصفية | about ten old mosques, and later the unnamed ones |
 | Round tower, one outline turned around its middle | برج الزوراء | برج جزيرة بغداد |
 | Tower walls with balconies or sun blades | فندق فلسطين, فندق عشتار | شارع حيفا, مدينة الطب, برج جامعة بغداد |
@@ -47,10 +49,10 @@ Alone, because it is large and the strongest ride of all: you drive inside the s
 ### 4. The two cones and the old gate (finished on 2027-01-01)
 قبر الست زبيدة, الشيخ عمر السهروردي, الباب الوسطاني. Our map draws the first one about 1.5 times too wide.
 
-### 5. Old centre, and الشيخ معروف الكرخي
+### 5. Old centre, and الشيخ معروف الكرخي (5a finished on 2027-01-01)
 الوزير and الآصفية at جسر الشهداء, جامع السراي, الأحمدية, المرادية, الأزبك, مقهى الزهاوي, عمارة عبود, عمارة مرجان (after a photo).
 
-**الشيخ معروف الكرخي**, added by the owner on 2027-01-01, because everybody knows it. It is in Karkh, in the cemetery where قبر الست زبيدة stands. Recommended: build it first and alone, as step 5a, because it shares nothing with the old mosques. It is a modern building in the shape of an eye, with two wings of blue tiles, a blue dome, a pointed gable and a raised driveway with lanterns. The photos from the air show graves on all sides, so مقبرة الشيخ معروف gets its graves in the same step, and with them قبر الست زبيدة. Look, place and sources: place 26 in [holy-places.md](research/places/holy-places.md). The old mosques follow as step 5b.
+**الشيخ معروف الكرخي**, added by the owner on 2027-01-01, because everybody knows it. It is in Karkh, in the cemetery where قبر الست زبيدة stands. Built first and alone, as step 5a, because it shares nothing with the old mosques. It is a modern building in the shape of an eye, with two wings of blue tiles, a blue dome, a pointed gable and a raised driveway with lanterns. The photos from the air show graves on all sides, so مقبرة الشيخ معروف got its graves in the same step, and with them قبر الست زبيدة. Look, place and sources: place 26 in [holy-places.md](research/places/holy-places.md). The old mosques follow as step 5b.
 
 ### 6. From الخلاني to الفردوس
 كنيسة كريكور المنور للأرمن, كنيسة اللاتين, اتحاد الصناعات, نصب الشناشيل, ساحة الفردوس with عشتار, فلسطين and جامع 17 رمضان, المسرح الوطني.

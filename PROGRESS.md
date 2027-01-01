@@ -2,8 +2,8 @@
 
 **Current phase:** 6a, Traffic and tram. Finished on 2026-12-28, on the branch `phase-6`. The owner reviewed it: less traffic and no glitching (both done on 2026-12-29), and a Kia like in the owner's photos (waiting for the photos).
 **Done:** Phase 0 (tag `phase-0`), then Phase 1, 2, 3, 4a, 4b and 5 (tags `phase-1-approved` to `phase-3-approved`, `phase-4a-approved` and `phase-4b-approved`). The tags have a longer name because branches are called `phase-1` and so on. Phase 5 was merged by the owner in pull request 2 and has no tag yet.
-**Places plan:** step 1, the city itself, step 2, the bridges of the old centre, step 3, جسر الصرافية, and step 4, the two cone tombs and الباب الوسطاني, finished on 2027-01-01 (`docs/phases/places-1.md` to `places-4.md`). Step 4 was committed on the same day, as the owner asked.
-**Next:** step 5 of `docs/places-plan.md`, the old centre and الشيخ معروف الكرخي, or Phase 6b, People. Don't start without approval.
+**Places plan:** step 1, the city itself, step 2, the bridges of the old centre, step 3, جسر الصرافية, step 4, the two cone tombs and الباب الوسطاني, and step 5a, جامع الشيخ معروف الكرخي with its cemetery, finished on 2027-01-01 (`docs/phases/places-1.md` to `places-5a.md`). Step 5a was committed on 2027-01-02, as the owner asked.
+**Next:** step 5b of `docs/places-plan.md`, the old mosques of the centre, or Phase 6b, People. Don't start without approval.
 
 ## Decisions by the owner
 - Start at ساحة التحرير (Tahrir Square).
@@ -43,7 +43,8 @@
 - قبر الست زبيدة has the sand colour from before the white gypsum of 2024, as recommended. The owner decides.
 - On a phone, قبر الست زبيدة is just outside of the picture on the left when a ride from the list begins.
 - Browser tests can fail with "The AudioContext encountered an error from the audio device" when several run at once. Seen twice on 2027-01-01 on شارع الرشيد, and both passed when repeated.
-- Cemeteries are bare ground in the game, except next to the three places of step 4. Small buildings in them look like two-storey houses.
+- Only مقبرة الشيخ معروف has graves. All other cemeteries are bare ground, except next to السهروردي and الباب الوسطاني, and small buildings in them look like two-storey houses. One line in `data/reference/cemeteries.json` changes that for each one: the owner decides which.
+- جامع الشيخ معروف: sizes and place were measured in two photos, right to about 10% and 3 m. The owner has to judge them, the blue of the wings, and the walls below them, which no photo shows.
 - The owner has to judge the green strips and painted kerbs on streets that they know, and the estimated heights in `data/reference/building-heights.json`.
 - ساحة الرصافي is bare earth in the game, but paved with pale stone since its restoration.
 - On a phone, the hint about the controls covers the top of the place card when a ride starts next to a famous place.
@@ -68,7 +69,7 @@
 - In WebGL 2, the first start takes about 10 s on the strong chip. When other programs use the graphics card, browser tests can run out of time. Then run them with `--workers=2`.
 - Draw calls reach 497 of 500 in single pictures, whenever the city draws its shadows again (measured in every picture on جسر الصرافية, 491 before that bridge was built). New things need to share the existing materials.
 - Which house has a shanasheel, a balcony or a garden is our guess, and so are the borders of the old quarters.
-- The owner has to read the 30 place cards in `src/content/landmarks.ts` and check the estimates in `docs/research/landmark-models.md`: the gate of جامع الخلفاء, the western small dome of أبو حنيفة, the heights of القصر العباسي, the places of the clock tower and western gates of العتبة الكاظمية, where the statues look, the direction of نصب الشهيد, the height of the towers of الجسر المعلق, and which way إنقاذ الثقافة and شهريار وشهرزاد look.
+- The owner has to read the 31 place cards in `src/content/landmarks.ts` and check the estimates in `docs/research/landmark-models.md`: the gate of جامع الخلفاء, the western small dome of أبو حنيفة, the heights of القصر العباسي, the places of the clock tower and western gates of العتبة الكاظمية, where the statues look, the direction of نصب الشهيد, the height of the towers of الجسر المعلق, and which way إنقاذ الثقافة and شهريار وشهرزاد look.
 - All other mosques are plain buildings, because we don't know their domes. The owner decides whether they may get simple ones.
 - Second step of the new famous places, after the owner has seen the first four: برج البنك المركزي, المتحف العراقي, ساحة الفردوس.
 - تمثال السعدون shows a prime minister of the 1920s. Our rules say "no politicians' portraits". We read that as today's politics and party material, because he is a public monument and the owner chose it. The owner may decide otherwise.
@@ -114,3 +115,4 @@ Written down on 2026-12-31. None of them is planned or approved yet.
 - 2027-01-01: Places plan, step 2. جسر الجمهورية, الأحرار, الشهداء and الأئمة with their real arches, piers, railings, lamps and footpaths to ride on, built from photos and the report of the engineers. That makes 26 famous places. Fixed: a click on a sloping bridge often missed the road. Run `npm run data:build -- --from tiles` once more.
 - 2027-01-01: Places plan, step 3. جسر الصرافية: you ride inside its steel. The order of its spans, which no source gives, was worked out from photos. The road is cut in three, so that the bridge is narrower than its ramps. That makes 27 famous places, and it is in the list of places. Run `npm run data:build -- --from tiles` once more.
 - 2027-01-01: Places plan, step 4. قبر الست زبيدة and الشيخ عمر السهروردي with their cones of niches, and الباب الوسطاني with its two bridges and 100 m of city wall. Old graves beside them. That makes 30 famous places, and all three are in the list of places. Run `npm run data:build -- --from tiles` once more.
+- 2027-01-01: Places plan, step 5a. جامع الشيخ معروف الكرخي, measured in two photos because the map has no outline of it, with its raised driveway to ride on. مقبرة الشيخ معروف has about 15,000 graves now, and real small tombs instead of our houses. That makes 31 famous places. Tile format 9: run `npm run data:build -- --from tiles` once more.
