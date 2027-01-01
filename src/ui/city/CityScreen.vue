@@ -34,6 +34,8 @@ const here = shallowRef<CityHere | null>(null)
 const numbers = shallowRef<CityNumbers | null>(null)
 const error = ref('')
 const menuOpen = ref(false)
+/** On a narrow screen the open list needs the whole height, so nothing may cover its last places. */
+const besideMenu = computed(() => ({ 'max-md:hidden': menuOpen.value }))
 const touched = ref(false)
 const arrived = ref(false)
 const mode = ref<CityMode>('fly')
@@ -146,6 +148,7 @@ function goTo(place: StartingPlace): void {
     <button
       v-if="index && mode === 'fly'"
       class="absolute inset-x-0 bottom-16 mx-auto flex w-fit items-center gap-3 rounded-2xl bg-tile px-6 py-3.5 text-lg font-semibold text-paper shadow-xl transition-transform hover:brightness-110 active:scale-[0.97]"
+      :class="besideMenu"
       data-testid="ride"
       @click="ride"
     >
@@ -208,6 +211,7 @@ function goTo(place: StartingPlace): void {
       <p
         v-if="arrived && !touched && mode === 'fly'"
         class="pointer-events-none absolute inset-x-0 bottom-34 mx-auto w-fit max-w-[90vw] rounded-xl bg-ink/75 px-4 py-2 text-center text-sm text-paper"
+        :class="besideMenu"
       >
         {{ t(fingers ? 'hintTouch' : 'hintMouse') }}
       </p>
