@@ -219,4 +219,11 @@ export const LANDMARK_TEXTS: Readonly<Record<string, LandmarkText>> = {
       en: 'It has joined Al-Adhamiyah and Al-Kadhimiya since 1957.',
     },
   },
+  'sarafiya-bridge': {
+    name: { ar: 'جسر الصرافية', en: 'Al-Sarafiya Bridge' },
+    about: {
+      ar: 'جسر حديدي يسميه الناس جسر القطار، لأن القطارات كانت تعبره. افتتح من جديد في أيار 2008.',
+      en: 'An iron bridge that people call the Train Bridge, because trains once crossed it. It reopened in May 2008.',
+    },
+  },
 }

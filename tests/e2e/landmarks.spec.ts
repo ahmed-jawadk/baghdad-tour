@@ -35,17 +35,23 @@ test.describe('famous places', () => {
       expect(errors).toEqual([])
     })
 
-  for (const renderer of ['webgpu', 'webgl'])
-    test(`rides over جسر الأحرار from a click on it, with ${renderer}`, async ({ page }) => {
+  for (const { bridge, x, y, renderer } of [
+    { bridge: 'جسر الأحرار', x: -1262, y: 463.5, renderer: 'webgpu' },
+    { bridge: 'جسر الأحرار', x: -1262, y: 463.5, renderer: 'webgl' },
+    // Here the click also has to find the road between the beams above it.
+    { bridge: 'جسر الصرافية', x: -3336, y: 2895.3, renderer: 'webgpu' },
+    { bridge: 'جسر الصرافية', x: -3336, y: 2895.3, renderer: 'webgl' },
+  ])
+    test(`rides over ${bridge} from a click on it, with ${renderer}`, async ({ page }) => {
       const errors: string[] = []
       page.on('pageerror', (error) => errors.push(error.message))
       page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
       await page.goto(`/?measure&renderer=${renderer}`)
       await arrived(page)
       // Straight above the place where the bridge rises, so the click has to meet the road at an odd height.
-      const pose = { x: -1262, y: 463.5, distance: 60, pitch: 1.5, heading: 0 }
+      const pose = { x, y, distance: 60, pitch: 1.5, heading: 0 }
       await page.evaluate((to) => window.city.show(to), pose)
-      await expect(page.getByTestId('landmark')).toContainText('جسر الأحرار', { timeout: 10_000 })
+      await expect(page.getByTestId('landmark')).toContainText(bridge, { timeout: 10_000 })
       await expect.poll(() => complete(page), { timeout: 15_000 }).toBe(true)
       const { width, height } = page.viewportSize() ?? { width: 0, height: 0 }
       await page.mouse.click(width / 2, height / 2)
@@ -115,5 +121,16 @@ test.describe('famous places', () => {
     await page.getByRole('button', { name: 'English' }).click()
     await show(page, 47, 49)
     await expect(page.getByTestId('landmark')).toContainText('Sculptor Jawad Saleem')
+  })
+
+  // A ride begins on the nearest flat street. Next to this bridge, that was one which passes beside the ramp.
+  test('begins the ride to جسر الصرافية on the street that leads onto it', async ({ page }) => {
+    await page.goto('/')
+    await arrived(page)
+    await page.getByRole('button', { name: 'افتح القائمة' }).click()
+    await page.getByRole('button', { name: 'جسر الصرافية' }).click()
+    await page.getByRole('button', { name: 'اركب الدراجة' }).click()
+    await expect(page.locator('main')).toHaveAttribute('data-mode', 'ride', { timeout: 15_000 })
+    await expect(page.getByTestId('here')).toContainText('شارع براثا')
   })
 })

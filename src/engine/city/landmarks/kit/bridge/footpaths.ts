@@ -1,6 +1,7 @@
+import { LATTICES } from '@/engine/city/build/lattices.ts'
 import { ROAD } from '@/engine/ride/ride-data.ts'
 import type { Shaper } from '../shaper.ts'
-import { smooth } from '../stuff.ts'
+import { smooth, type Stuff } from '../stuff.ts'
 import { blockOf, type Solid } from '../../model.ts'
 import type { BridgeDesign, Deck } from './design.ts'
 import { stationsOf, type Track } from './track.ts'
@@ -18,8 +19,6 @@ const POST = { thick: 0.13, above: 0.06 } as const
 const STONE = 1
 /** A railing is solid in pieces of this length, because the bridge rises. */
 const PIECE = 24
-/** What the shader of the railing draws. See look/lattice.ts. */
-export const FENCES: readonly BridgeDesign['railing'][] = ['diamonds', 'bars']
 
 /** Distances from the middle of the bridge. */
 const edgesOf = (deck: Deck, wide: number) => ({
@@ -110,78 +109,108 @@ export function addPosts(track: Track, model: Shaper, design: BridgeDesign, deck
 
 /** The open pattern between the rails, as one sheet. The shader cuts the holes. */
 export function addFence(track: Track, lattice: Shaper, design: BridgeDesign, deck: Deck): void {
-  const stations = stationsOf(0, track.long, 6)
-  const kind = FENCES.indexOf(design.railing)
-  const [low, top] = [PATH + RAIL.foot + 0.04, PATH + RAIL.top - RAIL.high]
   ;([-1, 1] as const).forEach((side, i) => {
     const { fence } = edgesOf(deck, design.paths[i] ?? 0)
-    stations.slice(1).forEach((end, k) => {
-      const start = stations[k] ?? 0
-      const corners = (
-        [
-          [start, low],
-          [end, low],
-          [end, top],
-          [start, top],
-        ] as const
-      ).map(([along, up]) =>
-        lattice.corner(
-          track.place(along, side * fence, up),
-          [0, side, 0],
-          { ...design.stuff.fence, detail: () => [along, up, kind, 0] },
-          along,
-          up,
-          top,
-        ),
-      ) as [number, number, number, number]
-      const [a, b, c, d] = side > 0 ? corners : ([...corners].reverse() as typeof corners)
-      lattice.triangle(a, b, c)
-      lattice.triangle(a, c, d)
+    addSheet(track, lattice, {
+      ...{ aside: side * fence, low: PATH + RAIL.foot + 0.04, top: PATH + RAIL.top - RAIL.high },
+      ...{ stuff: design.stuff.fence, pattern: design.railing },
     })
   })
 }
 
-/** What stops the motorcycle: the railings, in short pieces that follow the rise of the bridge. */
+interface Sheet {
+  readonly aside: number
+  readonly low: number
+  readonly top: number
+  readonly stuff: Stuff
+  readonly pattern: BridgeDesign['railing']
+}
+
+/** One side of a railing from end to end. */
+export function addSheet(
+  track: Track,
+  lattice: Shaper,
+  { aside, low, top, stuff, pattern }: Sheet,
+): void {
+  const kind = LATTICES.indexOf(pattern)
+  const stations = stationsOf(0, track.long, 6)
+  stations.slice(1).forEach((end, k) => {
+    const start = stations[k] ?? 0
+    const corners = (
+      [
+        [start, low],
+        [end, low],
+        [end, top],
+        [start, top],
+      ] as const
+    ).map(([along, up]) =>
+      lattice.corner(
+        track.place(along, aside, up),
+        [0, Math.sign(aside), 0],
+        { ...stuff, detail: () => [along, up, kind, 0] },
+        along,
+        up,
+        top,
+      ),
+    ) as [number, number, number, number]
+    const [a, b, c, d] = aside > 0 ? corners : ([...corners].reverse() as typeof corners)
+    lattice.triangle(a, b, c)
+    lattice.triangle(a, c, d)
+  })
+}
+
+/** What stops the motorcycle: the railings. */
 export const railingSolids = (
   track: Track,
   model: Shaper,
   design: BridgeDesign,
   deck: Deck,
-): Solid[] => {
+): Solid[] =>
+  ([-1, 1] as const).flatMap((side, i) =>
+    solidLine(track, model, side * edgesOf(deck, design.paths[i] ?? 0).fence, PATH + RAIL.top),
+  )
+
+/** A railing that nothing passes, in short pieces that follow the rise of the bridge. */
+export function solidLine(track: Track, model: Shaper, aside: number, high: number): Solid[] {
   const pieces = stationsOf(0, track.long, PIECE)
-  return ([-1, 1] as const).flatMap((side, i) => {
-    const { fence } = edgesOf(deck, design.paths[i] ?? 0)
-    return pieces.slice(1).map((end, k) => {
-      const [a, b] = [
-        track.place(pieces[k] ?? 0, side * fence, 0),
-        track.place(end, side * fence, 0),
-      ]
-      const half = RAIL.thick / 2
-      return {
-        ring: model.worldRing([
-          ...[a[0], a[1] + half, b[0], b[1] + half],
-          ...[b[0], b[1] - half, a[0], a[1] - half],
-        ]),
-        foot: Math.min(a[2], b[2]) - 0.3,
-        top: Math.max(a[2], b[2]) + PATH + RAIL.top,
-      }
-    })
+  return pieces.slice(1).map((end, k) => {
+    const [a, b] = [track.place(pieces[k] ?? 0, aside, 0), track.place(end, aside, 0)]
+    const half = RAIL.thick / 2
+    return {
+      ring: model.worldRing([
+        ...[a[0], a[1] + half, b[0], b[1] + half],
+        ...[b[0], b[1] - half, a[0], a[1] - half],
+      ]),
+      foot: Math.min(a[2], b[2]) - 0.3,
+      top: Math.max(a[2], b[2]) + high,
+    }
   })
 }
 
-/** The footpaths as ground for the motorcycle: pieces of road, as ride-data.ts describes them. */
-export function floorsOf(track: Track, model: Shaper, design: BridgeDesign, deck: Deck): number[] {
-  const stations = stationsOf(0, track.long, 6)
-  return ([-1, 1] as const).flatMap((side, i) => {
+/** The footpaths as ground for the motorcycle. */
+export const floorsOf = (track: Track, model: Shaper, design: BridgeDesign, deck: Deck): number[] =>
+  ([-1, 1] as const).flatMap((side, i) => {
     const { kerb, outer } = edgesOf(deck, design.paths[i] ?? 0)
-    return stations.slice(1).flatMap((end, k) => {
-      const [a, b] = [stations[k] ?? 0, end].map((along) =>
-        model.world(track.place(along, (side * (kerb + outer)) / 2, PATH)),
-      ) as [readonly [number, number, number], readonly [number, number, number]]
-      const length = Math.hypot(b[0] - a[0], b[1] - a[1])
-      const way = [(b[0] - a[0]) / length, (b[1] - a[1]) / length]
-      return [a[0], a[1], b[0], b[1], a[2], b[2], (outer - kerb) / 2, ROAD.sloped, ...way, ...way]
-    })
+    return floorBetween(track, model, side * kerb, side * outer, PATH)
+  })
+
+/** Ground between two lines along the bridge: pieces of road, as ride-data.ts describes them. */
+export function floorBetween(
+  track: Track,
+  model: Shaper,
+  from: number,
+  to: number,
+  up: number,
+): number[] {
+  const stations = stationsOf(0, track.long, 6)
+  return stations.slice(1).flatMap((end, k) => {
+    const [a, b] = [stations[k] ?? 0, end].map((along) =>
+      model.world(track.place(along, (from + to) / 2, up)),
+    ) as [readonly [number, number, number], readonly [number, number, number]]
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const way = [(b[0] - a[0]) / length, (b[1] - a[1]) / length]
+    const half = Math.abs(to - from) / 2
+    return [a[0], a[1], b[0], b[1], a[2], b[2], half, ROAD.sloped, ...way, ...way]
   })
 }
 

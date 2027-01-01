@@ -110,15 +110,18 @@ export function addGirders(track: Track, design: BridgeDesign, deck: Deck): void
         shade,
       )
     }
-  // From far away the streets of the city are not drawn. Without this, you would look through the bridge.
+  addFarRoad(track, deck, stations)
+}
+
+/** From far away the streets of the city are not drawn. Without this, you would look through the bridge. */
+export const addFarRoad = (track: Track, { road }: Deck, stations: readonly number[]): void =>
   track.band(
     stations,
-    () => [-deck.road, -0.2],
-    () => [deck.road, -0.2],
+    () => [-road, -0.2],
+    () => [road, -0.2],
     [0, 0, 1],
     ASPHALT,
   )
-}
 
 /** The upright ribs on the outer girders, and the brackets that carry the footpaths. Only seen from close by. */
 export function addRibs(track: Track, design: BridgeDesign, deck: Deck): void {

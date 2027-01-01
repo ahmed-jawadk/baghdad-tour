@@ -16,15 +16,23 @@ const RINGS = { every: 1.7, out: 0.05, high: 0.14 } as const
 /** Corners of a round end. */
 const ROUND = 9
 
+/** One round end of a long wall, seen from above, at its front or at its back. */
+export const roundEnd = (
+  [right, front]: readonly [number, number],
+  half: number,
+  wide: number,
+  side: 1 | -1,
+): number[] =>
+  Array.from({ length: ROUND }, (_, i) => {
+    const angle = (side > 0 ? Math.PI : 0) - (Math.PI * i) / (ROUND - 1)
+    return [right + Math.cos(angle) * half, front + side * (wide - half) + Math.sin(angle) * half]
+  }).flat()
+
 /** A long wall with round ends, seen from above. */
-function outline(right: number, front: number, half: number, wide: number): number[] {
-  const end = (middle: number, from: number): number[] =>
-    Array.from({ length: ROUND }, (_, i) => {
-      const angle = from - (Math.PI * i) / (ROUND - 1)
-      return [right + Math.cos(angle) * half, front + middle + Math.sin(angle) * half]
-    }).flat()
-  return [...end(wide - half, Math.PI), ...end(half - wide, 0)]
-}
+const outline = (right: number, front: number, half: number, wide: number): number[] => [
+  ...roundEnd([right, front], half, wide, 1),
+  ...roundEnd([right, front], half, wide, -1),
+]
 
 /** One pier below every meeting of two spans, from the bed of the river to the steel. */
 export function addPiers(track: Track, model: Shaper, design: BridgeDesign, deck: Deck): Solid[] {

@@ -9,6 +9,7 @@
     { "id": "firdos", "ar": "ساحة الفردوس", "en": "Al-Firdos Square", "lat": 33.3145, "lon": 44.4195 },
     { "id": "abu-nuwas", "ar": "شارع أبي نواس", "en": "Abu Nuwas Street", "lat": 33.3154, "lon": 44.4165 },
     { "id": "shahrazad", "ar": "شهريار وشهرزاد", "en": "Shahryar and Scheherazade", "lat": 33.30409, "lon": 44.42028, "heading": 215 },
+    { "id": "sarafiya-bridge", "ar": "جسر الصرافية", "en": "Al-Sarafiya Bridge", "lat": 33.35353, "lon": 44.36692, "heading": 84 },
     { "id": "adhamiyah", "ar": "الأعظمية", "en": "Al-Adhamiyah", "lat": 33.3717, "lon": 44.359 },
     { "id": "qahira", "ar": "حي القاهرة", "en": "Hayy Al-Qahira", "hood": "حي القاهرة" },
     { "id": "ur", "ar": "حي أور", "en": "Hayy Ur", "hood": "حي اور" },

@@ -28,6 +28,7 @@ import {
   buildJumhuriyaBridge,
   buildShuhadaBridge,
 } from './models/river-bridges.ts'
+import { buildSarafiyaBridge } from './models/sarafiya-bridge.ts'
 import { buildShabandar } from './models/shabandar.ts'
 import { buildShaheed } from './models/shaheed.ts'
 import { buildShahrazad } from './models/shahrazad.ts'
@@ -61,6 +62,7 @@ export const MODELS: Readonly<Record<string, ModelBuilder>> = {
   'ahrar-bridge': buildAhrarBridge,
   'shuhada-bridge': buildShuhadaBridge,
   'aimma-bridge': buildAimmaBridge,
+  'sarafiya-bridge': buildSarafiyaBridge,
 }
 
 /** One famous place, ready for the graphics card. */

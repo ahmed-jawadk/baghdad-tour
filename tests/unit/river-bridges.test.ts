@@ -79,6 +79,8 @@ describe('the card of a bridge', () => {
   })
 })
 
+type Beside = (metres: number) => [x: number, y: number]
+
 const sites = ((): LandmarkSite[] => {
   const world = 'public/world/'
   if (!existsSync(`${world}manifest.json`)) return []
@@ -93,10 +95,49 @@ describe.skipIf(sites.length === 0)('the bridges over the Tigris', () => {
       'ahrar-bridge',
       'shuhada-bridge',
       'aimma-bridge',
+      'sarafiya-bridge',
     ])
   })
 
-  it.each(sites.map((site) => [site.id, site] as const))(
+  /** A place in the middle of the bridge: metres to the right of the road, when you come from the first abutment. */
+  const middleOf = ({ deck }: LandmarkSite): { road: number; beside: Beside } => {
+    if (!deck) throw new Error('no bridge')
+    const { points, heights } = deck
+    const i = Math.floor(heights.length / 2)
+    const [ax = 0, ay = 0, bx = 0, by = 0] = points.slice(i * 2, i * 2 + 4)
+    const length = Math.hypot(bx - ax, by - ay)
+    return {
+      road: heights[i] ?? 0,
+      beside: (metres) => [ax + ((by - ay) * metres) / length, ay - ((bx - ax) * metres) / length],
+    }
+  }
+  it('keeps you inside the steel of جسر الصرافية, and walkers outside of it', () => {
+    const site = sites.find(({ id }) => id === 'sarafiya-bridge')
+    if (!site) throw new Error('not built')
+    const { main, near, far, lattice, ride } = buildLandmark(site, false)
+    for (const mesh of [main, near, far, lattice]) expect(mesh && wrongTriangles(mesh)).toBe(0)
+    const terrain = new CityTerrain(() => [ride])
+    const { road, beside } = middleOf(site)
+    const ground = (metres: number): number => terrain.footing(...beside(metres), road).height
+    /** The first distance from the middle at which the motorcycle can't go on, seen from a place where it stands. */
+    const stopAt = (from: number, way: 1 | -1, up = road): number | undefined =>
+      Array.from({ length: 120 }, (_, i) => from + way * i * 0.05).find(
+        (metres) =>
+          terrain.touch(...beside(metres), 0.36, up + 0.4, up + 1.2, ...beside(from)) !== null,
+      )
+    // The only footpath is on the right, which is the south.
+    const path = road + 0.22
+    expect(ground(7)).toBeCloseTo(path, 1)
+    expect(ground(-7)).toBe(0)
+    // The road is 5 m wide on both sides, and nobody rides through the steel or over a railing.
+    expect(stopAt(0, 1)).toBeCloseTo(5.1, 0)
+    expect(stopAt(0, -1)).toBeCloseTo(-5.2, 0)
+    expect(stopAt(7, -1, path)).toBeGreaterThan(5.5)
+    expect(stopAt(7, 1, path)).toBeLessThan(8.1)
+  })
+
+  const withFootpaths = sites.filter(({ id }) => id !== 'sarafiya-bridge')
+  it.each(withFootpaths.map((site) => [site.id, site] as const))(
     'lets you ride on the footpath of %s, but not over its railing',
     (_, site) => {
       const { ride, lattice } = buildLandmark(site, false)
