@@ -17,6 +17,8 @@ export interface TileMaterials {
   readonly ground: Material
   readonly boxes: Material
   readonly railings: Material
+  /** Only on the famous bridges. */
+  readonly lattice: Material
   readonly trees: Material
   readonly opening: Material
 }

@@ -35,6 +35,30 @@ test.describe('famous places', () => {
       expect(errors).toEqual([])
     })
 
+  for (const renderer of ['webgpu', 'webgl'])
+    test(`rides over جسر الأحرار from a click on it, with ${renderer}`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+      await page.goto(`/?measure&renderer=${renderer}`)
+      await arrived(page)
+      // Straight above the place where the bridge rises, so the click has to meet the road at an odd height.
+      const pose = { x: -1262, y: 463.5, distance: 60, pitch: 1.5, heading: 0 }
+      await page.evaluate((to) => window.city.show(to), pose)
+      await expect(page.getByTestId('landmark')).toContainText('جسر الأحرار', { timeout: 10_000 })
+      await expect.poll(() => complete(page), { timeout: 15_000 }).toBe(true)
+      const { width, height } = page.viewportSize() ?? { width: 0, height: 0 }
+      await page.mouse.click(width / 2, height / 2)
+      await expect(page.locator('main')).toHaveAttribute('data-mode', 'ride', { timeout: 15_000 })
+      const up = await page.evaluate(
+        () =>
+          (window.city as unknown as { parts: { ride: { state: { up: number } } } }).parts.ride
+            .state.up,
+      )
+      expect(up).toBeGreaterThan(6.5)
+      expect(errors).toEqual([])
+    })
+
   test('keeps a place, and the ride there, when the file of its statue is lost', async ({
     page,
   }) => {

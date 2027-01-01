@@ -37,6 +37,7 @@ import { createFarMaterial } from './look/boxes.ts'
 import { createFacadeMaterial } from './look/facade.ts'
 import { createGroundMaterial, createLandMaterial, createOpeningMaterial } from './look/ground.ts'
 import { createKitMaterial, createRailingMaterial } from './look/kit-boxes.ts'
+import { createLatticeMaterial } from './look/lattice.ts'
 import { createGoodsPicture } from './look/goods-picture.ts'
 import { DRAW_ORDER } from './look/layers.ts'
 import { createNoise } from './look/noise.ts'
@@ -143,6 +144,7 @@ export class Stage {
       ground: standsStill(createGroundMaterial(this.noise, null)),
       boxes: standsStill(createKitMaterial(this.noise, this.signs.picture)),
       railings: standsStill(createRailingMaterial()),
+      lattice: standsStill(createLatticeMaterial()),
       trees: standsStill(createTreeMaterial(leaves)),
       opening: standsStill(createOpeningMaterial()),
     }
@@ -173,7 +175,7 @@ export class Stage {
     const box = (): BufferGeometry => boxGeometry(new Float32Array(NUMBERS_PER_BOX), ball)
     const tower = farGeometry(new Float32Array(NUMBERS_PER_FAR_BOX), ball)
     const flat = (): BufferGeometry => meshGeometry(sampleMesh(), ball)
-    const { facade, ground, boxes, railings, trees, opening } = this.tileMaterials
+    const { facade, ground, boxes, railings, lattice, trees, opening } = this.tileMaterials
     const compile = (...samples: Mesh[]): Promise<void> => {
       const group = new Group().add(...samples)
       // Three.js forgets a shader when nothing uses it any more, so the samples stay until the end.
@@ -196,6 +198,7 @@ export class Stage {
           sample(flat(), facade),
           sample(box(), boxes),
           sample(box(), railings),
+          sample(flat(), lattice, false),
           sample(leaf, trees),
         ),
       )

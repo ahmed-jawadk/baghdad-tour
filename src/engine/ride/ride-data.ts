@@ -8,10 +8,12 @@ import {
   bridgeRailings,
   CUT_EDGE,
   DECK_EDGE,
+  modelledBridges,
   openForRoads,
   RAILING,
   runs,
   underpassRailings,
+  type ModelledBridges,
   type Railing,
 } from '@/engine/city/build/railings.ts'
 import { beside, ribbon, type RibbonStop } from '@/engine/city/build/ribbon.ts'
@@ -75,6 +77,8 @@ interface Shared {
   readonly lots: readonly Lot[]
   readonly promenades: readonly Promenade[]
   readonly props: readonly Prop[]
+  /** Famous bridges. Their railings are in the ride data of their models. */
+  readonly models: ModelledBridges
 }
 
 /** Subways for people on foot are not drawn, so nobody may fall into one or touch its walls. */
@@ -85,10 +89,11 @@ export function buildRideData(
   whole: Tile,
   trees: readonly Tree[],
   piers: readonly number[][],
-  { lots, promenades, props }: Shared = {
+  { lots, promenades, props, models }: Shared = {
     lots: layOutLots(whole),
     promenades: layOutPromenades(whole),
     props: [],
+    models: modelledBridges(whole.buildings),
   },
 ): RideData {
   const tile = { ...whole, roads: whole.roads.filter(isDrawn) }
@@ -110,7 +115,7 @@ export function buildRideData(
       wall([at(ring, i), at(ring, i + 1)], [at(ring, i + 2), at(ring, i + 3)], span, span)
   }
   for (const road of tile.roads) {
-    for (const part of bridgeRailings(road, around))
+    for (const part of bridgeRailings(road, around, models))
       addRun(wall, part, (height) => [height - (road.level > 0 ? DECK : 0.5), height + RAILING])
     for (const part of underpassRailings(road, around)) addRun(wall, part, () => [0, RAILING])
     if (road.heights && road.level <= 0) addSides(road, around, wall)

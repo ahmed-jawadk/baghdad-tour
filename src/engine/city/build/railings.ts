@@ -1,7 +1,8 @@
 import { ROAD_RANK } from '@/config/city.ts'
-import type { RoadPiece } from '@/shared/tile.ts'
+import { insideShape } from '@/engine/world/geometry.ts'
+import type { Building, Coordinates, RoadPiece } from '@/shared/tile.ts'
 import { cutAt, isDriven, SUNKEN_FROM, surfaceHeight } from './ground.ts'
-import { beside, divided, ribbon, type RibbonStop } from './ribbon.ts'
+import { beside, divided, ribbon, stopBetween, type RibbonStop } from './ribbon.ts'
 
 /** Height of the walls beside bridges and above underpasses, in metres. */
 export const RAILING = 0.95
@@ -69,8 +70,46 @@ export function runs<T>(list: readonly T[], wanted: (item: T) => boolean): T[][]
   return parts.filter((part) => part.length > 1)
 }
 
+/** The outlines of famous bridges. Their models bring their own piers, railings and sides. */
+export type ModelledBridges = readonly (readonly Coordinates[])[]
+export const modelledBridges = (buildings: readonly Building[]): ModelledBridges =>
+  buildings.filter((b) => b.landmark && b.height === 0).map(({ rings }) => rings)
+
+/** The parts of a road that lie outside of all famous bridges, cut exactly where those begin. */
+export function besideModels(
+  stops: readonly RibbonStop[],
+  bridges: ModelledBridges,
+): (readonly RibbonStop[])[] {
+  const inside = ({ x, y }: RibbonStop): boolean =>
+    bridges.some((rings) => insideShape(x, y, rings))
+  const close = bridges.length > 0 ? divided(stops, PIECE) : []
+  if (!close.some(inside)) return [stops]
+  const parts: RibbonStop[][] = [[]]
+  close.forEach((stop, i) => {
+    const last = close[i - 1]
+    const now = inside(stop)
+    if (last && inside(last) !== now) {
+      let [low, high] = [0, 1]
+      for (let k = 0; k < 8; k++) {
+        const middle = (low + high) / 2
+        if (inside(stopBetween(last, stop, middle)) === now) high = middle
+        else low = middle
+      }
+      const edge = stopBetween(last, stop, high)
+      if (now) parts.at(-1)?.push(edge)
+      else parts.push([edge])
+    }
+    if (!now) parts.at(-1)?.push(stop)
+  })
+  return parts.filter((part) => part.length > 1)
+}
+
 /** The walls on both sides of a bridge, and of the ramps that lead to it. */
-export const bridgeRailings = (road: RoadPiece, roads: readonly RoadPiece[]): Railing[] => {
+export const bridgeRailings = (
+  road: RoadPiece,
+  roads: readonly RoadPiece[],
+  bridges: ModelledBridges = [],
+): Railing[] => {
   if (!road.heights || road.level < 0) return []
   const half = road.width / 2 + DECK_EDGE
   if (road.level === 0)
@@ -80,7 +119,11 @@ export const bridgeRailings = (road: RoadPiece, roads: readonly RoadPiece[]): Ra
         runs(stops, (stop) => stop.height > RAMP_FROM).map((run) => ({ side, stops: run })),
       )
   return cutAt(ribbon(road.points, road.heights), (h) => h >= SUNKEN_FROM).flatMap((stops) =>
-    [half, -half].flatMap((side) => openForRoads(road, stops, side, roads)),
+    [half, -half].flatMap((side) =>
+      openForRoads(road, stops, side, roads).flatMap((railing) =>
+        besideModels(railing.stops, bridges).map((part) => ({ side, stops: part })),
+      ),
+    ),
   )
 }
 

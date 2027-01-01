@@ -136,13 +136,16 @@ export function route(
   }
 }
 
-/** Rides along a line at an even speed and returns every step, without the first seconds of pulling away. */
-export function film(line: readonly number[], speed: number): BikeState[] {
+/**
+ * Rides along a line at an even speed and returns every step, without the first seconds of pulling away. A line that
+ * begins on a bridge needs its height in `from`, otherwise he starts on the ground below it.
+ */
+export function film(line: readonly number[], speed: number, from = 0): BikeState[] {
   const at = (i: number): [number, number] => [line[i * 2] ?? 0, line[i * 2 + 1] ?? 0]
   const [[x0, y0], [x1, y1]] = [at(0), at(1)]
   let around = tilesAround(x0, y0)
   const terrain = new CityTerrain(() => around)
-  const { height } = terrain.footing(x0, y0, 0)
+  const { height } = terrain.footing(x0, y0, from)
   const bike = new Motorcycle(terrain, standing(x0, y0, height, Math.atan2(x1 - x0, y1 - y0)))
   bike.state = { ...bike.state, speed }
   const states: BikeState[] = []

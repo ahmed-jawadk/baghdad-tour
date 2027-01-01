@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
-import type { LandmarkSite, RoundPart } from '../../src/shared/landmarks.ts'
+import type { BridgeDeck, LandmarkSite, RoundPart } from '../../src/shared/landmarks.ts'
 import { FILES } from '../config.ts'
 import { quote, type Database } from '../lib/db.ts'
+import { outlineOfDeck } from '../lib/deck.ts'
 import type { RaisedLine } from '../lib/elevation.ts'
 import { log } from '../lib/log.ts'
 
@@ -46,6 +47,9 @@ export interface Landmarks {
 /** Square metres. The Tigris, not a pond beside the road. */
 const RIVER = 200_000
 
+/** Metres beside the road of a bridge that belong to its model: footpaths and lamps. */
+const BESIDE_ROAD = 3.5
+
 const CENTIMETRES = 100
 const round = (metres: number): number => Math.round(metres * CENTIMETRES) / CENTIMETRES
 
@@ -58,13 +62,17 @@ const round = (metres: number): number => Math.round(metres * CENTIMETRES) / CEN
 export async function readLandmarks(
   db: Database,
   raised: ReadonlyMap<string, RaisedLine>,
+  bridges: ReadonlyMap<string, BridgeDeck>,
 ): Promise<Landmarks> {
   const { landmarks } = JSON.parse(readFileSync(FILES.landmarks, 'utf8')) as {
     landmarks: readonly LandmarkInput[]
   }
-  const hanging = new Map<string, number[]>()
+  /** The outlines of bridges that the map only draws as a road. */
+  const spanning = new Map<string, number[]>()
   for (const { id, hangs } of landmarks)
-    if (hangs) hanging.set(id, await hangingPart(db, id, hangs))
+    if (hangs) spanning.set(id, await hangingPart(db, id, hangs))
+  for (const [id, { points, half }] of bridges)
+    spanning.set(id, outlineOfDeck(points, half, BESIDE_ROAD).map(round))
   const shapes = landmarks.flatMap(({ id, buildings = [], ways = [], points = [], at = [] }) => [
     ...buildings.map((name, order) => ({
       ...{ id, order, what: name },
@@ -82,10 +90,10 @@ export async function readLandmarks(
       ...{ id, order, what: `node ${point}` },
       from: `SELECT g FROM points WHERE id = ${point}`,
     })),
-    ...[hanging.get(id) ?? []]
+    ...[spanning.get(id) ?? []]
       .filter(({ length }) => length > 0)
       .map((ring) => ({
-        ...{ id, order: 0, what: 'the part on cables' },
+        ...{ id, order: 0, what: 'the part above the river' },
         from: `SELECT ST_GeomFromText('${polygonText(ring)}') AS g`,
       })),
   ])
@@ -138,6 +146,7 @@ export async function readLandmarks(
   const sites = landmarks.map(({ id, clear = 0, greet }): LandmarkSite => {
     const own = rows.filter((r) => r.landmark === id)
     const first = own[0]
+    const deck = bridges.get(id)
     return {
       id,
       x: round(first?.x ?? 0),
@@ -145,6 +154,14 @@ export async function readLandmarks(
       up: round(decks.get(id) ?? 0),
       clear,
       ...(greet !== undefined && { greet }),
+      ...(deck && {
+        deck: {
+          ...deck,
+          points: deck.points.map(round),
+          heights: deck.heights.map(round),
+          half: round(deck.half),
+        },
+      }),
       shapes: own.flatMap(({ g }) => {
         const { type, coordinates } = JSON.parse(g) as { type: string; coordinates: number[][][] }
         if (type !== 'Polygon') return []
@@ -168,7 +185,7 @@ export async function readLandmarks(
         const site = sites.find((s) => s.id === id)
         return site && open ? [{ ring: circleAround(site, open), flat: true }] : []
       }),
-      ...[...hanging.values()].map((ring) => ({ ring, flat: true })),
+      ...[...spanning.values()].map((ring) => ({ ring, flat: true })),
     ],
   }
 }

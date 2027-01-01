@@ -26,6 +26,10 @@ export interface ModelParts {
   readonly near: MeshWriter
   /** A simple stand-in for the fine parts, only drawn when they are not. */
   readonly far: MeshWriter
+  /** Railings that you can look through. See look/lattice.ts. */
+  readonly lattice: MeshWriter
+  /** Raised ground that the motorcycle can ride on, as pieces of road. See ROAD_STRIDE in ride-data.ts. */
+  readonly floors: number[]
   /** Painted signs with Arabic writing. */
   readonly signs: BoxWriter
 }

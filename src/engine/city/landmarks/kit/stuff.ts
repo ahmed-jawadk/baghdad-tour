@@ -29,6 +29,13 @@ export const stone = (hex: string, seed = 0.4): Stuff => ({
   surface: 'plain',
   detail: walled(STONE_WALL, seed),
 })
+/** Concrete or stone in flat layers, with a fine line between two of them and no upright joints. */
+export const layered = (hex: string): Stuff => ({
+  colour: rgb(hex),
+  surface: 'plain',
+  // Always the middle of a slab, so the upright joints of a stone wall never appear.
+  detail: (_along, _up, height) => [0.15, 0, height, STONE_WALL + 0.4],
+})
 /** Smooth and without a pattern: plaster, concrete, painted wood. */
 export const smooth = (hex: string): Stuff => ({
   colour: rgb(hex),

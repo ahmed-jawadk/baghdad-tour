@@ -191,4 +191,32 @@ export const LANDMARK_TEXTS: Readonly<Record<string, LandmarkText>> = {
       en: 'A prime minister in the days of the kingdom, in the street that has his name.',
     },
   },
+  'jumhuriya-bridge': {
+    name: { ar: 'جسر الجمهورية', en: 'Republic Bridge' },
+    about: {
+      ar: 'افتتح سنة 1957 باسم جسر الملكة عالية، وصار اسمه جسر الجمهورية بعد سنة 1958.',
+      en: 'Opened in 1957 as the Queen Aliya Bridge. It took its present name after 1958.',
+    },
+  },
+  'ahrar-bridge': {
+    name: { ar: 'جسر الأحرار', en: 'Al-Ahrar Bridge' },
+    about: {
+      ar: 'بني سنة 1941 باسم جسر الملك فيصل الأول، وسمي جسر الأحرار سنة 1958.',
+      en: 'Built in 1941 as King Faisal I Bridge, and renamed in 1958.',
+    },
+  },
+  'shuhada-bridge': {
+    name: { ar: 'جسر الشهداء', en: 'Al-Shuhada Bridge' },
+    about: {
+      ar: 'كان اسمه جسر المأمون. يربط شارع الرشيد بالشواكة في الكرخ.',
+      en: 'Once called Al-Ma’mun Bridge. It joins Al-Rashid Street to Al-Shawaka in Karkh.',
+    },
+  },
+  'aimma-bridge': {
+    name: { ar: 'جسر الأئمة', en: 'Al-Aimmah Bridge' },
+    about: {
+      ar: 'يربط الأعظمية بالكاظمية منذ سنة 1957.',
+      en: 'It has joined Al-Adhamiyah and Al-Kadhimiya since 1957.',
+    },
+  },
 }

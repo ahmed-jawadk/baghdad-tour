@@ -3,7 +3,7 @@ import { buffersOf, MeshWriter, type MeshData } from '@/engine/city/build/mesh-w
 import { footprintsOf, type Footprints } from '@/engine/city/build/footprints.ts'
 import { ROAD_STRIDE, WALL_STRIDE, type RideData } from '@/engine/ride/ride-data.ts'
 import { buffersOfGrid, buildGrid } from '@/engine/ride/segment-grid.ts'
-import type { LandmarkSite } from '@/shared/landmarks.ts'
+import { reachOf, type LandmarkSite } from '@/shared/landmarks.ts'
 import { at } from '@/shared/outline.ts'
 import type { ModelBuilder, Solid, Statues } from './model.ts'
 import { buildAbbasidPalace } from './models/abbasid-palace.ts'
@@ -22,6 +22,12 @@ import { buildQishla } from './models/qishla.ts'
 import { buildQishlaClock } from './models/qishla-clock.ts'
 import { buildSadoun } from './models/sadoun.ts'
 import { buildSavingCulture } from './models/saving-culture.ts'
+import {
+  buildAhrarBridge,
+  buildAimmaBridge,
+  buildJumhuriyaBridge,
+  buildShuhadaBridge,
+} from './models/river-bridges.ts'
 import { buildShabandar } from './models/shabandar.ts'
 import { buildShaheed } from './models/shaheed.ts'
 import { buildShahrazad } from './models/shahrazad.ts'
@@ -51,6 +57,10 @@ export const MODELS: Readonly<Record<string, ModelBuilder>> = {
   'saving-culture': buildSavingCulture,
   shahrazad: buildShahrazad,
   sadoun: buildSadoun,
+  'jumhuriya-bridge': buildJumhuriyaBridge,
+  'ahrar-bridge': buildAhrarBridge,
+  'shuhada-bridge': buildShuhadaBridge,
+  'aimma-bridge': buildAimmaBridge,
 }
 
 /** One famous place, ready for the graphics card. */
@@ -62,7 +72,11 @@ export interface LandmarkMeshes {
   /** See ModelParts: only one of these two is on screen. */
   readonly near: MeshData | null
   readonly far: MeshData | null
+  /** Railings that you can look through. */
+  readonly lattice: MeshData | null
   readonly signs: Float32Array<ArrayBuffer>
+  /** Metres from its middle to the end of a bridge. 0 for all others. */
+  readonly reach: number
   readonly footprints: Footprints
   readonly ride: RideData
 }
@@ -83,16 +97,20 @@ export function buildLandmark(
   if (!build) throw new Error(`There is no model for ${site.id}`)
   const [x, y] = [Math.round(site.x), Math.round(site.y)]
   const writer = (): MeshWriter => new MeshWriter(x, y)
-  const parts = { main: writer(), near: writer(), far: writer(), signs: new BoxWriter(x, y) }
-  const solids = build(site, { ...parts, fine, statues })
+  const parts = { main: writer(), near: writer(), far: writer(), lattice: writer() }
+  const signs = new BoxWriter(x, y)
+  const floors: number[] = []
+  const solids = build(site, { ...parts, signs, floors, fine, statues })
   const finish = (mesh: MeshWriter): MeshData | null => (mesh.empty ? null : mesh.finish())
   return {
     ...{ x, y, main: parts.main.finish(), near: finish(parts.near), far: finish(parts.far) },
-    signs: parts.signs.finish(),
+    lattice: finish(parts.lattice),
+    signs: signs.finish(),
+    reach: reachOf(site),
     footprints: footprintsOf(solids.map(({ ring, top }) => ({ outline: ring, height: top }))),
     ride: {
       walls: buildGrid(solids.flatMap(wallsAround), WALL_STRIDE, () => WALL_MARGIN),
-      roads: buildGrid([], ROAD_STRIDE, () => 0),
+      roads: buildGrid(floors, ROAD_STRIDE, (item) => (floors[item + 6] ?? 0) + 1),
     },
   }
 }
@@ -104,7 +122,7 @@ const wallsAround = ({ ring, foot, top }: Solid): number[] =>
   ])
 
 export const buffersOfLandmark = (landmark: LandmarkMeshes): ArrayBuffer[] => [
-  ...[landmark.main, landmark.near, landmark.far].flatMap(buffersOf),
+  ...[landmark.main, landmark.near, landmark.far, landmark.lattice].flatMap(buffersOf),
   landmark.signs.buffer,
   ...[landmark.footprints.heights, landmark.footprints.starts, landmark.footprints.points].map(
     (list) => list.buffer,

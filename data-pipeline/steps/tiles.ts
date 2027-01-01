@@ -42,6 +42,7 @@ import { log } from '../lib/log.ts'
 import { openForPassages, type Corridor } from '../lib/passages.ts'
 import { seededRandom, seedFromPosition } from '../../src/shared/random.ts'
 import { readRaisedRoads } from './elevation.ts'
+import { fitBridges } from './bridges.ts'
 import { readLandmarks, type Clearing } from './landmarks.ts'
 import { readCorridors } from './passages.ts'
 import { readPavements } from './pavements.ts'
@@ -255,7 +256,8 @@ export async function tiles(db: Database): Promise<void> {
     'SELECT tx::INT AS tx, ty::INT AS ty FROM grid ORDER BY ty, tx',
   )
   const raised = await readRaisedRoads(db)
-  const { sites: landmarks, clearings } = await readLandmarks(db, raised)
+  const bridges = await fitBridges(db, raised)
+  const { sites: landmarks, clearings } = await readLandmarks(db, raised, bridges)
   const { pavements, medians } = await readPavements(db, raised, clearings)
   log(`cut pavements for ${pavements.size} tiles`)
   const things = await readStreetThings(db)

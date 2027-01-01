@@ -21,6 +21,7 @@ import { addPromenadePavements, addTracks, layOutPromenades } from './promenade.
 import { buildProps, bushesOf } from './props/build-props.ts'
 import { addCableLamps } from './props/cable-lamps.ts'
 import { layOutProps } from './props/lay-out-props.ts'
+import { modelledBridges } from './railings.ts'
 import { addBridges, addSunken } from './structures.ts'
 import { buildWater, type WaterMeshes } from './water.ts'
 import { buildRideData, type RideData } from '@/engine/ride/ride-data.ts'
@@ -98,7 +99,8 @@ function plan(mapped: Tile) {
   const promenades = layOutPromenades(tile)
   const dresser = new Dresser(tile, whole)
   const props = layOutProps(tile, lots, promenades, dresser)
-  return { lots, tile, around, buildings, piers, trees, promenades, dresser, props }
+  const models = modelledBridges(mapped.buildings)
+  return { lots, tile, around, buildings, piers, trees, promenades, dresser, props, models }
 }
 
 const rideOf = ({ tile, trees, piers, ...city }: ReturnType<typeof plan>): RideData =>

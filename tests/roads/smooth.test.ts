@@ -7,12 +7,16 @@ import { film, route } from './rider.ts'
  * every few metres, although every road could be ridden.
  */
 it.each([
-  ['Al-Jumhuriya Bridge', 'جسر الجمهورية', [-95.4, -36.8], [-709, -598]],
-  ['the underpass at Tahrir', 'نفق السعدون', [132.7, -170.4], [-200, 260]],
-  ['the underpass in the other direction', 'نفق السعدون', [-169.6, 227.2], [125, -183]],
-] as const)('is calm on %s', (_, name, from, to) => {
+  ['Al-Jumhuriya Bridge', 'جسر الجمهورية', [-95.4, -36.8], [-709, -598], 0],
+  ['Al-Ahrar Bridge', 'جسر الاحرار', [-1395.2, 344.9], [-1069.2, 631.5], 6],
+  ['Al-Shuhada Bridge', 'جسر الشهداء', [-1811, 1275.5], [-2001.3, 1061.2], 6],
+  ['the underpass at Tahrir', 'نفق السعدون', [132.7, -170.4], [-200, 260], 0],
+  ['the underpass in the other direction', 'نفق السعدون', [-169.6, 227.2], [125, -183], 0],
+] as const)('is calm on %s', (_, name, from, to, height) => {
   for (const speed of [9, 16]) {
-    const states = film(route(name, from, to), speed)
+    const states = film(route(name, from, to), speed, height)
+    // He is still up there, and not on the street below.
+    if (height > 0) expect(Math.min(...states.map(({ up }) => up))).toBeGreaterThan(height - 0.5)
     const change = (of: (i: number) => number): number =>
       states.slice(2).reduce((most, __, i) => Math.max(most, Math.abs(of(i + 2))), 0)
     const up = (i: number): number => states[i]?.up ?? 0

@@ -56,7 +56,14 @@ export const buildSuspensionBridge: ModelBuilder = (site, { main }) => {
     addDeckSide(model, site.up, side)
     addCable(model, site.up, side * CABLE.aside)
   }
-  return [-TOWER, TOWER].flatMap((right) => addTower(model, right, site.up))
+  return [
+    ...[-TOWER, TOWER].flatMap((right) => addTower(model, right, site.up)),
+    ...[-1, 1].map((side) => {
+      const [from, to] = [GIRDER.from * side, GIRDER.to * side]
+      const block = [-END, Math.min(from, to), END, Math.max(from, to)] as const
+      return blockOf(model, block, site.up + GIRDER.low, site.up + GIRDER.top)
+    }),
+  ]
 }
 
 function addDeckSide(model: Shaper, deck: number, side: number): void {

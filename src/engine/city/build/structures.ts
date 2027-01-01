@@ -14,12 +14,15 @@ import {
 } from './ground.ts'
 import { rgb, type Corner, type Detail, type MeshWriter, type Rgb } from './mesh-writer.ts'
 import {
+  besideModels,
   bridgeRailings,
   CUT_EDGE,
   DECK_EDGE,
+  modelledBridges,
   RAILING,
   runs,
   underpassRailings,
+  type ModelledBridges,
   type Railing,
 } from './railings.ts'
 import { beside, ribbon, type RibbonStop } from './ribbon.ts'
@@ -145,7 +148,10 @@ function addRailing(
   }
 }
 
-/** Bridges get a deck with railings and piers. Ramps get walls down to the ground. */
+/**
+ * Bridges get a deck with railings and piers. Ramps get walls down to the ground. Where a famous bridge has its own
+ * model, only the deck is left.
+ */
 export function addBridges(
   mesh: MeshWriter,
   boxes: BoxWriter,
@@ -153,23 +159,25 @@ export function addBridges(
   around: readonly RoadPiece[],
 ): void {
   const colour = rgb(GROUND_COLOURS.concrete)
+  const models = modelledBridges(tile.buildings)
   for (const road of tile.roads) {
     if (!road.heights || road.level < 0) continue
     const half = road.width / 2 + DECK_EDGE
-    for (const railing of bridgeRailings(road, around))
+    for (const railing of bridgeRailings(road, around, models))
       addRailing(mesh, railing, (s) => s.height, colour)
     for (const stops of cutAt(ribbon(road.points, road.heights), (h) => h >= SUNKEN_FROM)) {
       const bridge = road.level > 0
       const under = ({ height }: RibbonStop): number =>
         bridge ? Math.min(height, Math.max(height - DECK, -0.3)) : -0.3
-      for (const side of [half, -half])
-        addSide(mesh, stops, side, (s) => [under(s), s.height + (bridge ? 0 : 0.1)], colour)
+      for (const part of besideModels(stops, models))
+        for (const side of [half, -half])
+          addSide(mesh, part, side, (s) => [under(s), s.height + (bridge ? 0 : 0.1)], colour)
       // The deck is wider than the road on it. Without this, you could look through a gap beside the railing.
       for (const run of runs(stops, (s) => s.height > 0.2))
         addPlate(mesh, run, half, -half, (s) => s.height, colour, 1)
       if (!bridge) continue
       addPlate(mesh, stops, half, -half, under, colour, -1)
-      if (isDriven(road)) addPiers(boxes, stops, { road, half, tile, around, colour })
+      if (isDriven(road)) addPiers(boxes, stops, { road, half, tile, around, models, colour })
     }
   }
 }
@@ -180,21 +188,21 @@ interface Bridge {
   readonly half: number
   readonly tile: Tile
   readonly around: readonly RoadPiece[]
+  readonly models: ModelledBridges
   readonly colour: Rgb
 }
 
 /**
  * Piers below a bridge, but never in the way of a street or of another bridge that passes below. When the lower road
- * runs along right below this one, as on the two-storey bridge, columns on both sides carry the upper deck. Where a
- * bridge hangs on cables, its model has the only two piers.
+ * runs along right below this one, as on the two-storey bridge, columns on both sides carry the upper deck. A famous
+ * bridge has its piers in its model.
  */
 function addPiers(
   boxes: BoxWriter,
   stops: readonly RibbonStop[],
-  { road, half, tile, around, colour }: Bridge,
+  { road, half, tile, around, models, colour }: Bridge,
 ): void {
   const water = tile.areas.filter((a) => a.kind === 'water')
-  const hanging = tile.buildings.filter((b) => b.landmark && b.height === 0)
   const others = around.filter((r) => r !== road && (r.level > 0 || r.kind !== 'path'))
   let next = PIER_EVERY / 2
   for (let i = 0; i + 1 < stops.length; i++) {
@@ -204,7 +212,7 @@ function addPiers(
       const t = (next - a.along) / (b.along - a.along)
       const [x, y] = [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t]
       const top = a.height + (b.height - a.height) * t - DECK
-      if (top < 1.5 || hanging.some(({ rings }) => insideShape(x, y, rings))) continue
+      if (top < 1.5 || models.some((rings) => insideShape(x, y, rings))) continue
       const beside = (aside: number): [number, number] => [
         x - Math.sin(turn) * aside,
         y + Math.cos(turn) * aside,

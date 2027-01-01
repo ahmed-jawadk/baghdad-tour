@@ -3,7 +3,7 @@ import type { Quality } from '@/config/city.ts'
 import { LANDMARKS } from '@/config/landmarks.ts'
 import type { RideData } from '@/engine/ride/ride-data.ts'
 import { nearestLandmark } from '@/engine/world/nearest-landmark.ts'
-import type { LandmarkSite } from '@/shared/landmarks.ts'
+import { reachOf, type LandmarkSite } from '@/shared/landmarks.ts'
 import { roofAt } from './build/footprints.ts'
 import type { MeshData } from './build/mesh-writer.ts'
 import type { LandmarkMeshes } from './landmarks/build-landmark.ts'
@@ -14,12 +14,19 @@ import { boxGeometry, freeMesh, meshGeometry } from './shapes.ts'
 const KEY = 'landmark '
 const FINE_KEY = 'fine landmark '
 
+interface LandmarkMaterials {
+  readonly facade: Material
+  readonly boxes: Material
+  readonly lattice: Material
+}
+
 interface LoadedLandmark {
   readonly data: LandmarkMeshes
   readonly main: Mesh
   near: Mesh | null
   readonly far: Mesh | null
   readonly signs: Mesh | null
+  readonly lattice: Mesh | null
   /** True once the fine sculptures are there too. */
   fine: boolean
 }
@@ -34,7 +41,7 @@ export class LandmarkLayer {
   private readonly parent: Object3D
   private readonly sites: () => readonly LandmarkSite[]
   private readonly loader: CityLoader
-  private readonly materials: { readonly facade: Material; readonly boxes: Material }
+  private readonly materials: LandmarkMaterials
   private readonly quality: Quality
   private readonly onChange: () => void
 
@@ -43,7 +50,7 @@ export class LandmarkLayer {
     /** The list arrives a moment later than the layer. */
     sites: () => readonly LandmarkSite[]
     loader: CityLoader
-    materials: { readonly facade: Material; readonly boxes: Material }
+    materials: LandmarkMaterials
     quality: Quality
     onChange: () => void
   }) {
@@ -72,7 +79,7 @@ export class LandmarkLayer {
   /** Asks for places within `reach` metres of the camera, the nearest first. */
   load(eye: Vector3, reach: number): void {
     const wanted = this.sites()
-      .map((site) => ({ site, distance: distanceTo(site, eye) }))
+      .map((site) => ({ site, distance: distanceTo(site, eye, reachOf(site)) }))
       .filter(({ site, distance }) => distance < reach && !this.loaded.has(site.id))
       .sort((a, b) => a.distance - b.distance)
     this.missing = wanted.filter(({ distance }) => distance < LANDMARKS.first).length
@@ -90,7 +97,7 @@ export class LandmarkLayer {
         else this.show(id, data)
     for (const [id, place] of this.loaded) {
       const { data, near, far, signs, fine } = place
-      const distance = distanceTo(data, eye)
+      const distance = distanceTo(data, eye, data.reach)
       if (distance > this.quality.far + LANDMARKS.keepExtra) {
         this.hide(id, place)
         continue
@@ -122,7 +129,8 @@ export class LandmarkLayer {
 
   hasAround(x: number, y: number, radius: number): boolean {
     return this.sites().every(
-      (site) => Math.hypot(site.x - x, site.y - y) > radius || this.loaded.has(site.id),
+      (site) =>
+        Math.hypot(site.x - x, site.y - y) - reachOf(site) > radius || this.loaded.has(site.id),
     )
   }
 
@@ -154,6 +162,7 @@ export class LandmarkLayer {
       near: data.near && this.add(data, data.near, LAYER.nearShadow),
       far: data.far && this.add(data, data.far, LAYER.nearShadow),
       signs: data.signs.length > 0 ? this.addSigns(data) : null,
+      lattice: data.lattice && this.addLattice(data, data.lattice),
     })
     this.onChange()
   }
@@ -180,6 +189,14 @@ export class LandmarkLayer {
     return object
   }
 
+  /** Its thin bars throw no shadow. The rails above and below them do. */
+  private addLattice(place: LandmarkMeshes, mesh: MeshData): Mesh {
+    const object = this.add(place, mesh, LAYER.picture)
+    object.material = this.materials.lattice
+    object.castShadow = false
+    return object
+  }
+
   private addSigns({ x, y, signs }: LandmarkMeshes): Mesh {
     const ball = new Sphere(new Vector3(0, 0, 0), LANDMARKS.widest)
     const object = new Mesh(boxGeometry(signs, ball), this.materials.boxes)
@@ -191,12 +208,16 @@ export class LandmarkLayer {
     return object
   }
 
-  private hide(id: string, { main, near, far, signs }: LoadedLandmark): void {
-    for (const mesh of [main, near, far, signs]) if (mesh) freeMesh(mesh)
+  private hide(id: string, { main, near, far, signs, lattice }: LoadedLandmark): void {
+    for (const mesh of [main, near, far, signs, lattice]) if (mesh) freeMesh(mesh)
     this.loaded.delete(id)
     this.onChange()
   }
 }
 
-const distanceTo = ({ x, y }: { readonly x: number; readonly y: number }, eye: Vector3): number =>
-  Math.hypot(x - eye.x, y + eye.z, eye.y)
+/** Metres from the camera to a place. `reach` is how far a long one comes closer than its middle. */
+const distanceTo = (
+  { x, y }: { readonly x: number; readonly y: number },
+  eye: Vector3,
+  reach = 0,
+): number => Math.hypot(Math.max(0, Math.hypot(x - eye.x, y + eye.z) - reach), eye.y)

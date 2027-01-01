@@ -317,7 +317,8 @@ const heightNear = (label: string, lat: number, lon: number, name: string): numb
 const underpass = heightNear('the Tahrir underpass', 33.3278, 44.4087, 'نفق السعدون')
 check(Math.min(...underpass) === -5.5, `the Tahrir underpass is ${Math.min(...underpass)} m deep`)
 const bridge = heightNear('Al-Jumhuriya Bridge', 33.3245, 44.404, 'جسر الجمهورية')
-check(Math.max(...bridge) === 6, `Al-Jumhuriya Bridge is ${Math.max(...bridge)} m high`)
+// 6 m like all bridges over the river, and the 2.5 m that it rises to its middle.
+check(Math.max(...bridge) === 8.5, `Al-Jumhuriya Bridge is ${Math.max(...bridge)} m high`)
 
 // 9. The far city holds the same buildings, in the same tiles.
 let farBoxes = 0
@@ -359,7 +360,7 @@ const models = [...tiles.values()].flatMap((t) => t.buildings.filter((b) => b.la
 const homeless = landmarks.filter(
   ({ x, y }) => !models.some(({ rings }) => insideShape(x, y, rings.slice(0, 1))),
 )
-check(landmarks.length >= 22, `${landmarks.length} famous places have a position`)
+check(landmarks.length >= 26, `${landmarks.length} famous places have a position`)
 check(
   homeless.length === 0,
   `the detailed city leaves room for all of them${homeless.length ? `, but not for ${homeless.map((l) => l.id).join(', ')}` : ''}`,
