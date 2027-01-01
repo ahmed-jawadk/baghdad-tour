@@ -1,6 +1,8 @@
 /** Opens the finished files exactly as the game will, and checks them against reality. Fails loudly when something is wrong. */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
+import { distanceToLine } from '../src/engine/world/geometry.ts'
+import { blocksOf } from '../src/shared/blocks.ts'
 import { decodeFar, TILES_PER_CHUNK } from '../src/shared/far.ts'
 import { lonLatToWorld } from '../src/shared/geo.ts'
 import type { LandmarkSite } from '../src/shared/landmarks.ts'
@@ -51,6 +53,9 @@ function inside(x: number, y: number, ring: Coordinates): boolean {
 }
 const insideShape = (x: number, y: number, rings: readonly Coordinates[]): boolean =>
   rings.filter((r) => inside(x, y, r)).length % 2 === 1
+
+const pairsOf = (points: readonly number[]): (readonly [number, number])[] =>
+  Array.from({ length: points.length / 2 }, (_, i) => [points[i * 2] ?? 0, points[i * 2 + 1] ?? 0])
 
 // 1. Every listed tile exists, opens and holds sensible data.
 const expected = manifest.tiles.flatMap((run) =>
@@ -328,7 +333,8 @@ for (const { cy, cx, count } of manifest.far) {
       )
       farBoxes += boxes.length
       for (const { height } of boxes) tallestFar = Math.max(tallestFar, height)
-      if (boxes.length > (tiles.get(key)?.buildings.length ?? 0)) farMissing++
+      const close = tiles.get(key)?.buildings.flatMap(blocksOf).length ?? 0
+      if (boxes.length > close) farMissing++
     })
   }
 }
@@ -359,7 +365,46 @@ check(
   `the detailed city leaves room for all of them${homeless.length ? `, but not for ${homeless.map((l) => l.id).join(', ')}` : ''}`,
 )
 
-// 11. Every traffic light stands on a street for vehicles.
+// 11. Heights that we corrected, and things from the map that stand beside our streets.
+const highestAt = (x: number, y: number): number =>
+  Math.max(
+    0,
+    ...(tiles.get(tileKey(tileIndex(x), tileIndex(y)))?.buildings ?? [])
+      .filter(({ rings }) => insideShape(x, y, rings))
+      .map(({ height }) => height),
+  )
+for (const [name, x, y, height] of [
+  ['برج جامعة بغداد', -2944, -5984, 82.7],
+  ['فندق ريحان روتانا', -4079, -1752, 120],
+  ['عمارة عبود', -1457, 1289, 29],
+  ['كايرو مول', -1641, 5122, 35],
+] as const)
+  check(highestAt(x, y) === height, `${name} is ${highestAt(x, y)} m high`)
+check(highestAt(-2193, -5298) === 0, 'nothing of ours stands in قوس جامعة بغداد')
+
+const lists = [...tiles.values()]
+const planted = lists.flatMap(({ trees, ...tile }) =>
+  [...pairsOf(trees.palms), ...pairsOf(trees.leafy)].map((place) => ({ place, tile })),
+)
+const lamps = lists.flatMap(({ lamps, ...tile }) =>
+  lamps.map(({ x, y }) => ({ place: [x, y] as const, tile })),
+)
+const onAsphalt = [...planted, ...lamps].filter(({ place: [x, y], tile }) =>
+  tile.roads.some(
+    (r) =>
+      r.level === 0 &&
+      r.kind !== 'path' &&
+      r.kind !== 'pedestrian' &&
+      distanceToLine(x, y, r.points) < r.width / 2,
+  ),
+)
+check(planted.length > 9000, `${planted.length} trees from the map`)
+check(lamps.length > 2000, `${lamps.length} street lamps from the map`)
+check(onAsphalt.length === 0, `${onAsphalt.length} of them stand on the asphalt`)
+const strips = lists.flatMap((t) => t.medians)
+check(strips.length > 3000, `${strips.length} pieces of middle strip`)
+
+// 12. Every traffic light stands on a street for vehicles.
 const signals = JSON.parse(readFileSync(`${folder}signals.json`, 'utf8')) as TrafficSignal[]
 const astray = signals.filter(
   ({ x, y }) => !nearbyRoads(x, y, 1).some((r) => r.level === 0 && r.kind !== 'path'),

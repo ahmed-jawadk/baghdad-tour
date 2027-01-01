@@ -5,7 +5,13 @@ import { findPlain } from '../../src/engine/world/plain-buildings.ts'
 import { PictureStore } from '../../src/engine/map/pictures.ts'
 import { plantTrees } from '../../src/engine/world/planting.ts'
 import { distanceToLine } from '../../src/engine/world/geometry.ts'
-import type { Building, BuildingKind, RoadPiece, Tile } from '../../src/shared/tile.ts'
+import {
+  NOTHING_PLANTED,
+  type Building,
+  type BuildingKind,
+  type RoadPiece,
+  type Tile,
+} from '../../src/shared/tile.ts'
 import { FABRIC_FULL } from '../../src/shared/world.ts'
 
 const box = (x: number, y: number, width: number, height = width): number[] => [
@@ -67,6 +73,7 @@ describe('trees', () => {
     buildings: [building([box(20, 60, 30)])],
     areas: [{ kind, name: null, rings: [box(0, 0, 100)] }],
     pavements: [],
+    ...NOTHING_PLANTED,
     beyond: [],
     tracks: [],
   })

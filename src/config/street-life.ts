@@ -11,6 +11,19 @@ export const LAMPS = {
   bell: '#26272a',
 } as const
 
+/** Street lamps from the map. Metres. Posts higher than `armFrom` carry their light on an arm above the street. */
+export const LAMP_POSTS = {
+  armFrom: 5,
+  post: { width: 0.15, base: 0.34, baseHeight: 0.7 },
+  arm: { length: 1.7, width: 0.09 },
+  head: { length: 0.75, width: 0.3, height: 0.13 },
+  lantern: { post: 0.1, width: 0.34, height: 0.42 },
+  /** What a motorcycle touches. */
+  thick: 0.1,
+  steel: '#8c8f8e',
+  glass: '#efe9d8',
+} as const
+
 /** Planters, benches and bins stand in one line behind the kerb. */
 export const FURNITURE = {
   every: 5.6,

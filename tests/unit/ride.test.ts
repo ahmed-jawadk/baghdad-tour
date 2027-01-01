@@ -6,7 +6,7 @@ import { ChaseCamera } from '../../src/engine/ride/chase-camera.ts'
 import { Motorcycle, standing, type Controls } from '../../src/engine/ride/motorcycle.ts'
 import { buildRideData } from '../../src/engine/ride/ride-data.ts'
 import { CityTerrain, type Terrain } from '../../src/engine/ride/terrain.ts'
-import type { Building, RoadPiece, Tile } from '../../src/shared/tile.ts'
+import { NOTHING_PLANTED, type Building, type RoadPiece, type Tile } from '../../src/shared/tile.ts'
 
 const plain: Terrain = { footing: () => ({ height: 0, on: 'road' }), touch: () => null }
 const kmh = (speed: number): number => speed * 3.6
@@ -38,7 +38,17 @@ const tower: Building = {
 }
 const city = (more: Partial<Tile>): CityTerrain => {
   const tile: Tile = {
-    ...{ tx: 0, ty: 0, roads: [], areas: [], buildings: [], pavements: [], beyond: [], tracks: [] },
+    ...{
+      tx: 0,
+      ty: 0,
+      roads: [],
+      areas: [],
+      buildings: [],
+      pavements: [],
+      ...NOTHING_PLANTED,
+      beyond: [],
+      tracks: [],
+    },
     ...more,
   }
   const data = buildRideData(tile, [], [])

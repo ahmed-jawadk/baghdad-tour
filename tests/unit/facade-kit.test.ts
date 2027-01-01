@@ -18,7 +18,13 @@ import { buildRideData } from '../../src/engine/ride/ride-data.ts'
 import { CityTerrain } from '../../src/engine/ride/terrain.ts'
 import { insideShape } from '../../src/engine/world/geometry.ts'
 import { moveEdges, turn } from '../../src/shared/outline.ts'
-import { SHOP_STREETS, type Building, type RoadPiece, type Tile } from '../../src/shared/tile.ts'
+import {
+  NOTHING_PLANTED,
+  SHOP_STREETS,
+  type Building,
+  type RoadPiece,
+  type Tile,
+} from '../../src/shared/tile.ts'
 import { wrongTriangles } from './triangles.ts'
 
 const block = (x: number, y: number, wide: number, deep: number): number[] => [
@@ -39,7 +45,17 @@ const street = (more: Partial<RoadPiece> = {}): RoadPiece => ({
   ...more,
 })
 const tile = (more: Partial<Tile>): Tile => ({
-  ...{ tx: 0, ty: 0, roads: [], areas: [], buildings: [], pavements: [], beyond: [], tracks: [] },
+  ...{
+    tx: 0,
+    ty: 0,
+    roads: [],
+    areas: [],
+    buildings: [],
+    pavements: [],
+    ...NOTHING_PLANTED,
+    beyond: [],
+    tracks: [],
+  },
   ...more,
 })
 

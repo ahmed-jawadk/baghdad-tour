@@ -163,6 +163,9 @@ export const GROUND_COLOURS = {
   built: '#aca08e',
   pavement: '#b4ab9d',
   kerb: '#c9c2b4',
+  /** Kerbs of main streets are painted in turns, one stone each. */
+  kerbYellow: '#d9ae2c',
+  kerbWhite: '#e6e1d4',
   asphalt: '#57534f',
   street: '#6d665e',
   dirt: '#a18e72',
@@ -205,6 +208,18 @@ export const ROAD_RANK: Readonly<Record<RoadKind, number>> = {
 
 /** Metres between trees along main streets, the share of those spots that is used, and how many are palms. */
 export const STREET_TREES = { spacing: 13, filled: 0.42, palms: 0.45, inYards: 26 } as const
+
+/** Trees in the strip between both directions of a street. Metres, and how many of them are palms. Positions are ours. */
+export const MEDIAN_TREES = {
+  every: 8,
+  filled: 0.86,
+  palms: 0.72,
+  /** The least width of a strip with a tree, and the width from which two stand side by side. */
+  narrowest: 1.7,
+  pairs: 9,
+} as const
+/** Metres around a tree from the map where we don't invent another one. */
+export const KNOWN_TREE = 6.5
 
 export const HUD_MS = 100
 /** Below this distance the street under the middle of the screen is named too. */

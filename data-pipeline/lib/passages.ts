@@ -57,9 +57,9 @@ function areaOf(ring: Coordinates): number {
 }
 
 /** The library repeats the first point of a ring at its end. We leave it out. */
-const toParts = (shapes: MultiPolygon, foot: number): BuildingPart[] =>
+const toParts = (shapes: MultiPolygon, foot: number, top: number): BuildingPart[] =>
   shapes
-    .map((shape) => ({ foot, rings: shape.map((ring) => ring.slice(0, -1).flat()) }))
+    .map((shape) => ({ foot, top, rings: shape.map((ring) => ring.slice(0, -1).flat()) }))
     .filter(({ rings: [outline = []] }) => areaOf(outline) > CRUMB)
 
 /**
@@ -81,7 +81,7 @@ export function openForPassages(
   const [first, ...others] = ways.map(({ shape }) => shape)
   if (!first) return null
   const whole = toShape(rings)
-  const parts = toParts(polygonClipping.difference(whole, first, ...others), 0)
+  const parts = toParts(polygonClipping.difference(whole, first, ...others), 0, height)
   // Where two roads cross inside, the higher one decides how much room there is.
   let taken: MultiPolygon = []
   for (const foot of new Set(ways.map((way) => Math.round(way.foot * 10) / 10))) {
@@ -91,7 +91,7 @@ export function openForPassages(
     const open = polygonClipping.union(one, ...more)
     const spanned = polygonClipping.intersection(whole, open)
     const free = taken.length > 0 ? polygonClipping.difference(spanned, taken) : spanned
-    if (height - foot >= THINNEST_BEAM) parts.push(...toParts(free, foot))
+    if (height - foot >= THINNEST_BEAM) parts.push(...toParts(free, foot, height))
     taken = taken.length > 0 ? polygonClipping.union(taken, open) : open
   }
   return parts

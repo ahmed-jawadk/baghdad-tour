@@ -290,7 +290,18 @@ export function createGroundMaterial(
     const spots = patches(noise, positionWorld.xz, 3.1)
     const joints = lines(detail.y, float(1), float(0.012))
     const foot = smoothstep(0.02, 0.1, positionWorld.y).mul(0.35).add(0.65)
-    return surfaceColour.mul(spots.r.mul(0.24).add(0.84)).mul(joints.mul(0.35).oneMinus()).mul(foot)
+    // Yellow and white in turns. From far away both become one pale colour, otherwise they would flicker.
+    const turns = smoothstep(0.5, 0.25, fwidth(detail.y))
+    const yellow = mix(float(0.5), select(detail.y.mul(0.5).fract().lessThan(0.5), 1, 0), turns)
+    const fresh = mix(color(GROUND_COLOURS.kerbWhite), color(GROUND_COLOURS.kerbYellow), yellow)
+    const worn = smoothstep(
+      0.62,
+      0.9,
+      spots.g.mul(0.6).add(patches(noise, positionWorld.xz, 0.7).r.mul(0.5)),
+    )
+    const coat = select(detail.x.greaterThan(0.5), 1, 0).mul(worn.mul(0.75).oneMinus())
+    const stone = mix(surfaceColour, fresh, coat)
+    return stone.mul(spots.r.mul(0.24).add(0.84)).mul(joints.mul(0.35).oneMinus()).mul(foot)
   })
 
   const planted = Fn(() => {

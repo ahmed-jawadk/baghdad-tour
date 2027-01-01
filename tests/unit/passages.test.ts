@@ -5,7 +5,7 @@ import { bridgeRailings } from '../../src/engine/city/build/railings.ts'
 import { buildTile } from '../../src/engine/city/build/tile-build.ts'
 import { buildRideData } from '../../src/engine/ride/ride-data.ts'
 import { CityTerrain } from '../../src/engine/ride/terrain.ts'
-import { decodeTile, encodeTile } from '../../src/shared/tile.ts'
+import { NOTHING_PLANTED, decodeTile, encodeTile } from '../../src/shared/tile.ts'
 import type { Building, RoadPiece, Tile } from '../../src/shared/tile.ts'
 import { wrongTriangles } from './triangles.ts'
 
@@ -19,7 +19,17 @@ const road = (points: number[], more: Partial<RoadPiece> = {}): RoadPiece => ({
   ...more,
 })
 const tile = (more: Partial<Tile>): Tile => ({
-  ...{ tx: 0, ty: 0, roads: [], areas: [], buildings: [], pavements: [], beyond: [], tracks: [] },
+  ...{
+    tx: 0,
+    ty: 0,
+    roads: [],
+    areas: [],
+    buildings: [],
+    pavements: [],
+    ...NOTHING_PLANTED,
+    beyond: [],
+    tracks: [],
+  },
   ...more,
 })
 /** A road from south to north at x = 100. */

@@ -1,6 +1,6 @@
 import { AREA_COLOURS_3D, GROUND_COLOURS, LAYERS, ROAD_RANK } from '@/config/city.ts'
 import { seededRandom, seedFromPosition } from '@/shared/random.ts'
-import { at, inset, orient } from '@/shared/outline.ts'
+import { at, inset, lengthAround, orient, turn } from '@/shared/outline.ts'
 import {
   TILE_SIZE,
   type AreaKind,
@@ -58,18 +58,54 @@ export function roadLayer({ kind, points }: RoadPiece): number {
 /** Width of the stones along the edge of a pavement, in metres. */
 const KERB = 0.17
 
+/** A middle strip narrower than this is paved, because nothing would grow there. In metres. */
+const GREEN_FROM = 1.6
+
+/** An area of a long strip is its length times its width, and its outline is twice its length. */
+const widthOf = (outline: Coordinates): number => Math.abs(turn(outline)) / lengthAround(outline)
+
+/** The strips between both directions of a street, with grass inside the kerb. */
+export function addMedians(
+  mesh: MeshWriter,
+  medians: Tile['medians'],
+  around: readonly RoadPiece[],
+): void {
+  const isGreen = ([outline = []]: readonly Coordinates[]): boolean =>
+    widthOf(outline) >= GREEN_FROM
+  addPavements(mesh, medians.filter(isGreen), around, 'grass')
+  addPavements(
+    mesh,
+    medians.filter((shape) => !isGreen(shape)),
+    around,
+  )
+}
+
+/** Main streets have painted kerbs. Small two-way ones in the neighbourhoods and motorways don't. */
+const isPainted = ({ kind, oneway, level, link }: RoadPiece): boolean =>
+  level === 0 &&
+  (['primary', 'secondary', 'trunk'].includes(kind) || (kind === 'tertiary' && oneway && !link))
+
+/** Metres between a kerb and the edge of the street that it belongs to. */
+const KERB_REACH = 0.7
+
 /** Raised pavements with a stone edge. Their shapes are already open at junctions: see pavements.ts in the pipeline. */
-export function addPavements(mesh: MeshWriter, pavements: Tile['pavements']): void {
-  const paint = rgb(GROUND_COLOURS.pavement)
+export function addPavements(
+  mesh: MeshWriter,
+  pavements: Tile['pavements'],
+  around: readonly RoadPiece[],
+  surface: 'pavement' | 'grass' = 'pavement',
+): void {
+  const paint = rgb(surface === 'grass' ? AREA_COLOURS_3D.park : GROUND_COLOURS.pavement)
   const stone = rgb(GROUND_COLOURS.kerb)
   const top = LAYERS.pavement
+  const painted = around.filter(isPainted)
   for (const shape of pavements) {
     const rings = orient(shape)
     const { points, index } = triangulate(rings)
     const corners: number[] = []
     for (let i = 0; i < points.length; i += 2)
       corners.push(
-        mesh.corner([points[i] ?? 0, points[i + 1] ?? 0, top], UP, paint, 'pavement', NOTHING),
+        mesh.corner([points[i] ?? 0, points[i + 1] ?? 0, top], UP, paint, surface, NOTHING),
       )
     for (let i = 0; i < index.length; i += 3)
       mesh.triangle(
@@ -77,7 +113,7 @@ export function addPavements(mesh: MeshWriter, pavements: Tile['pavements']): vo
         corners[index[i + 1] as number] as number,
         corners[index[i + 2] as number] as number,
       )
-    for (const ring of rings) addKerb(mesh, ring, stone)
+    for (const ring of rings) addKerb(mesh, ring, stone, painted)
   }
 }
 
@@ -109,7 +145,13 @@ export function addWalks(mesh: MeshWriter, lots: readonly Lot[]): void {
     }
 }
 
-function addKerb(mesh: MeshWriter, ring: Coordinates, stone: Rgb): void {
+/** The first number of a kerb's details says whether its stones are painted. */
+function addKerb(
+  mesh: MeshWriter,
+  ring: Coordinates,
+  stone: Rgb,
+  painted: readonly RoadPiece[],
+): void {
   const inner = inset(ring, KERB)
   // A touch above the slabs, so the two don't flicker.
   const top = LAYERS.pavement + 0.006
@@ -121,9 +163,11 @@ function addKerb(mesh: MeshWriter, ring: Coordinates, stone: Rgb): void {
     // The pavement goes on in the next tile.
     if (cut || length < 0.05) continue
     const out: Corner = [(by - ay) / length, (ax - bx) / length, 0]
+    const [x, y] = [(ax + bx) / 2, (ay + by) / 2]
+    const paint = painted.some((road) => surfaceHeight(road, x, y, -KERB_REACH) !== null) ? 1 : 0
     const [start, end]: [Detail, Detail] = [
-      [0, along, 0, 0],
-      [0, along + length, 0, 0],
+      [paint, along, 0, 0],
+      [paint, along + length, 0, 0],
     ]
     mesh.quad(
       [

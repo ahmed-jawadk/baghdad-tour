@@ -20,7 +20,7 @@ import { laneLine, lanesOf } from '../../src/engine/traffic/route.ts'
 import { touchBox, Traffic, type TrafficView, type You } from '../../src/engine/traffic/traffic.ts'
 import { joinTracks, Tram } from '../../src/engine/traffic/tram.ts'
 import type { Pose } from '../../src/engine/traffic/pose.ts'
-import type { RoadPiece, Tile } from '../../src/shared/tile.ts'
+import { NOTHING_PLANTED, type RoadPiece, type Tile } from '../../src/shared/tile.ts'
 import type { TrafficSignal } from '../../src/shared/world.ts'
 
 const road = (points: number[], more: Partial<RoadPiece> = {}): RoadPiece => ({
@@ -36,7 +36,17 @@ const road = (points: number[], more: Partial<RoadPiece> = {}): RoadPiece => ({
   ...more,
 })
 const tile = (roads: RoadPiece[], tracks: number[][] = []): Tile => ({
-  ...{ tx: 0, ty: 0, areas: [], buildings: [], pavements: [], beyond: [], roads, tracks },
+  ...{
+    tx: 0,
+    ty: 0,
+    areas: [],
+    buildings: [],
+    pavements: [],
+    ...NOTHING_PLANTED,
+    beyond: [],
+    roads,
+    tracks,
+  },
 })
 /** Two main streets that cross in the middle. */
 const CROSS = tile([road([0, 200, 200, 200, 400, 200]), road([200, 0, 200, 200, 200, 400])])

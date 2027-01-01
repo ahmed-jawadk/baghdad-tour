@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:f
 import { gzipSync } from 'node:zlib'
 import {
   encodeTile,
+  NOTHING_PLANTED,
   TILE_FORMAT_VERSION,
   TILE_SIZE,
   tileKey,
@@ -10,6 +11,7 @@ import {
   type AreaPiece,
   type Building,
   type BuildingKind,
+  type BuildingPart,
   type BuildingSource,
   type BuildingStyle,
   type PlaceName,
@@ -18,6 +20,7 @@ import {
   type ShopStreet,
   type Tile,
 } from '../../src/shared/tile.ts'
+import { blocksOf } from '../../src/shared/blocks.ts'
 import { buildingLook } from '../../src/shared/building-look.ts'
 import {
   boxAround,
@@ -43,7 +46,9 @@ import { readLandmarks, type Clearing } from './landmarks.ts'
 import { readCorridors } from './passages.ts'
 import { readPavements } from './pavements.ts'
 import { readDistricts, readStartingPlaces } from './places.ts'
+import { readCorrections } from './detailed-buildings.ts'
 import { readSignals } from './signals.ts'
+import { readStreetThings } from './street-things.ts'
 
 interface RoadRow {
   readonly id: string
@@ -180,6 +185,12 @@ function withPassages(row: BuildingRow, corridors: readonly Corridor[] | undefin
   return parts ? { ...building, parts } : building
 }
 
+/** A building that the map draws in detail, with its floors stepping back and its tower on top. */
+function inParts(row: BuildingRow, parts: readonly BuildingPart[]): Building {
+  const height = Math.max(...parts.map(({ top }) => top))
+  return { ...toBuilding({ ...row, height }), parts }
+}
+
 /** Stands where a famous place has no building on the map, so that no tree grows there. See Building for a height of 0. */
 const standIn = ({ ring, flat }: Clearing): Building => ({
   ...{ kind: 'monument', source: 'traced', style: 'modern', height: flat ? 0 : LOWEST },
@@ -244,17 +255,19 @@ export async function tiles(db: Database): Promise<void> {
     'SELECT tx::INT AS tx, ty::INT AS ty FROM grid ORDER BY ty, tx',
   )
   const raised = await readRaisedRoads(db)
-  const pavements = await readPavements(db, raised)
+  const { sites: landmarks, clearings } = await readLandmarks(db, raised)
+  const { pavements, medians } = await readPavements(db, raised, clearings)
   log(`cut pavements for ${pavements.size} tiles`)
+  const things = await readStreetThings(db)
+  const corrections = await readCorrections(db)
   const city = new Map(
     grid.map(({ tx, ty }) => {
       const key = tileKey(tx, ty)
       const [roads, areas, buildings]: [RoadPiece[], AreaPiece[], Building[]] = [[], [], []]
       const [beyond, tracks]: [RoadPiece[], number[][]] = [[], []]
-      return [
-        key,
-        { tx, ty, roads, areas, buildings, pavements: pavements.get(key) ?? [], beyond, tracks },
-      ]
+      const { lamps, ...trees } = things.get(key) ?? { palms: [], leafy: [], lamps: [] }
+      const ground = { pavements: pavements.get(key) ?? [], medians: medians.get(key) ?? [] }
+      return [key, { tx, ty, roads, areas, buildings, ...ground, trees, lamps, beyond, tracks }]
     }),
   )
 
@@ -296,7 +309,6 @@ export async function tiles(db: Database): Promise<void> {
     JOIN (SELECT ST_Buffer(g, width / 2 + 0.6, 2) AS g FROM roads WHERE level > 0 OR id IN (${[...raised].flatMap(([id, { heights }]) => (heights.some((h) => h > 0.8) ? [id] : [])).join(', ')})) r
       ON ST_Intersects(b.g, r.g) WHERE b.source <> 'traced'`)
   const corridors = await readCorridors(db, raised)
-  const { sites: landmarks, clearings } = await readLandmarks(db, raised)
   for (const clearing of clearings)
     for (const tile of city.values())
       if (reachesTile(clearing, tile)) tile.buildings.push(standIn(clearing))
@@ -323,8 +335,12 @@ export async function tiles(db: Database): Promise<void> {
         FROM buildings b JOIN building_facts f USING (id) JOIN building_style t USING (id) WHERE ST_GeometryType(b.g) = 'POLYGON' AND b.id NOT IN (SELECT id FROM below_bridges)
           AND b.id NOT IN (SELECT id FROM landmark_courts))
       WHERE tx >= ${from} AND tx < ${from + COLUMNS_AT_ONCE} ORDER BY id`)
-    for (const row of rows) {
-      const building = withPassages(row, corridors.get(row.id))
+    for (const found of rows) {
+      const parts = corrections.parts.get(found.id)
+      // A height of 0 on the map means that nothing stands there: the outline only holds the parts of a monument.
+      if (found.height === 0 && !parts && !found.landmark) continue
+      const row = { ...found, height: corrections.heights.get(found.id) ?? found.height }
+      const building = parts ? inParts(row, parts) : withPassages(row, corridors.get(row.id))
       const tile = city.get(tileKey(row.tx, row.ty))
       if (!tile) continue
       tile.buildings.push(building)
@@ -411,6 +427,7 @@ async function readOverview(db: Database, raised: ReadonlyMap<string, RaisedLine
     ty: 0,
     buildings: [],
     pavements: [],
+    ...NOTHING_PLANTED,
     beyond: [],
     tracks: [],
     roads: roads.map((row) =>
@@ -424,7 +441,11 @@ async function readOverview(db: Database, raised: ReadonlyMap<string, RaisedLine
 class FarCity {
   private readonly chunks = new Map<string, { cx: number; cy: number; tiles: FarBox[][] }>()
 
-  add(tx: number, ty: number, { kind, style, rings, height }: Building): void {
+  add(tx: number, ty: number, building: Building): void {
+    for (const block of blocksOf(building)) this.addBlock(tx, ty, block)
+  }
+
+  private addBlock(tx: number, ty: number, { kind, style, rings, height }: Building): void {
     const [cx, cy] = [chunkIndex(tx), chunkIndex(ty)]
     const key = `${cx}_${cy}`
     let chunk = this.chunks.get(key)

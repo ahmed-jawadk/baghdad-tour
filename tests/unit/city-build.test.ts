@@ -7,7 +7,7 @@ import { bridgeRailings, underpassRailings } from '../../src/engine/city/build/r
 import { ribbon } from '../../src/engine/city/build/ribbon.ts'
 import { buildOverview, buildTile } from '../../src/engine/city/build/tile-build.ts'
 import { inset } from '../../src/shared/outline.ts'
-import type { Building, RoadPiece, Tile } from '../../src/shared/tile.ts'
+import { NOTHING_PLANTED, type Building, type RoadPiece, type Tile } from '../../src/shared/tile.ts'
 import { wrongTriangles } from './triangles.ts'
 
 const square = (x: number, y: number, size: number): number[] => [
@@ -47,6 +47,7 @@ const tile = (more: Partial<Tile>): Tile => ({
   areas: [],
   buildings: [],
   pavements: [],
+  ...NOTHING_PLANTED,
   beyond: [],
   tracks: [],
   ...more,

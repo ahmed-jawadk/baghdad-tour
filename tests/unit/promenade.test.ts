@@ -20,7 +20,7 @@ import { packShop, SHOP_PACKING, shopsAlong } from '../../src/engine/city/build/
 import { buildRide, buildTile } from '../../src/engine/city/build/tile-build.ts'
 import { CityTerrain } from '../../src/engine/ride/terrain.ts'
 import { distanceToLine, insideRing } from '../../src/engine/world/geometry.ts'
-import type { Building, RoadPiece, Tile } from '../../src/shared/tile.ts'
+import { NOTHING_PLANTED, type Building, type RoadPiece, type Tile } from '../../src/shared/tile.ts'
 import { wrongTriangles } from './triangles.ts'
 
 const block = (x: number, y: number, wide: number, deep: number): number[] => [
@@ -52,7 +52,7 @@ const alley = road({
   points: [121, 128, 121, 200],
 })
 const street: Tile = {
-  ...{ tx: 0, ty: 0, areas: [], pavements: [], beyond: [] },
+  ...{ tx: 0, ty: 0, areas: [], pavements: [], ...NOTHING_PLANTED, beyond: [] },
   buildings: [...north, ...south],
   roads: [road({}), alley],
   tracks: [[10, 128, 246, 128]],

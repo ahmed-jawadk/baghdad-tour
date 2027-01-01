@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { buildFarStreets, buildRideData } from '../../src/engine/ride/ride-data.ts'
 import { StreetPicker, type Sight } from '../../src/engine/ride/street-picker.ts'
 import { CityTerrain } from '../../src/engine/ride/terrain.ts'
-import type { Building, RoadPiece, Tile } from '../../src/shared/tile.ts'
+import { NOTHING_PLANTED, type Building, type RoadPiece, type Tile } from '../../src/shared/tile.ts'
 
 const road = (points: number[], more: Partial<RoadPiece> = {}): RoadPiece => ({
   ...{ kind: 'primary', oneway: false, bridge: false, tunnel: false, link: false },
@@ -22,7 +22,17 @@ const tower: Building = {
   rings: [[90, 60, 110, 60, 110, 80, 90, 80]],
 }
 const tile = (more: Partial<Tile>): Tile => ({
-  ...{ tx: 0, ty: 0, roads: [], areas: [], buildings: [], pavements: [], beyond: [], tracks: [] },
+  ...{
+    tx: 0,
+    ty: 0,
+    roads: [],
+    areas: [],
+    buildings: [],
+    pavements: [],
+    ...NOTHING_PLANTED,
+    beyond: [],
+    tracks: [],
+  },
   ...more,
 })
 function picker(more: Partial<Tile>, detailed = true): StreetPicker {

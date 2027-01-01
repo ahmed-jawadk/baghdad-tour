@@ -89,6 +89,8 @@ export function buildGround(tile: Tile): GroundShapes {
     const path = kind === 'water' ? water : areas.get(AREA_COLOURS[kind])
     rings.forEach((ring) => trace(path, ring))
   }
+  for (const rings of tile.medians)
+    rings.forEach((ring) => trace(areas.get(AREA_COLOURS.park), ring))
   const roads = new RoadGroups()
   const bridges = new RoadGroups()
   const lanes = new Path2D()

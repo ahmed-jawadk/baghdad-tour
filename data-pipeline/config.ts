@@ -18,10 +18,12 @@ export const FILES = {
   municipalities: path('data/reference/municipalities.json'),
   startingPlaces: path('data/reference/starting-places.json'),
   areaNames: path('data/reference/area-names.json'),
+  buildingHeights: path('data/reference/building-heights.json'),
   compounds: path('data/reference/compounds.json'),
   landmarks: path('data/reference/landmarks.json'),
   localNames: path('data/reference/local-names.json'),
   oldQuarters: path('data/reference/old-quarters.json'),
   spokenNames: path('data/reference/spoken-names.json'),
+  trees: path('data/reference/trees.json'),
   world: path('public/world/'),
 } as const

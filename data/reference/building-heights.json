@@ -1,0 +1,67 @@
+{
+  "about": "Corrections of building heights in OpenStreetMap. heights: one number for the whole outline. parts: the map draws these in detail inside their outline, so the game shows the parts instead of the outline. top replaces the height of the highest part. Domes are not possible here. So مسجد المصطفى (way 1090898904) and المقبرة الملكية (way 1208915784) are left out until they get their own models: see steps 9 and 10 of docs/places-plan.md.",
+  "accessed": "2027-01-01",
+  "ids": "https://www.openstreetmap.org/way/ + way",
+  "research": "docs/research/places/modern-baghdad.md, docs/research/places/universities.md and docs/research/places/old-baghdad.md",
+  "heights": [
+    {
+      "name": "فندق فلسطين",
+      "way": 919686821,
+      "height": 57,
+      "certainty": "estimate",
+      "source": "16 floors on a raised base. 55 to 60 m, read from two photos. The map says 47 m."
+    },
+    {
+      "name": "كايرو مول",
+      "at": [
+        -1641,
+        5122
+      ],
+      "height": 35,
+      "certainty": "one source",
+      "source": "The company that lit it: 6 floors and 35 m. See modern-baghdad.md, 16."
+    },
+    {
+      "name": "مول تاون سنتر",
+      "way": 840943457,
+      "height": 24,
+      "certainty": "estimate",
+      "source": "Five high floors, read from a photo. The map says 4 floors."
+    },
+    {
+      "name": "وزارة التخطيط, the tower",
+      "way": 222247157,
+      "height": 40,
+      "certainty": "estimate",
+      "source": "About 11 floors in a photo of 2005. The map has no height."
+    }
+  ],
+  "parts": [
+    {
+      "name": "برج جامعة بغداد",
+      "way": 1091057585,
+      "source": "OpenStreetMap: 75.6 m to the roof and 82.7 m with its hood. 20 floors in two sources."
+    },
+    {
+      "name": "فندق ريحان روتانا",
+      "way": 832799039,
+      "top": 120,
+      "source": "Wikipedia, tallest buildings in Iraq, and Baghdad Mall: 120 m and 32 floors. The map says 112 m."
+    },
+    {
+      "name": "عمارة عبود",
+      "way": 1258026387,
+      "source": "OpenStreetMap: 29 m. About 30 m in a photo."
+    },
+    {
+      "name": "ساعة بغداد",
+      "way": 1256905941,
+      "source": "OpenStreetMap: 52 m."
+    },
+    {
+      "name": "A building beside ساحة الاحتفالات",
+      "way": 1160784757,
+      "source": "OpenStreetMap: 24.5 m."
+    }
+  ]
+}

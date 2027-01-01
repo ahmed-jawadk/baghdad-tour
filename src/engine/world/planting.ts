@@ -1,6 +1,7 @@
-import { STREET_TREES } from '@/config/city.ts'
+import { KNOWN_TREE, MEDIAN_TREES, STREET_TREES } from '@/config/city.ts'
 import { TREES } from '@/config/map.ts'
 import { distanceToLine, insideShape } from '@/engine/world/geometry.ts'
+import { cutsAcross } from '@/engine/world/medians.ts'
 import { seededRandom, seedFromPosition } from '@/shared/random.ts'
 import { TILE_SIZE, type AreaKind, type RoadPiece, type Tile } from '@/shared/tile.ts'
 
@@ -14,6 +15,47 @@ export interface Tree {
 
 /** Lakes, squares and pitches often lie inside a park. No trees grow there. */
 const WITHOUT_TREES: readonly AreaKind[] = ['water', 'plaza', 'sport']
+
+/** Trees that somebody put on the map. The pipeline already moved them out of the way of our streets. */
+export function plantMapped({ trees: { palms, leafy } }: Tile): Tree[] {
+  const plant = (points: readonly number[], palm: boolean): Tree[] =>
+    Array.from({ length: points.length / 2 }, (_, i) => {
+      const [x, y] = [points[i * 2] ?? 0, points[i * 2 + 1] ?? 0]
+      const random = seededRandom(seedFromPosition(x, y))
+      const radius = palm ? 2.3 + random() * 0.9 : 1.9 + random() * 1.5
+      return { x, y, radius, palm, turn: random() * Math.PI }
+    })
+  return [...plant(palms, true), ...plant(leafy, false)]
+}
+
+/** True near a tree from the map. Where somebody counted the trees, we don't add our own between them. */
+function nearKnown({ trees }: Tile, x: number, y: number): boolean {
+  return [trees.palms, trees.leafy].some((points) => {
+    for (let i = 0; i < points.length; i += 2)
+      if (Math.hypot((points[i] ?? 0) - x, (points[i + 1] ?? 0) - y) < KNOWN_TREE) return true
+    return false
+  })
+}
+
+/** Palms and some other trees in the strip between both directions of a street, and in the middle of roundabouts. */
+export function plantMedians(tile: Tile): Tree[] {
+  const { every, filled, palms, narrowest, pairs } = MEDIAN_TREES
+  return tile.medians.flatMap((rings) =>
+    cutsAcross(rings, every).flatMap(({ ax, ay, bx, by, width }) => {
+      if (width < narrowest) return []
+      return (width > pairs ? [0.25, 0.75] : [0.5]).flatMap((share) => {
+        const [x, y] = [ax + (bx - ax) * share, ay + (by - ay) * share]
+        const random = seededRandom(seedFromPosition(x, y))
+        if (random() > filled || nearKnown(tile, x, y)) return []
+        if (tile.lamps.some((lamp) => Math.hypot(lamp.x - x, lamp.y - y) < 2)) return []
+        const palm = random() < palms
+        // A round crown in a narrow strip would hang into both lanes at the height of a bus.
+        const radius = palm ? 2.2 + random() * 0.8 : Math.min(1.3 + random(), width * 0.7)
+        return [{ x, y, radius, palm, turn: random() * Math.PI }]
+      })
+    }),
+  )
+}
 
 /**
  * Fills parks and palm groves with trees. The map only knows where a park is, not every tree in it,
@@ -41,6 +83,7 @@ export function plantTrees(tile: Tile): Tree[] {
         const palm = random() < palms
         if (!insideShape(x, y, rings) || open.some((area) => insideShape(x, y, area.rings)))
           continue
+        if (nearKnown(tile, x, y)) continue
         if (isFree(tile, x, y, radius)) trees.push({ x, y, radius, palm, turn: random() * Math.PI })
       }
     }
@@ -70,7 +113,8 @@ export function plantStreetTrees(tile: Tile): Tree[] {
   const add = (x: number, y: number, random: () => number): void => {
     const radius = 1.7 + random() * 1.5
     if (!isFree(tile, x, y, radius) || tile.areas.some((a) => insideShape(x, y, a.rings))) return
-    if (besideColumns(tile, x, y)) return
+    if (besideColumns(tile, x, y) || nearKnown(tile, x, y)) return
+    if (tile.medians.some((rings) => insideShape(x, y, rings))) return
     trees.push({ x, y, radius, palm: random() < STREET_TREES.palms, turn: random() * Math.PI })
   }
   const lined = tile.roads.filter(

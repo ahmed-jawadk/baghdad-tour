@@ -1,9 +1,10 @@
 import { COLOURS, LIGHT, TREES } from '@/config/map.ts'
+import { blocksOf } from '@/shared/blocks.ts'
 import type { Tile } from '@/shared/tile.ts'
 import { buildBuildings, type BuildingGroup } from './building-shapes.ts'
 import type { Bounds } from './camera.ts'
 import type { ColouredPath } from './paths.ts'
-import { plantTrees } from '@/engine/world/planting.ts'
+import { plantMapped, plantMedians, plantTrees } from '@/engine/world/planting.ts'
 import { buildTrees, type TreeShapes } from './trees.ts'
 
 type Context = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
@@ -19,7 +20,10 @@ export interface Standing {
 }
 
 export function buildStanding(tile: Tile, fine: boolean): Standing {
-  const trees = plantTrees(tile)
+  const trees = [...plantTrees(tile), ...plantMedians(tile), ...plantMapped(tile)].sort(
+    (a, b) => b.y - a.y,
+  )
+  const buildings = tile.buildings.flatMap(blocksOf)
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
   const include = (x: number, y: number, height: number, radius = 1): void => {
     x0 = Math.min(x0, x - radius)
@@ -27,7 +31,7 @@ export function buildStanding(tile: Tile, fine: boolean): Standing {
     x1 = Math.max(x1, x + radius + height * LIGHT.shadowEast)
     y1 = Math.max(y1, y + radius + height * Math.max(LIGHT.lean, LIGHT.shadowNorth))
   }
-  for (const { rings, height } of tile.buildings) {
+  for (const { rings, height } of buildings) {
     const ring = rings[0] ?? []
     for (let i = 0; i < ring.length; i += 2) include(ring[i] ?? 0, ring[i + 1] ?? 0, height + 3)
   }
@@ -35,7 +39,7 @@ export function buildStanding(tile: Tile, fine: boolean): Standing {
   return {
     bounds: { x0, y0, x1, y1 },
     fine,
-    ...buildBuildings(tile.buildings, fine),
+    ...buildBuildings(buildings, fine),
     trees: buildTrees(trees),
   }
 }

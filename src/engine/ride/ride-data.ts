@@ -2,6 +2,7 @@
 import { LAYERS, ROAD_RANK } from '@/config/city.ts'
 import { ARCADE } from '@/config/facade.ts'
 import { PROMENADE } from '@/config/promenade.ts'
+import { LAMP_POSTS } from '@/config/street-life.ts'
 import { isDriven, onTileBorder, roadLayer, surfaceHeight } from '@/engine/city/build/ground.ts'
 import {
   bridgeRailings,
@@ -19,6 +20,7 @@ import { layOutPromenades, type Promenade } from '@/engine/city/build/promenade.
 import { outlineOf, type Prop } from '@/engine/city/build/props/lay-out-props.ts'
 import { DECK } from '@/engine/city/build/structures.ts'
 import { distanceToLine } from '@/engine/world/geometry.ts'
+import { cutsAcross } from '@/engine/world/medians.ts'
 import type { Tree } from '@/engine/world/planting.ts'
 import { at } from '@/shared/outline.ts'
 import type { Coordinates, RoadPiece, Tile } from '@/shared/tile.ts'
@@ -118,18 +120,38 @@ export function buildRideData(
     wall([x - TRUNK, y], [x + TRUNK, y], [0, 6], [0, 6])
     wall([x, y - TRUNK], [x, y + TRUNK], [0, 6], [0, 6])
   }
+  const { thick } = LAMP_POSTS
+  for (const { x, y, height } of tile.lamps) {
+    wall([x - thick, y], [x + thick, y], [0, height], [0, height])
+    wall([x, y - thick], [x, y + thick], [0, height], [0, height])
+  }
   for (const [ax = 0, ay = 0, bx = 0, by = 0, low = 0, top = 0] of piers)
     wall([ax, ay], [bx, by], [low, top], [low, top])
 
+  const ground = [
+    ...roadItems(tile),
+    ...lots.flatMap(walkItems),
+    ...promenades.flatMap(slabItems),
+    ...tile.medians.flatMap(medianItems),
+  ]
+  // A raised floor only matters on itself. A street also matters beside itself, for its pavement and for a start.
+  const reach = (item: number): number =>
+    ground[item + 7] === ROAD.walk ? (ground[item + 6] ?? 0) + 1 : 20
   return {
     walls: buildGrid(walls, WALL_STRIDE, () => 1.2),
-    roads: buildGrid(
-      [...roadItems(tile), ...lots.flatMap(walkItems), ...promenades.flatMap(slabItems)],
-      ROAD_STRIDE,
-      () => 20,
-    ),
+    roads: buildGrid(ground, ROAD_STRIDE, reach),
   }
 }
+
+/** Metres between two cuts through a middle strip. */
+const CUT = 1
+
+/** The raised floor of a middle strip, as narrow stripes from kerb to kerb. */
+const medianItems = (rings: readonly Coordinates[]): number[] =>
+  cutsAcross(rings, CUT).flatMap(({ ax, ay, bx, by }) => {
+    const { pavement } = LAYERS
+    return [ax, ay, bx, by, pavement, pavement, CUT * 0.52, ROAD.walk, 0, 0, 0, 0]
+  })
 
 /** House walls, columns, garden walls and gates. */
 function addLot({ building, arcade, yard }: Lot, wall: AddWall): void {
@@ -141,7 +163,7 @@ function addLot({ building, arcade, yard }: Lot, wall: AddWall): void {
   if (parts) {
     // The way through an arch is open, and its top is far above the rider.
     for (const part of parts)
-      for (const ring of part.rings) around(ring, [part.foot || -0.5, height])
+      for (const ring of part.rings) around(ring, [part.foot || -0.5, part.top])
     return
   }
   if (arcade) around(arcade.ground, [-0.5, ARCADE.height])

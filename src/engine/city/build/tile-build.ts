@@ -1,12 +1,20 @@
 import { LAYERS } from '@/config/city.ts'
-import { plantStreetTrees, plantTrees, type Tree } from '@/engine/world/planting.ts'
+import {
+  plantMapped,
+  plantMedians,
+  plantStreetTrees,
+  plantTrees,
+  type Tree,
+} from '@/engine/world/planting.ts'
 import { CHUNK_SIZE, NUMBERS_PER_FAR_BOX, type FarBox, type FarChunk } from '@/shared/far.ts'
+import { blocksOf } from '@/shared/blocks.ts'
 import { TILE_SIZE, type AreaPiece, type PlaceName, type Tile } from '@/shared/tile.ts'
 import { BoxWriter } from './box-writer.ts'
 import { BuildingBuilder } from './buildings.ts'
 import { Dresser } from './dress.ts'
 import { footprintsOf, type Footprints } from './footprints.ts'
-import { addAreas, addPavements, addRoads, addWalks, onTileBorder } from './ground.ts'
+import { addAreas, addMedians, addPavements, addRoads, addWalks, onTileBorder } from './ground.ts'
+import { addLampPosts } from './lamp-posts.ts'
 import { layOutLots, type Lot } from './lots.ts'
 import { buffersOf, MeshWriter, type MeshData } from './mesh-writer.ts'
 import { addPromenadePavements, addTracks, layOutPromenades } from './promenade.ts'
@@ -81,6 +89,8 @@ function plan(mapped: Tile) {
   addBridges(buildings, piers, mapped, around)
   // Trees of the street and of parks look at whole plots, so that none of them stands on a garden wall.
   const trees = [
+    ...plantMapped(mapped),
+    ...plantMedians(mapped),
     ...plantTrees(mapped),
     ...plantStreetTrees(mapped),
     ...lots.flatMap(({ yard }) => yard?.tree ?? []),
@@ -110,6 +120,7 @@ export function buildTile(mapped: Tile): TileMeshes {
     BoxWriter,
   ]
   new BuildingBuilder(lots, dresser, buildings, { boxes, fine, railings }).buildAll()
+  addLampPosts(boxes, tile.lamps)
   const props = writer()
   buildProps(planned.props, { mesh: props, boxes: fine })
   addCableLamps(props, promenades, lots)
@@ -121,7 +132,8 @@ export function buildTile(mapped: Tile): TileMeshes {
     LAYERS.areas,
   )
   addRoads(ground, tile.roads, around)
-  addPavements(ground, tile.pavements)
+  addPavements(ground, tile.pavements, around)
+  addMedians(ground, tile.medians, around)
   addWalks(ground, lots)
   addPromenadePavements(ground, promenades)
   addTracks(ground, tile)
@@ -155,7 +167,9 @@ export function buildTile(mapped: Tile): TileMeshes {
     trees: placed(false),
     palms: placed(true),
     footprints: footprintsOf(
-      tile.buildings.map(({ rings, height }) => ({ outline: rings[0] ?? [], height })),
+      tile.buildings
+        .flatMap(blocksOf)
+        .map(({ rings, height }) => ({ outline: rings[0] ?? [], height })),
     ),
     ride: rideOf(planned),
     links: buildLinks(mapped),

@@ -8,6 +8,7 @@ import {
   UNIT_COLOUR,
 } from '@/config/facade.ts'
 import { distanceToLine, insideShape } from '@/engine/world/geometry.ts'
+import { isStepped } from '@/shared/blocks.ts'
 import { buildingLook, ROOF_COLOURS, WALL_COLOURS } from '@/shared/building-look.ts'
 import { at, inset, lengthAround, longestWall, orient, turn } from '@/shared/outline.ts'
 import type { Building, BuildingPart, Coordinates } from '@/shared/tile.ts'
@@ -49,6 +50,9 @@ interface ShopWalls {
   readonly restored: boolean
 }
 
+/** Metres. A smaller part of a building is an edge, a column or a roof. */
+const ROOMS = { height: 6, width: 4 } as const
+
 /** Turns the buildings of one tile into walls, roofs and all parts of the facade kit. */
 export class BuildingBuilder {
   private readonly lots: readonly Lot[]
@@ -83,6 +87,10 @@ export class BuildingBuilder {
     const dressOf = (wall: Wall): Dress =>
       simple ? BLANK : this.dresser.of(building, outline, wall)
 
+    if (building.parts && isStepped(building)) {
+      this.addStepped(job, building.parts, roofColour, seed, simple)
+      return
+    }
     if (building.parts) {
       const roofs = this.addParts(job, building.parts, rings, dressOf)
       if (roofs) {
@@ -145,6 +153,43 @@ export class BuildingBuilder {
       rings.reduce((sum, ring) => sum + turn(ring) / 2, 0)
     const covered = oriented.reduce((sum, { rings }) => sum + areaOf(rings), 0)
     return covered > areaOf(orient(whole)) * 0.98 ? null : oriented.map(({ rings }) => rings)
+  }
+
+  /**
+   * A building that the map draws in detail: a wide base with a tower on it, or floors that step back. Every part has
+   * its own walls and roof. Only walls that are large enough for rooms behind them get windows.
+   */
+  private addStepped(
+    { colour, look }: Job,
+    parts: readonly BuildingPart[],
+    roofColour: Rgb,
+    seed: number,
+    simple: boolean,
+  ): void {
+    for (const part of parts) {
+      const { foot, top } = part
+      const rings = orient(part.rings)
+      /** Another part stands right in front of the whole wall. */
+      const isHidden = ({ ax, ay, bx, by, out }: Wall): boolean => {
+        const [x, y] = [(ax + bx) / 2 + out[0] * 0.3, (ay + by) / 2 + out[1] * 0.3]
+        return parts.some(
+          (other) =>
+            other !== part &&
+            other.foot <= foot &&
+            other.top >= top &&
+            insideShape(x, y, other.rings),
+        )
+      }
+      const rooms = !simple && top - foot > ROOMS.height
+      for (const ring of rings)
+        for (const wall of wallsOf(ring)) {
+          if (isHidden(wall)) continue
+          const surface = rooms && wall.length > ROOMS.width ? 'office' : 'plain'
+          this.addWall(wall, foot || FOOT, top, colour, surface, look)
+        }
+      this.addRoof(rings, top, roofColour, colour, false, seed)
+      if (foot > 0) this.addCeiling(rings, foot, shade(colour, 0.92))
+    }
   }
 
   /** What you see above you while you ride through an arch. */

@@ -1,0 +1,12 @@
+{
+  "about": "Rows of trees in OpenStreetMap that are palms, although the map doesn't say so or says something else.",
+  "accessed": "2027-01-01",
+  "ids": "https://www.openstreetmap.org/way/ + id",
+  "palms": [
+    {
+      "name": "جامعة بغداد, from the arch to the tower",
+      "ways": [1123831452, 1123831453, 1123831454, 1123831458],
+      "source": "Date palms moved here in the 1960s: Ula Merie, University of Sheffield, 2019, and photos. See docs/research/places/universities.md, U4."
+    }
+  ]
+}

@@ -9,7 +9,7 @@ export const TILE_SIZE = 256
 export const UNITS_PER_METRE = 20
 /** Heights need smaller steps of 5 mm. On a smooth ramp, 5 cm would be a bump. */
 const HEIGHT_UNITS = 200
-export const TILE_FORMAT_VERSION = 7
+export const TILE_FORMAT_VERSION = 8
 
 export const ROAD_KINDS = [
   'motorway',
@@ -92,10 +92,12 @@ export interface AreaPiece {
   readonly rings: readonly Coordinates[]
 }
 
-/** A piece of a building that a road passes through. */
+/** A piece of a building: beside or above a road that passes through, or one of the blocks that a tower is made of. */
 export interface BuildingPart {
-  /** Metres above the ground where it begins: 0 beside the road, and higher where it spans the road. */
+  /** Metres above the ground where it begins: 0 on the ground, and higher where it spans a road or stands on another part. */
   readonly foot: number
+  /** Metres above the ground where it ends. */
+  readonly top: number
   readonly rings: readonly Coordinates[]
 }
 
@@ -110,8 +112,26 @@ export interface Building {
   readonly landmark: boolean
   readonly name: PlaceName | null
   readonly rings: readonly Coordinates[]
-  /** Only for arches, gates and houses above a street: what really stands there, with the way left open. */
+  /** Only for arches, gates, houses above a street and towers that the map shows in detail: what really stands there. */
   readonly parts?: readonly BuildingPart[]
+}
+
+/** Trees that somebody put on the map, one by one or as a row. */
+export interface MappedTrees {
+  readonly palms: Coordinates
+  readonly leafy: Coordinates
+}
+
+/** A street lamp from the map. */
+export interface Lamp {
+  readonly x: number
+  readonly y: number
+  /** Metres from the ground to the light. */
+  readonly height: number
+  /** Where the arm points, in radians anticlockwise from east. */
+  readonly turn: number
+  /** Between two lanes, a second arm points the other way. */
+  readonly double: boolean
 }
 
 export interface Tile {
@@ -122,10 +142,21 @@ export interface Tile {
   readonly buildings: readonly Building[]
   /** Raised pavements beside streets, already open at junctions. Each one is an outline and its holes. */
   readonly pavements: readonly (readonly Coordinates[])[]
+  /** Raised strips between the two directions of a main street, and the middle of roundabouts. */
+  readonly medians: readonly (readonly Coordinates[])[]
+  readonly trees: MappedTrees
+  readonly lamps: readonly Lamp[]
   /** Roads of other tiles that come close to the border. They are not drawn here, but walls must open for them. */
   readonly beyond: readonly RoadPiece[]
   /** The middle of every tram track. */
   readonly tracks: readonly Coordinates[]
+}
+
+/** What a tile without these things has. Tests and the overview use it. */
+export const NOTHING_PLANTED: Pick<Tile, 'medians' | 'trees' | 'lamps'> = {
+  medians: [],
+  trees: { palms: [], leafy: [] },
+  lamps: [],
 }
 
 export const quantise = (metres: number): number => Math.round(metres * UNITS_PER_METRE)
@@ -267,6 +298,8 @@ const ROAD_FLAGS = 64
 const BUILDING_FLAGS = 8
 const PARTS_FLAG = 64
 const LANDMARK_FLAG = 128
+/** A lamp keeps its direction in this many steps for a full turn. */
+const TURN_STEPS = 128
 const bit = (value: number, index: number): boolean => (value & (1 << index)) !== 0
 
 function pick<T>(list: readonly T[], index: number): T {
@@ -345,13 +378,25 @@ export function encodeTile(tile: Tile): Uint8Array<ArrayBuffer> {
     writeRings(building.rings)
     if (!building.parts) continue
     body.unsigned(building.parts.length)
-    for (const { foot, rings } of building.parts) {
+    for (const { foot, top, rings } of building.parts) {
       body.unsigned(Math.round(foot * 10))
+      body.unsigned(Math.round(top * 10))
       writeRings(rings)
     }
   }
   body.unsigned(tile.pavements.length)
   tile.pavements.forEach(writeRings)
+  body.unsigned(tile.medians.length)
+  tile.medians.forEach(writeRings)
+  writePoints(body, tile.trees.palms, cursor)
+  writePoints(body, tile.trees.leafy, cursor)
+  body.unsigned(tile.lamps.length)
+  for (const { x, y, height, turn, double } of tile.lamps) {
+    writePoints(body, [x, y], cursor)
+    body.unsigned(Math.round(height * 10))
+    const steps = Math.round((turn / (2 * Math.PI)) * TURN_STEPS)
+    body.byte((((steps % TURN_STEPS) + TURN_STEPS) % TURN_STEPS) + (double ? TURN_STEPS : 0))
+  }
   body.unsigned(tile.beyond.length)
   tile.beyond.forEach(writeRoad)
   writeRings(tile.tracks)
@@ -415,7 +460,18 @@ export function decodeTile(bytes: Uint8Array): Tile {
     name: readName(),
     rings: readRings(),
   }))
-  const readPart = (): BuildingPart => ({ foot: input.unsigned() / 10, rings: readRings() })
+  const readPart = (): BuildingPart => ({
+    foot: input.unsigned() / 10,
+    top: input.unsigned() / 10,
+    rings: readRings(),
+  })
+  const readLamp = (): Lamp => {
+    const [x = 0, y = 0] = readPoints(input, cursor)
+    const height = input.unsigned() / 10
+    const code = input.byte()
+    const turn = ((code % TURN_STEPS) / TURN_STEPS) * 2 * Math.PI
+    return { x, y, height, turn, double: code >= TURN_STEPS }
+  }
   const buildings = Array.from({ length: input.unsigned() }, (): Building => {
     const kind = pick(BUILDING_KINDS, input.byte())
     const origin = input.byte()
@@ -434,8 +490,11 @@ export function decodeTile(bytes: Uint8Array): Tile {
     }
   })
   const pavements = Array.from({ length: input.unsigned() }, readRings)
+  const medians = Array.from({ length: input.unsigned() }, readRings)
+  const trees = { palms: readPoints(input, cursor), leafy: readPoints(input, cursor) }
+  const lamps = Array.from({ length: input.unsigned() }, readLamp)
   const beyond = Array.from({ length: input.unsigned() }, readRoad)
   const tracks = readRings()
   if (!input.done) throw new Error('Tile has unread data')
-  return { tx, ty, roads, areas, buildings, pavements, beyond, tracks }
+  return { tx, ty, roads, areas, buildings, pavements, medians, trees, lamps, beyond, tracks }
 }
