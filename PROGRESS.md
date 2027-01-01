@@ -2,8 +2,8 @@
 
 **Current phase:** 6a, Traffic and tram. Finished on 2026-12-28, on the branch `phase-6`. The owner reviewed it: less traffic and no glitching (both done on 2026-12-29), and a Kia like in the owner's photos (waiting for the photos).
 **Done:** Phase 0 (tag `phase-0`), then Phase 1, 2, 3, 4a, 4b and 5 (tags `phase-1-approved` to `phase-3-approved`, `phase-4a-approved` and `phase-4b-approved`). The tags have a longer name because branches are called `phase-1` and so on. Phase 5 was merged by the owner in pull request 2 and has no tag yet.
-**Places plan:** step 1, the city itself, and step 2, the bridges of the old centre, finished on 2027-01-01 (`docs/phases/places-1.md`, `docs/phases/places-2.md`). Step 2 waits for the owner's review.
-**Next:** step 3 of `docs/places-plan.md`, جسر الصرافية, or Phase 6b, People. Don't start without approval.
+**Places plan:** step 1, the city itself, step 2, the bridges of the old centre, and step 3, جسر الصرافية, finished on 2027-01-01 (`docs/phases/places-1.md` to `places-3.md`). Step 3 was reviewed by the owner and committed.
+**Next:** step 4 of `docs/places-plan.md`, the two cones and الباب الوسطاني, or Phase 6b, People. Don't start without approval.
 
 ## Decisions by the owner
 - Start at ساحة التحرير (Tahrir Square).
@@ -36,7 +36,8 @@
 
 ## Open issues
 - What colour is جسر الأئمة today? It is plain grey, because no photo shows it. The owner also has to judge the yellow of جسر الجمهورية and the two greens of الأحرار and الشهداء.
-- The ramps of the four new bridges are still plain concrete, and their railings and lamps stop at the abutments.
+- The ramps of the five new bridges are still plain concrete, and their railings and lamps stop at the abutments.
+- جسر الصرافية: the owner has to judge the grey and the height of the steel. In photos, stairs lead from its footpath down to both banks. They are not built.
 - The owner has to judge the green strips and painted kerbs on streets that they know, and the estimated heights in `data/reference/building-heights.json`.
 - ساحة الرصافي is bare earth in the game, but paved with pale stone since its restoration.
 - On a phone, the hint about the controls covers the top of the place card when a ride starts next to a famous place.
@@ -59,9 +60,9 @@
 - `npm run test:roads -- traffic` failed at ساحة التحرير with the map of 2026-12-31, because two vehicles passed at red. It passes since the new bridges of 2027-01-01, but nobody fixed the cause, so it may come back.
 - At phone size, a ride over the new bridges is 5 to 10% slower than before (96 to 101 FPS on this laptop). Look at it on the S25 Ultra.
 - In WebGL 2, the first start takes about 10 s on the strong chip. When other programs use the graphics card, browser tests can run out of time. Then run them with `--workers=2`.
-- Draw calls reach 478 of 500 for short moments while the city loads. New things need to share the existing materials.
+- Draw calls reach 497 of 500 in single pictures, whenever the city draws its shadows again (measured in every picture on جسر الصرافية, 491 before that bridge was built). New things need to share the existing materials.
 - Which house has a shanasheel, a balcony or a garden is our guess, and so are the borders of the old quarters.
-- The owner has to read the 26 place cards in `src/content/landmarks.ts` and check the estimates in `docs/research/landmark-models.md`: the gate of جامع الخلفاء, the western small dome of أبو حنيفة, the heights of القصر العباسي, the places of the clock tower and western gates of العتبة الكاظمية, where the statues look, the direction of نصب الشهيد, the height of the towers of الجسر المعلق, and which way إنقاذ الثقافة and شهريار وشهرزاد look.
+- The owner has to read the 27 place cards in `src/content/landmarks.ts` and check the estimates in `docs/research/landmark-models.md`: the gate of جامع الخلفاء, the western small dome of أبو حنيفة, the heights of القصر العباسي, the places of the clock tower and western gates of العتبة الكاظمية, where the statues look, the direction of نصب الشهيد, the height of the towers of الجسر المعلق, and which way إنقاذ الثقافة and شهريار وشهرزاد look.
 - All other mosques are plain buildings, because we don't know their domes. The owner decides whether they may get simple ones.
 - Second step of the new famous places, after the owner has seen the first four: برج البنك المركزي, المتحف العراقي, ساحة الفردوس.
 - تمثال السعدون shows a prime minister of the 1920s. Our rules say "no politicians' portraits". We read that as today's politics and party material, because he is a public monument and the owner chose it. The owner may decide otherwise.
@@ -105,3 +106,4 @@ Written down on 2026-12-31. None of them is planned or approved yet.
 - 2027-01-01: Universities researched, asked for by the owner: جامعة بغداد, النهرين, التكنولوجية, المستنصرية and others, with photos from the internet. The report is `docs/research/places/universities.md`, and they have their place in steps 1, 9, 9b and 10 of `docs/places-plan.md`. Nothing is built. Only the name شارع الصناعة is new in the game: run `npm run data:build -- --from roads` once more.
 - 2027-01-01: Places plan, step 1. True heights from building parts and sources, the road at قوس جامعة بغداد is open, 12,841 trees and 2,302 lamps from the map, green strips with palms, and yellow and white kerbs. Tile format 8: run `npm run data:build -- --from tiles` once more.
 - 2027-01-01: Places plan, step 2. جسر الجمهورية, الأحرار, الشهداء and الأئمة with their real arches, piers, railings, lamps and footpaths to ride on, built from photos and the report of the engineers. That makes 26 famous places. Fixed: a click on a sloping bridge often missed the road. Run `npm run data:build -- --from tiles` once more.
+- 2027-01-01: Places plan, step 3. جسر الصرافية: you ride inside its steel. The order of its spans, which no source gives, was worked out from photos. The road is cut in three, so that the bridge is narrower than its ramps. That makes 27 famous places, and it is in the list of places. Run `npm run data:build -- --from tiles` once more.

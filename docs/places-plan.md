@@ -1,6 +1,6 @@
 # Plan: more real places
 
-Written on 2027-01-01. **Each step needs its own "go" from the owner.** Steps 1 and 2 are finished: see the reports for [step 1](phases/places-1.md) and [step 2](phases/places-2.md).
+Written on 2027-01-01. **Each step needs its own "go" from the owner.** Steps 1 to 3 are finished: see the reports for [step 1](phases/places-1.md), [step 2](phases/places-2.md) and [step 3](phases/places-3.md).
 
 It brings together five researches with about 200 entries (some places are in two of them): [old Baghdad and bridges](research/places/old-baghdad.md), [holy places](research/places/holy-places.md), [modern Baghdad](research/places/modern-baghdad.md), [monuments and street life](research/places/monuments-and-street-life.md), [universities](research/places/universities.md) (asked for later the same day). Also [المتحف العراقي](research/places/iraq-museum.md) and [what videos show](research/places/videos.md). Look, sizes, photos, sources and map ids of every place are there, not here.
 
@@ -19,7 +19,7 @@ Built once, in the step where they are first needed.
 | Part | First used for | Used again for |
 |---|---|---|
 | Bridge pieces: pier, arch, steel edge, railing, lamp. Built, in `landmarks/kit/bridge/` | جسر الجمهورية | الأحرار, الشهداء, الأئمة. السنك and باب المعظم need a straight concrete deck and other piers |
-| Steel cage (trusses) | جسر الصرافية | only there |
+| Steel cage (trusses). Built, in `landmarks/kit/bridge/truss.ts` | جسر الصرافية | only there, but its laced beams fit any steel tower |
 | Cone of niches | قبر الست زبيدة | السهروردي |
 | Old Baghdadi minaret and dome | الوزير, الآصفية | about ten old mosques, and later the unnamed ones |
 | Round tower, one outline turned around its middle | برج الزوراء | برج جزيرة بغداد |
@@ -40,7 +40,7 @@ No new place, but it changes every ride.
 ### 2. Bridges of the old centre (finished on 2027-01-01)
 جسر الجمهورية (the yellow steel arches), then الأحرار, الشهداء and الأئمة.
 
-### 3. جسر الصرافية
+### 3. جسر الصرافية (finished on 2027-01-01)
 Alone, because it is large and the strongest ride of all: you drive inside the steel. Only the old bridge, not the twin that is still being built.
 
 ### 4. The two cones and the old gate

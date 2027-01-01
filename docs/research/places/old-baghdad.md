@@ -106,13 +106,13 @@ Years and lengths without another link: [Arabic Wikipedia, list of bridges](http
 **Look today**
 - A long row of **grey steel trusses**, and you ride **inside** them, as in a cage. This is the detail that makes it. [photo]
 - **Rhythm:** big truss, small low truss, big truss. The big ones sit on the piers and reach out past them. The small ones hang between two big ones. The top line goes up, flat, down, then repeats. [photo]
-- **Spans over the river:** seven, five of 58 m and two of 80 m, together 450 m ([Arabic Wikipedia](https://ar.wikipedia.org/wiki/جسر_الصرافية)) [1]. Their order is not known.
-- **Sizes [est]:** big truss about 12 m above the road, small one about 7 m, road about 14 m above the water.
+- **Spans over the river:** seven, five of 58 m and two of 80 m, together 450 m ([Arabic Wikipedia](https://ar.wikipedia.org/wiki/جسر_الصرافية)) [1]. **Their order, worked out on 2027-01-01:** 58, 58, 80, 58, 80, 58, 58. The [photo from the air of 2008](https://commons.wikimedia.org/wiki/File:Sarifiyah_Bridge,_Baghdad,_Iraq.jpg) shows three long frames and four short ones. A long one has 14 fields and a short one 5, with piers 3 fields from both ends of a long one. That gives spans of 8 or 11 fields, and 450 m divided by all 62 fields makes them exactly 58 m and 80 m.
+- **Sizes [est]:** big truss 9.9 m from edge to edge, small one 6.3 m (measured on 2027-01-01 in the [photo at night](https://commons.wikimedia.org/wiki/File:Sarafiya_Bridge_At_night_2017.png), which looks at the bridge almost straight), road about 14 m above the water.
 - **Width:** 14 m in one place of that article, 10 m in the Wikipedia list. Our road is 14.7 m.
 - **Steel details:** sloping end frames, upright posts, diagonals. Overhead there are crossed beams made of two bars with a zigzag between them, and grey plates at every joint. [photo]
 - **Piers:** wide, flat concrete walls with rounded ends and a rectangular notch at the top. [photo]
 - **Railings:** chest-high steel lattice in diamonds, grey, with a wide flat top. [photo]
-- **Footpath** on the outside of the truss. Stairs go down to the bank. [photo]
+- **Footpath** on the outside of the truss, only on the south side. Stairs go down to the bank. [photo]
 - **Road:** two lanes, red-and-white plastic posts in the middle, kerbs in white and yellow-brown. Warm lamps hang under the top beams. [photo, 2013]
 - **Ramps:** concrete walls with a row of openings on the Karkh side. [photo, 2008]
 
@@ -514,7 +514,7 @@ Way 1069456353, 36 × 34 m, near قاعة الملك فيصل الثاني. The 
 # What I could not confirm
 
 - The name of number 5, and its real colour.
-- Order of the spans of الصرافية, and all truss heights.
+- The exact truss heights of الصرافية. The order of its spans is solved, see number 1.
 - Number of spans of الجمهورية, الأحرار and الشهداء.
 - Piers of السنك, الجادرية and ذو الطابقين. Colour of الأئمة today.
 - Height of the station towers. Size of الباب الوسطاني.
