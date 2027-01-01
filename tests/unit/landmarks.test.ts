@@ -9,7 +9,7 @@ import { rectangle } from '../../src/engine/city/landmarks/kit/outlines.ts'
 import { Shaper } from '../../src/engine/city/landmarks/kit/shaper.ts'
 import { smooth } from '../../src/engine/city/landmarks/kit/stuff.ts'
 import { withoutSpareCorners } from '../../src/engine/city/landmarks/model.ts'
-import { egg, limb, robe } from '../../src/engine/city/landmarks/sculpt/shapes.ts'
+import { egg, limb, robe, sheet } from '../../src/engine/city/landmarks/sculpt/shapes.ts'
 import { skinOf, type Skin } from '../../src/engine/city/landmarks/sculpt/skin.ts'
 import { nearestLandmark } from '../../src/engine/world/nearest-landmark.ts'
 import type { LandmarkSite } from '../../src/shared/landmarks.ts'
@@ -65,6 +65,15 @@ describe('sculpture from soft shapes', () => {
         edges.set(ends, (edges.get(ends) ?? 0) + 1)
       }
     expect([...edges.values()].filter((count) => count % 2 === 1)).toHaveLength(0)
+  })
+
+  it('stretches cloth between three points, equally thick everywhere', () => {
+    const cloth = sheet([0, 0, 0], [2, 0, 0], [0, 2, 0], 0.1)
+    expect(cloth.distance(0.5, 0.5, 0)).toBeCloseTo(-0.1)
+    expect(cloth.distance(0.5, 0.5, 0.4)).toBeCloseTo(0.3)
+    expect(cloth.distance(-1, 0.5, 0)).toBeCloseTo(0.9)
+    expect(cloth.distance(2, 2, 0)).toBeCloseTo(Math.SQRT2 - 0.1)
+    expect(insideOut(skinOf([cloth], { cell: 0.05, melt: 0 }))).toBe(0)
   })
 
   it('melts two shapes into one', () => {
@@ -158,6 +167,14 @@ describe('the place you stand in front of', () => {
     expect(nearestLandmark([wall, statue], 50, 60, 60)).toBe('statue')
   })
 
+  it('appears from further away when no street comes close to it', () => {
+    const garden = { ...site('garden', 200, 0), greet: 90 }
+    expect(nearestLandmark([garden], 200, 80, 60)).toBe('garden')
+    expect(nearestLandmark([garden], 200, 95, 60)).toBeNull()
+    // Still, whatever is closer wins.
+    expect(nearestLandmark([garden, site('statue', 200, 120)], 200, 80, 60)).toBe('statue')
+  })
+
   it.skipIf(sites.length === 0)('greets riders on the streets around ساحة التحرير', () => {
     expect(nearestLandmark(sites, 29, -23, LANDMARKS.greet)).toBe('freedom')
   })
@@ -175,7 +192,8 @@ describe('what the game says about them', () => {
   })
 
   it('names the creator of every work of art', () => {
-    for (const id of ['freedom', 'kahramana', 'mutanabbi', 'rusafi', 'shaheed'])
+    const works = ['freedom', 'kahramana', 'mutanabbi', 'rusafi', 'shaheed']
+    for (const id of [...works, 'saving-culture', 'shahrazad', 'sadoun'])
       expect(LANDMARK_TEXTS[id]?.by?.ar).toMatch(/النحات/)
   })
 })

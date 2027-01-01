@@ -8,7 +8,7 @@ import { roofAt } from './build/footprints.ts'
 import type { MeshData } from './build/mesh-writer.ts'
 import type { LandmarkMeshes } from './landmarks/build-landmark.ts'
 import type { CityLoader } from './loader.ts'
-import { LAYER, onLayers } from './look/layers.ts'
+import { DRAW_ORDER, LAYER, onLayers } from './look/layers.ts'
 import { boxGeometry, freeMesh, meshGeometry } from './shapes.ts'
 
 const KEY = 'landmark '
@@ -147,6 +147,8 @@ export class LandmarkLayer {
   private show(id: string, data: LandmarkMeshes): void {
     if (this.loaded.has(id)) return
     const main = this.add(data, data.main, LAYER.allShadows)
+    // The piers of a bridge stand in the river, which lies below the ground.
+    main.renderOrder = DRAW_ORDER.below
     this.loaded.set(id, {
       ...{ data, main, fine: false },
       near: data.near && this.add(data, data.near, LAYER.nearShadow),

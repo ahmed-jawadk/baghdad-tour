@@ -20,8 +20,12 @@ import { buildMustansiriya } from './models/mustansiriya.ts'
 import { buildMutanabbi, buildRusafi } from './models/poets.ts'
 import { buildQishla } from './models/qishla.ts'
 import { buildQishlaClock } from './models/qishla-clock.ts'
+import { buildSadoun } from './models/sadoun.ts'
+import { buildSavingCulture } from './models/saving-culture.ts'
 import { buildShabandar } from './models/shabandar.ts'
 import { buildShaheed } from './models/shaheed.ts'
+import { buildShahrazad } from './models/shahrazad.ts'
+import { buildSuspensionBridge } from './models/suspension-bridge.ts'
 
 /** Every place in data/reference/landmarks.json has its model here. */
 export const MODELS: Readonly<Record<string, ModelBuilder>> = {
@@ -43,6 +47,10 @@ export const MODELS: Readonly<Record<string, ModelBuilder>> = {
   rusafi: buildRusafi,
   'abbasid-palace': buildAbbasidPalace,
   'jumhuriya-arch': buildJumhuriyaArch,
+  'suspension-bridge': buildSuspensionBridge,
+  'saving-culture': buildSavingCulture,
+  shahrazad: buildShahrazad,
+  sadoun: buildSadoun,
 }
 
 /** One famous place, ready for the graphics card. */

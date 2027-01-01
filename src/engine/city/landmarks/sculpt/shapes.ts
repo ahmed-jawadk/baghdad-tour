@@ -86,6 +86,29 @@ export function board(middle: Point, [hx, hy, hz]: Point, round: number, lean = 
   }
 }
 
+/** Cloth stretched between three points, for example over both legs of somebody who sits. */
+export function sheet(a: Point, b: Point, c: Point, thick: number): Shape {
+  const edges = [limb(a, b, thick), limb(b, c, thick), limb(c, a, thick)]
+  const [ux, uy, uz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]
+  const [vx, vy, vz] = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]
+  const [nx, ny, nz] = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]
+  const area = size(nx, ny, nz) || 1e-9
+  return {
+    ...around([a, b, c], thick),
+    distance: (x, y, z) => {
+      const [px, py, pz] = [x - a[0], y - a[1], z - a[2]]
+      // The shares of the corners b and c. Inside the triangle both are positive and together below 1.
+      const shareB =
+        (nx * (py * vz - pz * vy) + ny * (pz * vx - px * vz) + nz * (px * vy - py * vx)) / area ** 2
+      const shareC =
+        (nx * (uy * pz - uz * py) + ny * (uz * px - ux * pz) + nz * (ux * py - uy * px)) / area ** 2
+      if (shareB >= 0 && shareC >= 0 && shareB + shareC <= 1)
+        return Math.abs(px * nx + py * ny + pz * nz) / area - thick
+      return Math.min(...edges.map((edge) => edge.distance(x, y, z)))
+    },
+  }
+}
+
 /** A robe or a skirt: a round body between two heights, with folds around it. */
 export function robe(
   from: Point,

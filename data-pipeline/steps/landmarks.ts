@@ -15,7 +15,36 @@ interface LandmarkInput {
   /** Its courtyards are paved squares, so none of our invented trees stand there. */
   readonly pavedCourts?: boolean
   readonly at?: readonly (readonly [lon: number, lat: number])[]
+  readonly hangs?: HangingInput
+  /** Metres around its middle without trees, where photos show an open square. */
+  readonly open?: number
+  /** That square is paved. */
+  readonly paved?: boolean
+  /** See LandmarkSite. */
+  readonly greet?: number
 }
+
+/** The part of a bridge that hangs on cables, in the middle of its river. The map only draws the road. */
+interface HangingInput {
+  readonly ways: readonly number[]
+  readonly long: number
+  readonly wide: number
+}
+
+/** Ground that belongs to a place without a building on the map. */
+export interface Clearing {
+  readonly ring: readonly number[]
+  /** Nothing to draw there: the open square around a statue, or a bridge whose road is already on the map. */
+  readonly flat: boolean
+}
+
+export interface Landmarks {
+  readonly sites: LandmarkSite[]
+  readonly clearings: Clearing[]
+}
+
+/** Square metres. The Tigris, not a pond beside the road. */
+const RIVER = 200_000
 
 const CENTIMETRES = 100
 const round = (metres: number): number => Math.round(metres * CENTIMETRES) / CENTIMETRES
@@ -23,15 +52,19 @@ const round = (metres: number): number => Math.round(metres * CENTIMETRES) / CEN
 /**
  * Finds the famous places that have their own model, and creates the table landmark_buildings: the buildings on the map
  * that these models replace. The table landmark_courts has what would stand in their courtyards, and landmark_squares
- * has the paved ones. Returns the outline and position of every one, for the file landmarks.json.
+ * has the paved ones. Returns the outline and position of every one, for the file landmarks.json, and the ground that
+ * has to stay free for those that the map doesn't show as a building.
  */
 export async function readLandmarks(
   db: Database,
   raised: ReadonlyMap<string, RaisedLine>,
-): Promise<LandmarkSite[]> {
+): Promise<Landmarks> {
   const { landmarks } = JSON.parse(readFileSync(FILES.landmarks, 'utf8')) as {
     landmarks: readonly LandmarkInput[]
   }
+  const hanging = new Map<string, number[]>()
+  for (const { id, hangs } of landmarks)
+    if (hangs) hanging.set(id, await hangingPart(db, id, hangs))
   const shapes = landmarks.flatMap(({ id, buildings = [], ways = [], points = [], at = [] }) => [
     ...buildings.map((name, order) => ({
       ...{ id, order, what: name },
@@ -49,6 +82,12 @@ export async function readLandmarks(
       ...{ id, order, what: `node ${point}` },
       from: `SELECT g FROM points WHERE id = ${point}`,
     })),
+    ...[hanging.get(id) ?? []]
+      .filter(({ length }) => length > 0)
+      .map((ring) => ({
+        ...{ id, order: 0, what: 'the part on cables' },
+        from: `SELECT ST_GeomFromText('${polygonText(ring)}') AS g`,
+      })),
   ])
   await db.run(
     'CREATE OR REPLACE TEMP TABLE landmark_shapes (landmark VARCHAR, part INTEGER, what VARCHAR, g GEOMETRY)',
@@ -71,6 +110,11 @@ export async function readLandmarks(
   await db.run(`CREATE OR REPLACE TABLE landmark_squares AS
     SELECT ST_MakePolygon(ST_ExteriorRing(g)) AS g FROM landmark_shapes
     WHERE landmark IN (${paved.join(', ')}) AND ST_NumInteriorRings(g) > 0`)
+  for (const { id, open, paved: isPaved } of landmarks)
+    if (open && isPaved)
+      await db.run(
+        `INSERT INTO landmark_squares SELECT ST_Buffer(ST_Centroid(g), ${open}, 6) FROM landmark_shapes WHERE landmark = ${quote(id)} LIMIT 1`,
+      )
 
   const rows = await db.all<{ landmark: string; what: string; x: number; y: number; g: string }>(
     `SELECT landmark, what, ST_X(ST_Centroid(g)) AS x, ST_Y(ST_Centroid(g)) AS y, ST_AsGeoJSON(g) AS g
@@ -91,7 +135,7 @@ export async function readLandmarks(
   for (const { id, onBridge } of landmarks)
     if (onBridge) decks.set(id, await deckBelow(db, raised, id))
   log(`found ${landmarks.length} landmarks`)
-  return landmarks.map(({ id, clear = 0 }) => {
+  const sites = landmarks.map(({ id, clear = 0, greet }): LandmarkSite => {
     const own = rows.filter((r) => r.landmark === id)
     const first = own[0]
     return {
@@ -100,6 +144,7 @@ export async function readLandmarks(
       y: round(first?.y ?? 0),
       up: round(decks.get(id) ?? 0),
       clear,
+      ...(greet !== undefined && { greet }),
       shapes: own.flatMap(({ g }) => {
         const { type, coordinates } = JSON.parse(g) as { type: string; coordinates: number[][][] }
         if (type !== 'Polygon') return []
@@ -113,6 +158,75 @@ export async function readLandmarks(
         })),
     }
   })
+  return {
+    sites,
+    clearings: [
+      ...sites.flatMap((s) =>
+        s.clear > 0 ? [{ ring: circleAround(s, s.clear), flat: false }] : [],
+      ),
+      ...landmarks.flatMap(({ id, open }) => {
+        const site = sites.find((s) => s.id === id)
+        return site && open ? [{ ring: circleAround(site, open), flat: true }] : []
+      }),
+      ...[...hanging.values()].map((ring) => ({ ring, flat: true })),
+    ],
+  }
+}
+
+/** A statue or a platform is no building on the map. A round shape takes its place. */
+function circleAround({ x, y }: LandmarkSite, radius: number): number[] {
+  const sides = radius > 20 ? 40 : 12
+  return Array.from({ length: sides }, (_, i) => {
+    const angle = (i / sides) * Math.PI * 2
+    return [x + Math.cos(angle) * radius, y + Math.sin(angle) * radius]
+  }).flat()
+}
+
+const polygonText = (ring: readonly number[]): string => {
+  const corners = Array.from({ length: ring.length / 2 }, (_, i) =>
+    ring.slice(i * 2, i * 2 + 2).join(' '),
+  )
+  return `POLYGON((${[...corners, corners[0]].join(', ')}))`
+}
+
+/** A rectangle along the bridge. Its middle is the middle of the river, measured on every carriageway. */
+async function hangingPart(
+  db: Database,
+  id: string,
+  { ways, long, wide }: HangingInput,
+): Promise<number[]> {
+  const crossings = await db.all<{ ax: number; ay: number; bx: number; by: number }>(
+    `SELECT ST_X(ST_StartPoint(g)) AS ax, ST_Y(ST_StartPoint(g)) AS ay, ST_X(ST_EndPoint(g)) AS bx, ST_Y(ST_EndPoint(g)) AS by
+     FROM (SELECT ST_Intersection(r.g, a.g) AS g FROM roads r JOIN areas a ON ST_Intersects(r.g, a.g)
+       WHERE r.id IN (${ways.join(', ')}) AND a.kind = 'water' AND ST_Area(a.g) > ${RIVER})
+     WHERE ST_GeometryType(g) = 'LINESTRING' ORDER BY ax`,
+  )
+  const [first] = crossings
+  if (!first || crossings.length !== ways.length)
+    throw new Error(`${id} crosses the river ${crossings.length} times, not ${ways.length}`)
+  let [east, north] = [0, 0]
+  for (const { ax, ay, bx, by } of crossings) {
+    // The two carriageways run in opposite directions.
+    const same = (bx - ax) * (first.bx - first.ax) + (by - ay) * (first.by - first.ay) > 0 ? 1 : -1
+    east += (bx - ax) * same
+    north += (by - ay) * same
+  }
+  const length = Math.hypot(east, north)
+  const [ux, uy] = [east / length, north / length]
+  const middle = (pick: (c: (typeof crossings)[number]) => number): number =>
+    crossings.reduce((sum, c) => sum + pick(c), 0) / crossings.length / 2
+  const [x, y] = [middle((c) => c.ax + c.bx), middle((c) => c.ay + c.by)]
+  return (
+    [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ] as const
+  ).flatMap(([along, aside]) => [
+    round(x + (ux * along * long - uy * aside * wide) / 2),
+    round(y + (uy * along * long + ux * aside * wide) / 2),
+  ])
 }
 
 /** Height of the bridge at a place that stands on it: the height of the closest point on its road. */

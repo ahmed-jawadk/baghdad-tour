@@ -18,7 +18,6 @@ import {
   type ShopStreet,
   type Tile,
 } from '../../src/shared/tile.ts'
-import type { LandmarkSite } from '../../src/shared/landmarks.ts'
 import { buildingLook } from '../../src/shared/building-look.ts'
 import {
   boxAround,
@@ -40,7 +39,7 @@ import { log } from '../lib/log.ts'
 import { openForPassages, type Corridor } from '../lib/passages.ts'
 import { seededRandom, seedFromPosition } from '../../src/shared/random.ts'
 import { readRaisedRoads } from './elevation.ts'
-import { readLandmarks } from './landmarks.ts'
+import { readLandmarks, type Clearing } from './landmarks.ts'
 import { readCorridors } from './passages.ts'
 import { readPavements } from './pavements.ts'
 import { readDistricts, readStartingPlaces } from './places.ts'
@@ -181,27 +180,20 @@ function withPassages(row: BuildingRow, corridors: readonly Corridor[] | undefin
   return parts ? { ...building, parts } : building
 }
 
-/** A statue or a platform is no building on the map. A round one takes its place, so that no tree grows there. */
-function standIn({ x, y, clear }: LandmarkSite): Building {
-  const sides = clear > 20 ? 40 : 12
-  const ring = Array.from({ length: sides }, (_, i) => {
-    const angle = (i / sides) * Math.PI * 2
-    return [x + Math.cos(angle) * clear, y + Math.sin(angle) * clear]
-  }).flat()
-  return {
-    ...{ kind: 'monument', source: 'traced', style: 'modern', height: LOWEST },
-    ...{ heightEstimated: false, landmark: true, name: null, rings: [ring] },
-  }
-}
+/** Stands where a famous place has no building on the map, so that no tree grows there. See Building for a height of 0. */
+const standIn = ({ ring, flat }: Clearing): Building => ({
+  ...{ kind: 'monument', source: 'traced', style: 'modern', height: flat ? 0 : LOWEST },
+  ...{ heightEstimated: false, landmark: true, name: null, rings: [ring] },
+})
 
 const reachesTile = (
-  { x, y, clear }: LandmarkSite,
+  { ring }: Clearing,
   { tx, ty }: { readonly tx: number; readonly ty: number },
 ): boolean =>
-  x + clear > tx * TILE_SIZE &&
-  x - clear < (tx + 1) * TILE_SIZE &&
-  y + clear > ty * TILE_SIZE &&
-  y - clear < (ty + 1) * TILE_SIZE
+  [tx, ty].every((tile, axis) => {
+    const side = ring.filter((_, i) => i % 2 === axis)
+    return Math.max(...side) > tile * TILE_SIZE && Math.min(...side) < (tile + 1) * TILE_SIZE
+  })
 
 const NEIGHBOURS = [-1, 0, 1].flatMap((dx) =>
   [-1, 0, 1].flatMap((dy) => (dx || dy ? [[dx, dy] as const] : [])),
@@ -304,11 +296,10 @@ export async function tiles(db: Database): Promise<void> {
     JOIN (SELECT ST_Buffer(g, width / 2 + 0.6, 2) AS g FROM roads WHERE level > 0 OR id IN (${[...raised].flatMap(([id, { heights }]) => (heights.some((h) => h > 0.8) ? [id] : [])).join(', ')})) r
       ON ST_Intersects(b.g, r.g) WHERE b.source <> 'traced'`)
   const corridors = await readCorridors(db, raised)
-  const landmarks = await readLandmarks(db, raised)
-  for (const site of landmarks)
-    if (site.clear > 0)
-      for (const tile of city.values())
-        if (reachesTile(site, tile)) tile.buildings.push(standIn(site))
+  const { sites: landmarks, clearings } = await readLandmarks(db, raised)
+  for (const clearing of clearings)
+    for (const tile of city.values())
+      if (reachesTile(clearing, tile)) tile.buildings.push(standIn(clearing))
   const squares = await db.all<{
     tx: number
     ty: number

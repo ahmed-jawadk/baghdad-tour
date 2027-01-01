@@ -1,6 +1,6 @@
 {
-  "about": "Places that have their own model in src/engine/city/landmarks/models. 'buildings' are names on OpenStreetMap, 'ways' and 'points' are its ids, 'clear' is a circle in metres that the model fills and where nothing else may stand, 'onBridge' marks a place that stands on the bridge next to it, and 'at' is a longitude and latitude inside a building without a name. The build takes their exact outline and position from the map, and also every dome and minaret that is mapped on them.",
-  "accessed": "2026-12-27",
+  "about": "Places that have their own model in src/engine/city/landmarks/models. 'buildings' are names on OpenStreetMap, 'ways' and 'points' are its ids, 'clear' is a circle in metres that the model fills and where nothing else may stand, 'onBridge' marks a place that stands on the bridge next to it, 'at' is a longitude and latitude inside a building without a name, and 'hangs' is the part of a bridge on cables: its roads, and how long and wide it is in metres. It lies in the middle of the river. 'open' is a circle in metres without trees, where photos show an open square, and 'paved' says that it is paved. 'greet' is how many metres away its card appears, when no street comes closer. The build takes their exact outline and position from the map, and also every dome and minaret that is mapped on them.",
+  "accessed": "2026-12-27, the last four on 2027-01-01",
   "source": "https://www.openstreetmap.org/way/ or /node/ + id",
   "landmarks": [
     { "id": "freedom", "buildings": ["نصب الحرية"] },
@@ -20,6 +20,10 @@
     { "id": "abu-hanifa", "buildings": ["جامع أبو حنيفة النعمان"] },
     { "id": "adhamiya-clock", "buildings": ["ساعة الأعظمية"] },
     { "id": "abbasid-palace", "buildings": ["القصر العباسي"] },
-    { "id": "jumhuriya-arch", "ways": [1176936667], "onBridge": true }
+    { "id": "jumhuriya-arch", "ways": [1176936667], "onBridge": true },
+    { "id": "suspension-bridge", "hangs": { "ways": [4082481, 4082482], "long": 336, "wide": 21 }, "onBridge": true, "greet": 125 },
+    { "id": "saving-culture", "ways": [1015351813, 1015351812, 1015351811], "open": 24, "greet": 85 },
+    { "id": "shahrazad", "points": [6738780585], "clear": 6.5, "open": 11, "paved": true },
+    { "id": "sadoun", "points": [4943648523], "clear": 3.9, "open": 10 }
   ]
 }

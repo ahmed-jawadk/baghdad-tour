@@ -1,6 +1,6 @@
-import { Facade } from '../kit/facade.ts'
-import { Shaper, type Local } from '../kit/shaper.ts'
-import { polished, smooth, type Stuff } from '../kit/stuff.ts'
+import { Shaper } from '../kit/shaper.ts'
+import { addSlab, SUNKEN, type SlabPoint } from '../kit/slab.ts'
+import { polished, smooth } from '../kit/stuff.ts'
 import { blockOf, type ModelBuilder } from '../model.ts'
 
 const CREAM = smooth('#dcc69c')
@@ -11,8 +11,7 @@ const WHITE = smooth('#ebe8e0')
 const BLACK = smooth('#2c2e31')
 const PURPLE = polished('#8b73b5')
 
-/** Metres from the middle of the arch, and above the road. */
-type Point = readonly [right: number, up: number]
+const PAINT = { stuff: CREAM, side: SHADE } as const
 
 /** All sizes were measured in a press photo from the front. The 21 m on the map are its scale. */
 const BEAM = {
@@ -29,7 +28,6 @@ const STRIPES = [
   [WHITE, 0.31, 0.75],
   [RED, 0.75, 1],
 ] as const
-const SUNKEN = 0.12
 /** Metres along the bridge. The map shows that a beam is deep at its foot and thin in the middle of the bridge. */
 const DEEP = { foot: 3.6, tip: 0.7 } as const
 
@@ -76,53 +74,12 @@ export const buildJumhuriyaArch: ModelBuilder = (site, { main }) => {
   )
 }
 
-/** A shape on the surface of a slab, `sunk` metres deep. */
-interface Inlay {
-  readonly points: readonly Point[]
-  readonly stuff: Stuff
-  readonly sunk: number
-}
-
-interface Slab {
-  /** Its outline, anticlockwise when seen from the front. */
-  readonly points: readonly Point[]
-  /** Metres from the front to the back, at a distance from the middle of the arch. */
-  readonly deep: (right: number) => number
-  /** A part of the front and of the back that lies deeper than the rest. */
-  readonly panel?: readonly Point[]
-  readonly inlays?: readonly Inlay[]
-}
-
-/** An upright piece that looks the same from both sides of the bridge. It may become thinner towards one end. */
-function addSlab(model: Shaper, deck: number, { points, deep, panel, inlays = [] }: Slab): void {
-  const rights = points.map(([right]) => right)
-  const [left, right] = [Math.min(...rights), Math.max(...rights)]
-  for (const side of [1, -1]) {
-    const [from, to] = side > 0 ? [left, right] : [right, left]
-    const wall = new Facade(model, [from, (deep(from) / 2) * side], [to, (deep(to) / 2) * side])
-    const stretch = wall.length / (right - left)
-    // Seen from the back, left and right are swapped, and so is the way around an outline.
-    const drawn = (list: readonly Point[]): number[] =>
-      (side > 0 ? list : [...list].reverse()).flatMap(([r, up]) => [
-        Math.abs(r - from) * stretch,
-        up + deck,
-      ])
-    wall.sheet([points, ...(panel ? [panel] : [])].map(drawn), CREAM, 0)
-    if (panel) wall.edge(drawn(panel), -SUNKEN, 0, SHADE, true)
-    for (const inlay of inlays) wall.sheet([drawn(inlay.points)], inlay.stuff, -inlay.sunk)
-  }
-  points.forEach((a, i) => {
-    const b = points[(i + 1) % points.length] ?? a
-    const corner = ([r, up]: Point, side: number): Local => [r, (deep(r) / 2) * side, up + deck]
-    model.face([corner(a, -1), corner(b, -1), corner(b, 1), corner(a, 1)], SHADE)
-  })
-}
-
 function addBeam(model: Shaper, deck: number): void {
   const { tip, inner, outer, top } = BEAM
   const { point, from, to, foot } = PANEL
-  const at = (share: number): Point => [from + (to - from) * share, foot]
+  const at = (share: number): SlabPoint => [from + (to - from) * share, foot]
   addSlab(model, deck, {
+    ...PAINT,
     points: [tip, inner, outer, top],
     deep: (right) => DEEP.tip + ((DEEP.foot - DEEP.tip) * (right - tip[0])) / (outer[0] - tip[0]),
     panel: [point, at(0), at(1)],
@@ -136,13 +93,14 @@ function addBeam(model: Shaper, deck: number): void {
 
 function addSquare(model: Shaper, deck: number): void {
   const { up, half, lip, glass, deep } = SQUARE
-  const around = (size: number): Point[] => [
+  const around = (size: number): SlabPoint[] => [
     [size, up],
     [0, up + size],
     [-size, up],
     [0, up - size],
   ]
   addSlab(model, deck, {
+    ...PAINT,
     points: around(half),
     deep: () => deep,
     panel: around(lip),
@@ -160,6 +118,7 @@ function addBars(model: Shaper, deck: number): void {
   for (const share of starts) {
     const [right, up] = [SQUARE.half * share, SQUARE.up + SQUARE.half * (1 - share)]
     addSlab(model, deck, {
+      ...PAINT,
       points: [
         [right + aside, up - aside],
         [right + aside + out, up - aside + out],

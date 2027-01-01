@@ -117,6 +117,23 @@ describe('bridges above each other', () => {
     }
   })
 
+  it('has no piers where a famous bridge hangs on cables, and keeps them beside that part', () => {
+    const hanging: Building = {
+      ...{ kind: 'monument', source: 'traced', style: 'modern', heightEstimated: false },
+      ...{ landmark: true, name: null, height: 0, rings: [box(60, 40, 190, 60)] },
+    }
+    const middles = (buildings: Building[]): number[] => {
+      const { piers } = buildTile(tile({ roads: [bridge(1, 6)], buildings }))
+      return Array.from(
+        { length: piers.length / NUMBERS_PER_BOX },
+        (_, i) => piers[i * NUMBERS_PER_BOX] ?? 0,
+      )
+    }
+    const all = middles([])
+    expect(all.some((x) => x > 60 && x < 190)).toBe(true)
+    expect(middles([hanging])).toEqual(all.filter((x) => x < 60 || x > 190))
+  })
+
   it('opens a railing for a ramp that fits between two of its posts', () => {
     const main = road([0, 50, 100, 50], { level: 1, bridge: true, heights: [6, 6], width: 4 })
     // Wherever the narrow ramp begins, the railing may not cross it.

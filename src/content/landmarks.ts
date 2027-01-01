@@ -156,4 +156,39 @@ export const LANDMARK_TEXTS: Readonly<Record<string, LandmarkText>> = {
       en: 'An arch in the colours of the Iraqi flag above Republic Bridge.',
     },
   },
+  'suspension-bridge': {
+    name: { ar: 'الجسر المعلق', en: 'Suspension Bridge' },
+    by: { ar: 'المهندس ديفيد ستاينمان', en: 'Engineer David B. Steinman' },
+    about: {
+      ar: 'يحمله كابلان على برجين وسط دجلة، بين الكرادة وكرادة مريم.',
+      en: 'Two cables on two towers in the Tigris carry it, between Al-Karrada and Karradat Maryam.',
+    },
+  },
+  'saving-culture': {
+    name: { ar: 'نصب إنقاذ الثقافة', en: 'Saving Iraqi Culture' },
+    by: { ar: 'النحات محمد غني حكمت', en: 'Sculptor Mohammed Ghani Hikmat' },
+    about: {
+      ar: 'ختم أسطواني مكسور، وخمس أذرع تسنده كي لا يسقط.',
+      en: 'A broken cylinder seal, and five arms that keep it from falling.',
+    },
+  },
+  shahrazad: {
+    name: { ar: 'شهريار وشهرزاد', en: 'Shahryar and Scheherazade' },
+    by: { ar: 'النحات محمد غني حكمت', en: 'Sculptor Mohammed Ghani Hikmat' },
+    about: {
+      ar: 'شهرزاد تروي للملك شهريار حكايات ألف ليلة وليلة.',
+      en: 'Scheherazade tells King Shahryar the tales of One Thousand and One Nights.',
+    },
+  },
+  sadoun: {
+    name: { ar: 'تمثال عبد المحسن السعدون', en: 'Statue of Abdul Muhsin Al-Sa’doun' },
+    by: {
+      ar: 'النحات طه وهيب، والتمثال الأول للنحات بيترو كانونيكا',
+      en: 'Sculptor Taha Wahib. The first statue was by Pietro Canonica',
+    },
+    about: {
+      ar: 'رئيس وزراء في العهد الملكي، في الشارع الذي يحمل اسمه.',
+      en: 'A prime minister in the days of the kingdom, in the street that has his name.',
+    },
+  },
 }

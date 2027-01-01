@@ -37,7 +37,7 @@ class GroupBuilder {
   add(building: Building, plain: boolean): void {
     const rings = orient(building.rings)
     const outline = rings[0]
-    if (!outline || outline.length < 6) return
+    if (!outline || outline.length < 6 || building.height === 0) return
     const { height, kind, style } = building
     const look = buildingLook(kind, style, outline)
     const roof = ROOF_COLOURS[look.roof] ?? COLOURS.roofRoom

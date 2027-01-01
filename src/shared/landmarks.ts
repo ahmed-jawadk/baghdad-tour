@@ -20,6 +20,8 @@ export interface LandmarkSite {
   readonly shapes: readonly (readonly Coordinates[])[]
   /** Metres around the middle that the model fills, where the map has no building. 0 for all others. */
   readonly clear: number
+  /** Metres from its edge where its card appears, when no street comes as close as the usual distance. */
+  readonly greet?: number
   /** The largest first. */
   readonly rounds: readonly RoundPart[]
 }

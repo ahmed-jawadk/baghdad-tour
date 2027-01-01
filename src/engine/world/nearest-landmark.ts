@@ -12,17 +12,17 @@ function distanceTo({ x: sx, y: sy, shapes }: LandmarkSite, x: number, y: number
   )
 }
 
-/** The famous place that you stand in front of, or null when none is within `reach` metres. */
+/** The famous place that you stand in front of, or null when none is within `reach` metres, or within its own distance. */
 export function nearestLandmark(
   sites: readonly LandmarkSite[],
   x: number,
   y: number,
   reach: number,
 ): string | null {
-  let best: { id: string | null; away: number } = { id: null, away: reach }
+  let best: { id: string | null; away: number } = { id: null, away: Infinity }
   for (const site of sites) {
     const away = distanceTo(site, x, y)
-    if (away < best.away) best = { id: site.id, away }
+    if (away < Math.min(best.away, site.greet ?? reach)) best = { id: site.id, away }
   }
   return best.id
 }

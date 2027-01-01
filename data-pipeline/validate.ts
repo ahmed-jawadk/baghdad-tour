@@ -74,7 +74,11 @@ for (const key of expected) {
         outsideRoads++
     }
   }
-  for (const b of tile.buildings) if (!(b.height >= 0.5 && b.height < 260)) badHeights++
+  for (const b of tile.buildings) {
+    // Only the open ground of a famous place may have no height.
+    const open = b.landmark && b.height === 0
+    if (!open && !(b.height >= 0.5 && b.height < 260)) badHeights++
+  }
 }
 check(
   tiles.size === expected.length && readdirSync(`${folder}tiles`).length === expected.length,
@@ -349,7 +353,7 @@ const models = [...tiles.values()].flatMap((t) => t.buildings.filter((b) => b.la
 const homeless = landmarks.filter(
   ({ x, y }) => !models.some(({ rings }) => insideShape(x, y, rings.slice(0, 1))),
 )
-check(landmarks.length >= 18, `${landmarks.length} famous places have a position`)
+check(landmarks.length >= 22, `${landmarks.length} famous places have a position`)
 check(
   homeless.length === 0,
   `the detailed city leaves room for all of them${homeless.length ? `, but not for ${homeless.map((l) => l.id).join(', ')}` : ''}`,

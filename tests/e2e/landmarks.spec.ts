@@ -50,6 +50,25 @@ test.describe('famous places', () => {
     await expect(card).toHaveCount(0)
   })
 
+  for (const [place, card, creator] of [
+    ['الجسر المعلق', 'الجسر المعلق', 'ستاينمان'],
+    ['نصب إنقاذ الثقافة', 'إنقاذ الثقافة', 'محمد غني حكمت'],
+    ['شهريار وشهرزاد', 'شهريار وشهرزاد', 'محمد غني حكمت'],
+    ['ساحة النصر', 'عبد المحسن السعدون', 'طه وهيب'],
+  ] as const)
+    test(`is reached from the list of places: ${place}`, async ({ page, isMobile }) => {
+      await page.goto('/?measure')
+      await arrived(page)
+      await page.getByRole('button', { name: 'افتح القائمة' }).click()
+      // On a phone the list needs the whole height, and nothing may cover its last places.
+      await expect(page.getByTestId('ride')).toBeVisible({ visible: !isMobile })
+      await page.getByRole('button', { name: place, exact: true }).click()
+      const shown = page.getByTestId('landmark')
+      await expect(shown).toContainText(card, { timeout: 15_000 })
+      await expect(shown).toContainText(creator)
+      await expect.poll(() => complete(page), { timeout: 15_000 }).toBe(true)
+    })
+
   test('speaks English too', async ({ page }) => {
     await page.goto('/?measure')
     await arrived(page)

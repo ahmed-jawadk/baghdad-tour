@@ -103,6 +103,7 @@ export interface Building {
   readonly kind: BuildingKind
   readonly source: BuildingSource
   readonly style: BuildingStyle
+  /** Metres. 0 for ground that belongs to a famous place without a building: an open square, or a bridge on cables. */
   readonly height: number
   readonly heightEstimated: boolean
   /** A famous place with its own model. The detailed city leaves this one out. */

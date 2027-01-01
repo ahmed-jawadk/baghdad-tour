@@ -185,7 +185,8 @@ interface Bridge {
 
 /**
  * Piers below a bridge, but never in the way of a street or of another bridge that passes below. When the lower road
- * runs along right below this one, as on the two-storey bridge, columns on both sides carry the upper deck.
+ * runs along right below this one, as on the two-storey bridge, columns on both sides carry the upper deck. Where a
+ * bridge hangs on cables, its model has the only two piers.
  */
 function addPiers(
   boxes: BoxWriter,
@@ -193,6 +194,7 @@ function addPiers(
   { road, half, tile, around, colour }: Bridge,
 ): void {
   const water = tile.areas.filter((a) => a.kind === 'water')
+  const hanging = tile.buildings.filter((b) => b.landmark && b.height === 0)
   const others = around.filter((r) => r !== road && (r.level > 0 || r.kind !== 'path'))
   let next = PIER_EVERY / 2
   for (let i = 0; i + 1 < stops.length; i++) {
@@ -202,7 +204,7 @@ function addPiers(
       const t = (next - a.along) / (b.along - a.along)
       const [x, y] = [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t]
       const top = a.height + (b.height - a.height) * t - DECK
-      if (top < 1.5) continue
+      if (top < 1.5 || hanging.some(({ rings }) => insideShape(x, y, rings))) continue
       const beside = (aside: number): [number, number] => [
         x - Math.sin(turn) * aside,
         y + Math.cos(turn) * aside,

@@ -77,7 +77,8 @@ function plan(mapped: Tile) {
   const [x0, y0] = [tile.tx * TILE_SIZE, tile.ty * TILE_SIZE]
   const buildings = new MeshWriter(x0, y0)
   const piers = new BoxWriter(x0, y0)
-  addBridges(buildings, piers, tile, around)
+  // The whole tile, because a famous bridge brings its own piers.
+  addBridges(buildings, piers, mapped, around)
   // Trees of the street and of parks look at whole plots, so that none of them stands on a garden wall.
   const trees = [
     ...plantTrees(mapped),
