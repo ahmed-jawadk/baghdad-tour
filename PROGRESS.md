@@ -32,6 +32,10 @@
 - The game calls the Tahrir area الباب الشرقي, not حي الكيلاني.
 
 ## Open issues
+- ساحة الرصافي is bare earth in the game, but paved with pale stone since its restoration.
+- On a phone, the hint about the controls covers the top of the place card when a ride starts next to a famous place.
+- The owner has to judge the three new statues. If he likes them, المتنبي, السعدون and كهرمانة can be made the same way, and then the new statues of `docs/places-plan.md`.
+- The owner accepted on 2027-01-01 that these statues look closer to the originals, so the copyright risk is higher than with simple shapes.
 - The Kia has to look like the owner's photos. They were sent in a chat on another computer, so they are needed again.
 - The owner has to judge the traffic: the signs on the buses, horns and bell. See `docs/phases/phase-6a.md`.
 - 61% of streets inside the neighbourhoods have no name or code. There we show the neighbourhood.
@@ -90,3 +94,4 @@ Written down on 2026-12-31. None of them is planned or approved yet.
 - 2026-12-31: The other famous places compared with photos, asked for by the owner. The minarets of الحيدر خانة and أبو حنيفة stood in the wrong place. Three gates were wrong or missing. الخلفاء, ساعة الأعظمية and the flag of نصب الشهيد look like the photos now, and القصر العباسي is the 18th place. Fixed: speckles on all glazed tiles. Run `npm run data:build -- --from tiles` once more.
 - 2026-12-31: العتبة الكاظمية compared with photos too, asked for by the owner. New: porches on columns, the clock tower, باب صاحب الزمان and a brick outer wall. Domes and gates are lower, and no houses or trees stand in its courtyards any more. It is in the list of places too: you arrive at باب القبلة and look at the gate. Run `npm run data:build -- --from tiles` once more.
 - 2027-01-01: Four more famous places, asked for by the owner: الجسر المعلق, نصب إنقاذ الثقافة, شهريار وشهرزاد and تمثال السعدون. That makes 22. All are in the list of places. Trees of ours keep away from statues in open squares, and on a phone nothing covers the list of places any more. Run `npm run data:build -- --from tiles` once more.
+- 2027-01-01: شهريار وشهرزاد, الرصافي and إنقاذ الثقافة made again, because the owner found them unreal. A new workshop for statues starts from a real human body (CC0) and works like a sculptor with digital clay: `npm run statues`. The finished files are in git, so they don't have to be made again on other computers. الرصافي has his marble plinth with his name, and a ride there begins towards him. For that last part, run `npm run data:build -- --from tiles` once more.

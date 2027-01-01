@@ -183,6 +183,46 @@ The owner asked for the places that were researched but not built. This is the f
 ![تمثال السعدون](img/places-sadoun.jpg)
 ![The list on a phone](img/places-phone.jpg)
 
+## Three statues, made again (2027-01-01)
+
+The owner said that شهريار وشهرزاد, الرصافي and إنقاذ الثقافة looked silly and unreal, accepted the copyright risk of a closer likeness, and asked for another way to build statues than the one for bridges.
+
+**The new way.** The old statues were eggs and sticks that melt together. Now there is a small workshop (`data-pipeline/statues/`) that follows a real sculptor: take a correct human body (MakeHuman, CC0), put it in the pose, turn it into digital clay, then add clothes, folds, hair and details. A statue is finished once on our computer and saved as a small file, so the game does not calculate it while you ride.
+
+| Statue | What you see now |
+|---|---|
+| شهرزاد | A real face and hands, the raised arm, and the long dress with the large ovals that Hikmat cuts into clothes |
+| شهريار | Leans on his cushion and listens, one foot on the bench |
+| إنقاذ الثقافة | Muscles that really push, five arms, and a seal with deep cuts |
+| الرصافي | A stout man in an open jacket with waistcoat and bow tie, one fist hanging down and one hand at his jacket. A new plinth of white marble, 4.6 m high, with his name in metal letters |
+
+**Found on the way, and fixed**
+- Fingers that bend more than 90 degrees turned the wrong way at the tip, so a fist looked like a claw. A test checks this now.
+- Cloth followed the body like a balloon. It falls straight down from the widest place now, and has folds that are never the same twice.
+- When the file of a statue got lost on a bad connection, its whole place would have been missing, and the ride there would never have started. Now the place stays, without the statue. A browser test checks this.
+- From the list of places, a ride at ساحة الرصافي began with your back to him. Now it begins on شارع الرشيد, riding towards him.
+
+**Measured** at ساحة الرصافي, on the strong chip
+
+| | Desktop, 1440 × 900 | Phone settings | Target |
+|---|---|---|---|
+| FPS while riding | 109 | 101 | 60, phone 30 |
+| Draw calls | 201 | 95 | 500, phone 200 |
+| Download of one fine statue, only when you come close | 224 to 388 KB | the same | |
+| Download of all simple statues | 90 KB | the same | first download under 15 MB |
+
+**Tested:** 256 unit tests, and every browser test. In the first run 11 of 64 browser tests ran out of time, because the road test used the computer at the same moment. Alone, all 11 passed. The road test has only its old failure at ساحة التحرير.
+
+**Still open**
+- Estimates to check: the height of الرصافي and his plinth, and where he looks.
+- The gold plaque with a poem on his plinth is missing, because we can't read all of it in the photos.
+- His square is bare earth in the game. Since the restoration it is paved with pale stone and has plants. He doesn't stand in the middle of it, so our round paving would be cut off on one side. The whole island has to be paved.
+- المتنبي, السعدون and كهرمانة are still made in the old way.
+
+![الرصافي](img/statues-rusafi.jpg)
+![شهريار وشهرزاد](img/statues-shahrazad.jpg)
+![نصب إنقاذ الثقافة](img/statues-saving-culture.jpg)
+
 ## Next
 Phase 6b, people: walkers, sellers and visitors on شارع المتنبي and شارع الرشيد, and named characters who speak Baghdadi. I will need you to review every sentence.
 

@@ -187,10 +187,19 @@ All round things of a tile are one mesh with the material of the houses, so a fi
 | `src/engine/city/landmark-layer.ts` | Loads and shows them. They stay on screen up to 7 km, when the houses around them are only boxes |
 | `src/engine/city/landmarks/models/` | One file for each place |
 | `landmarks/kit/` | `Shaper` builds in simple directions (right, front, up). `Facade` cuts real openings into a wall. `parts.ts` has domes, minarets and honeycombs, and `slab.ts` upright slabs of any outline, such as an arch or the tower of a bridge |
-| `landmarks/sculpt/` | Statues. `shapes.ts` describes soft shapes that melt into each other, and `skin.ts` puts a surface around them |
+| `landmarks/sculpt/` | Simple statues. `shapes.ts` describes soft shapes that melt into each other, and `skin.ts` puts a surface around them |
+| `landmarks/statues.ts`, `src/assets/statues/` | Fine statues as finished files, and which place needs which |
+| `data-pipeline/statues/` | The workshop that makes those files, one file per statue in `figures/` |
 | `look/ornament.ts` | Glazed tiles, carved brick, bronze and the face of a clock |
 
-- **No model files.** All models are code and are built by the workers in 2 to 170 ms, so they cost almost no download. Blender is not needed.
+- **Almost no model files.** Models are code and are built by the workers in 2 to 170 ms, so they cost almost no download. Blender is not needed. Only the fine statues are files.
+- **The workshop for statues** works like a sculptor. `npm run statues` makes all of them in about four minutes, and `npm run statues -- rusafi` only one. It is only needed after a change there, because the finished files are in git. `npm run statues:download` gets the body first.
+  1. `body.ts` takes a human body and mixes its shapes: age, weight, nose, hands.
+  2. `pose.ts` moves its skeleton, and `mush.ts` keeps elbows and knees round.
+  3. `clay.ts` fills a block of tiny cubes with that body. Every cube knows how far it is from the surface. Now clay can be added, cut and smoothed.
+  4. `cloth.ts`, `head.ts` and `hair.ts` dress it: cloth of a certain thickness, seams, folds, cloth that hangs straight down, eyes and hair.
+  5. `build.ts` puts a surface around the clay, keeps about 50,000 triangles where faces and hands need them, and saves it with a simple version of 2,400 triangles for people far away.
+- **Dark folds cost nothing.** Every corner also stores how deep it lies in a fold. The bronze shader keeps folds dark and ridges bright.
 - **Fine sculptures wait.** They take up to 0.7 s, so they are only made when you come close. Until then a simple version stands there.
 - **A flag in the tile** (`landmark`) says that a building has its own model. The detailed city leaves it out, but its neighbours still know that something stands there. The far city leaves it out as well.
 - **Open ground.** `open` in the list keeps trees away from a statue whose photos show an open square, and `paved` paves it. `hangs` is the part of a bridge that hangs on cables: the build finds the middle of the river, and the streets leave out their own piers there. In a tile, both are a landmark with a height of 0, and the flat map draws nothing for them.
