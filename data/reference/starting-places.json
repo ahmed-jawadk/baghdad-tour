@@ -1,5 +1,5 @@
 {
-  "about": "Positions come from OpenStreetMap. 'hood' means the middle of that neighbourhood. The build moves each one to the nearest real junction. A place with a 'heading', in degrees clockwise from north, moves to the nearest named street instead, and you look that way. 'exact' also allows a small road without a name, where only that one has a clear view, and the ride begins right there instead of on the nearest proper street.",
+  "about": "Positions come from OpenStreetMap. 'hood' means the middle of that neighbourhood. The build moves each one to the nearest real junction. A place with a 'heading', in degrees clockwise from north, moves to the nearest named street instead, and you look that way. 'exact' also allows a small road without a name, where only that one has a clear view, and the ride begins right there instead of on the nearest proper street. 'onModel' means that this road belongs to the model of a famous place, such as a driveway, so the position is not moved.",
   "places": [
     { "id": "tahrir", "ar": "ساحة التحرير", "en": "Tahrir Square", "lat": 33.3278, "lon": 44.4087, "default": true },
     { "id": "mutanabbi", "ar": "شارع المتنبي", "en": "Al-Mutanabbi Street", "lat": 33.3404, "lon": 44.3882 },
@@ -25,6 +25,7 @@
     { "id": "zafaraniya", "ar": "الزعفرانية", "en": "Al-Za'franiya", "hood": "حي الزعفرانية" },
     { "id": "iraq-museum", "ar": "المتحف العراقي", "en": "Iraq Museum", "lat": 33.3282, "lon": 44.385 },
     { "id": "zubayda", "ar": "قبر الست زبيدة", "en": "Tomb of Sitt Zubaida", "lat": 33.33218, "lon": 44.37230, "heading": 145, "exact": true },
+    { "id": "maruf", "ar": "الشيخ معروف", "en": "Sheikh Maruf", "lat": 33.334351, "lon": 44.374678, "heading": 215, "exact": true, "onModel": true },
     { "id": "old-karkh", "ar": "الكرخ القديمة", "en": "Old Karkh", "hood": "حي الكرخ" },
     { "id": "kadhimiya", "ar": "الكاظمية", "en": "Al-Kadhimiya", "lat": 33.3795, "lon": 44.3405 },
     { "id": "kadhimiya-shrine", "ar": "العتبة الكاظمية", "en": "Al-Kadhimiya Shrine", "lat": 33.3791, "lon": 44.3381, "heading": 0 },

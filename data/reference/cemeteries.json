@@ -1,0 +1,6 @@
+{
+  "about": "Cemeteries whose ground is filled with graves, palms and old trees. 'way' is the id of its outline on OpenStreetMap. The places of the graves are ours. Inside, buildings are as large as a computer found them in pictures from space, and one floor high, instead of the houses that our plot maker would put there.",
+  "accessed": "2027-01-01",
+  "source": "https://www.openstreetmap.org/way/ + id",
+  "cemeteries": [{ "ar": "مقبرة الشيخ معروف", "way": 82950140 }]
+}

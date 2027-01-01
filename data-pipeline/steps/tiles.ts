@@ -43,7 +43,8 @@ import { openForPassages, type Corridor } from '../lib/passages.ts'
 import { seededRandom, seedFromPosition } from '../../src/shared/random.ts'
 import { readRaisedRoads } from './elevation.ts'
 import { fitBridges, shapeBridgeRoads } from './bridges.ts'
-import { readLandmarks, type Clearing } from './landmarks.ts'
+import { readCemeteries, TOMB_HOUSE } from './cemeteries.ts'
+import { leaveOutRoads, readLandmarks, type Clearing } from './landmarks.ts'
 import { readCorridors } from './passages.ts'
 import { readPavements } from './pavements.ts'
 import { readDistricts, readStartingPlaces } from './places.ts'
@@ -93,6 +94,8 @@ interface BuildingRow {
   /** The outline of a whole walled site, drawn as if it were one building. */
   readonly compound: boolean
   readonly landmark: boolean
+  /** A small house over the graves of a family, not a home. */
+  readonly tomb: boolean
   readonly shape: string
 }
 
@@ -149,8 +152,15 @@ function toOuterWall(row: BuildingRow): Building {
   }
 }
 
+/** One floor and plain walls, without the windows and balconies of a home. */
+const toTombHouse = ({ source, shape }: BuildingRow): Building => ({
+  ...{ kind: 'monument', source, style: 'modern', landmark: false, name: null },
+  ...{ height: TOMB_HOUSE, heightEstimated: true, rings: ringsOf(shape) },
+})
+
 function toBuilding(row: BuildingRow): Building {
   if (row.compound) return toOuterWall(row)
+  if (row.tomb && !row.landmark) return toTombHouse(row)
   const rings = ringsOf(row.shape)
   let kind = row.kind
   if (row.military) kind = 'restricted'
@@ -256,6 +266,8 @@ export async function tiles(db: Database): Promise<void> {
     'SELECT tx::INT AS tx, ty::INT AS ty FROM grid ORDER BY ty, tx',
   )
   await shapeBridgeRoads(db)
+  await leaveOutRoads(db)
+  await readCemeteries(db)
   const raised = await readRaisedRoads(db)
   const bridges = await fitBridges(db, raised)
   const { sites: landmarks, clearings } = await readLandmarks(db, raised, bridges)
@@ -295,7 +307,7 @@ export async function tiles(db: Database): Promise<void> {
       city.get(key)?.tracks.push(...pieces.map(({ points }) => points))
   const areaRows =
     await db.all<AreaRow>(`SELECT tx::INT AS tx, ty::INT AS ty, kind, ar, en, ST_AsGeoJSON(part) AS shape FROM (
-      SELECT t.tx, t.ty, a.id, a.kind, a.ar, a.en, unnest(ST_Dump(ST_Intersection(a.g, t.g))).geom AS part FROM areas a JOIN grid t ON ST_Intersects(a.g, t.g))
+      SELECT t.tx, t.ty, a.id, a.kind, a.ar, a.en, unnest(ST_Dump(ST_Intersection(a.g, t.g))).geom AS part FROM (SELECT id, kind, ar, en, g FROM areas UNION ALL SELECT id, 'cemetery', '', '', g FROM cemeteries) a JOIN grid t ON ST_Intersects(a.g, t.g))
     WHERE ST_GeometryType(part) = 'POLYGON' AND ST_Area(part) > 2 ORDER BY id`)
   for (const row of areaRows)
     city
@@ -324,6 +336,10 @@ export async function tiles(db: Database): Promise<void> {
     WHERE ST_GeometryType(part) = 'POLYGON'`)
   for (const { tx, ty, shape } of squares)
     city.get(tileKey(tx, ty))?.areas.push({ kind: 'plaza', name: null, rings: ringsOf(shape) })
+  const tombs =
+    await db.all<BuildingRow>(`SELECT floor(ST_X(ST_Centroid(g)) / ${TILE_SIZE})::INT AS tx, floor(ST_Y(ST_Centroid(g)) / ${TILE_SIZE})::INT AS ty, id,
+      'detected' AS source, 'monument' AS kind, 'modern' AS style, '' AS ar, '' AS en, NULL::DOUBLE AS height, area, false AS main_road, false AS military,
+      NULL::VARCHAR AS municipality, false AS compound, false AS landmark, true AS tomb, ST_AsGeoJSON(g) AS shape FROM found_tombs ORDER BY id`)
   const columns = grid.map((t) => t.tx)
   const files = new Map<string, Buffer>()
   const fabric = new FabricGrid(grid)
@@ -334,10 +350,11 @@ export async function tiles(db: Database): Promise<void> {
     const rows = await db.all<BuildingRow>(`SELECT * FROM (
         SELECT floor(ST_X(ST_Centroid(b.g)) / ${TILE_SIZE})::INT AS tx, floor(ST_Y(ST_Centroid(b.g)) / ${TILE_SIZE})::INT AS ty, b.id,
           b.source, b.kind, t.style, b.ar, b.en, b.height, f.area, f.main_road, f.military, f.municipality, ST_AsGeoJSON(b.g) AS shape,
-          b.id IN (SELECT id FROM compounds) AS compound, b.id IN (SELECT id FROM landmark_buildings) AS landmark
+          b.id IN (SELECT id FROM compounds) AS compound, b.id IN (SELECT id FROM landmark_buildings) AS landmark, b.id IN (SELECT id FROM cemetery_buildings) AS tomb
         FROM buildings b JOIN building_facts f USING (id) JOIN building_style t USING (id) WHERE ST_GeometryType(b.g) = 'POLYGON' AND b.id NOT IN (SELECT id FROM below_bridges)
-          AND b.id NOT IN (SELECT id FROM landmark_courts))
+          AND b.id NOT IN (SELECT id FROM landmark_courts) AND b.id NOT IN (SELECT id FROM cemetery_buildings WHERE source = 'plot'))
       WHERE tx >= ${from} AND tx < ${from + COLUMNS_AT_ONCE} ORDER BY id`)
+    rows.push(...tombs.filter(({ tx }) => tx >= from && tx < from + COLUMNS_AT_ONCE))
     for (const found of rows) {
       const parts = corrections.parts.get(found.id)
       // A height of 0 on the map means that nothing stands there: the outline only holds the parts of a monument.

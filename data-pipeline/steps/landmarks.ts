@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { lonLatToWorld } from '../../src/shared/geo.ts'
 import type { BridgeDeck, LandmarkSite, RoundPart } from '../../src/shared/landmarks.ts'
 import { FILES } from '../config.ts'
 import { quote, type Database } from '../lib/db.ts'
@@ -20,6 +21,10 @@ interface LandmarkInput {
   readonly found?: readonly (readonly [lon: number, lat: number])[]
   /** City walls that the map draws as a line. */
   readonly walls?: readonly number[]
+  /** Outlines that we measured in photos, because nobody has drawn the building yet. The first one is the largest. */
+  readonly measured?: readonly (readonly (readonly [lon: number, lat: number])[])[]
+  /** Roads that the map draws and the model brings itself, such as a raised driveway. */
+  readonly without?: readonly number[]
   readonly hangs?: HangingInput
   /** Metres around its middle without trees, where photos show an open square. */
   readonly open?: number
@@ -60,6 +65,16 @@ const BESIDE_WALL = 3
 const CENTIMETRES = 100
 const round = (metres: number): number => Math.round(metres * CENTIMETRES) / CENTIMETRES
 
+const readInputs = (): readonly LandmarkInput[] =>
+  (JSON.parse(readFileSync(FILES.landmarks, 'utf8')) as { landmarks: readonly LandmarkInput[] })
+    .landmarks
+
+/** Takes away the roads that are part of a model. Call it before anything else reads the roads. */
+export async function leaveOutRoads(db: Database): Promise<void> {
+  const ways = readInputs().flatMap(({ without = [] }) => without)
+  if (ways.length > 0) await db.run(`DELETE FROM roads WHERE id IN (${ways.join(', ')})`)
+}
+
 /**
  * Finds the famous places that have their own model, and creates the table landmark_buildings: the buildings on the map
  * that these models replace. The table landmark_courts has what would stand in their courtyards, and landmark_squares
@@ -71,17 +86,26 @@ export async function readLandmarks(
   raised: ReadonlyMap<string, RaisedLine>,
   bridges: ReadonlyMap<string, BridgeDeck>,
 ): Promise<Landmarks> {
-  const { landmarks } = JSON.parse(readFileSync(FILES.landmarks, 'utf8')) as {
-    landmarks: readonly LandmarkInput[]
-  }
+  const landmarks = readInputs()
   /** The outlines of bridges that the map only draws as a road. */
   const spanning = new Map<string, number[]>()
   for (const { id, hangs } of landmarks)
     if (hangs) spanning.set(id, await hangingPart(db, id, hangs))
   for (const [id, { points, half }] of bridges)
     spanning.set(id, outlineOfDeck(points, half, BESIDE_ROAD).map(round))
+  const measuredRings = (shapes: LandmarkInput['measured'] = []): number[][] =>
+    shapes.map((ring) =>
+      ring.flatMap(([lon, lat]) => {
+        const { x, y } = lonLatToWorld({ lon, lat })
+        return [round(x), round(y)]
+      }),
+    )
   const shapes = landmarks.flatMap(
-    ({ id, buildings = [], ways = [], points = [], at = [], found = [] }) => [
+    ({ id, buildings = [], ways = [], points = [], at = [], found = [], measured }) => [
+      ...measuredRings(measured).map((ring, order) => ({
+        ...{ id, order, what: `outline ${order + 1} from photos` },
+        from: `SELECT ST_GeomFromText('${polygonText(ring)}') AS g`,
+      })),
       ...buildings.map((name, order) => ({
         ...{ id, order, what: name },
         from: `SELECT g FROM buildings WHERE source = 'traced' AND ar = ${quote(name)} ORDER BY ST_Area(g) DESC LIMIT 1`,
@@ -197,6 +221,10 @@ export async function readLandmarks(
     clearings: [
       ...sites.flatMap((s) =>
         s.clear > 0 ? [{ ring: circleAround(s, s.clear), flat: false }] : [],
+      ),
+      // Not flat, so that the map from above shows them. Nobody else has drawn them there.
+      ...landmarks.flatMap(({ measured }) =>
+        measuredRings(measured).map((ring) => ({ ring, flat: false })),
       ),
       ...landmarks.flatMap(({ id, open }) => {
         const site = sites.find((s) => s.id === id)

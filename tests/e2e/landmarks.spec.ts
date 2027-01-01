@@ -119,6 +119,7 @@ test.describe('famous places', () => {
     ['قبر الست زبيدة', 'زمرد خاتون'],
     ['الشيخ عمر', 'السهروردي'],
     ['الباب الوسطاني', 'باب الظفرية'],
+    ['الشيخ معروف', 'معروف الكرخي'],
   ] as const)
     test(`begins a ride in front of an old place: ${place}`, async ({ page }) => {
       const errors: string[] = []

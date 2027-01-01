@@ -194,13 +194,17 @@ export const floorsOf = (track: Track, model: Shaper, design: BridgeDesign, deck
     return floorBetween(track, model, side * kerb, side * outer, PATH)
   })
 
-/** Ground between two lines along the bridge: pieces of road, as ride-data.ts describes them. */
+/**
+ * Ground between two lines along the bridge: pieces of road, as ride-data.ts describes them. `code` says what it is. Only
+ * on firm ground can a ride begin with a click.
+ */
 export function floorBetween(
   track: Track,
   model: Shaper,
   from: number,
   to: number,
   up: number,
+  code: number = ROAD.sloped,
 ): number[] {
   const stations = stationsOf(0, track.long, 6)
   return stations.slice(1).flatMap((end, k) => {
@@ -210,7 +214,7 @@ export function floorBetween(
     const length = Math.hypot(b[0] - a[0], b[1] - a[1])
     const way = [(b[0] - a[0]) / length, (b[1] - a[1]) / length]
     const half = Math.abs(to - from) / 2
-    return [a[0], a[1], b[0], b[1], a[2], b[2], half, ROAD.sloped, ...way, ...way]
+    return [a[0], a[1], b[0], b[1], a[2], b[2], half, code, ...way, ...way]
   })
 }
 

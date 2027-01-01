@@ -9,7 +9,7 @@ export const TILE_SIZE = 256
 export const UNITS_PER_METRE = 20
 /** Heights need smaller steps of 5 mm. On a smooth ramp, 5 cm would be a bump. */
 const HEIGHT_UNITS = 200
-export const TILE_FORMAT_VERSION = 8
+export const TILE_FORMAT_VERSION = 9
 
 export const ROAD_KINDS = [
   'motorway',
@@ -27,7 +27,16 @@ export const ROAD_KINDS = [
 ] as const
 export type RoadKind = (typeof ROAD_KINDS)[number]
 
-export const AREA_KINDS = ['water', 'park', 'grove', 'farmland', 'plaza', 'sport'] as const
+export const AREA_KINDS = [
+  'water',
+  'park',
+  'grove',
+  'farmland',
+  'plaza',
+  'sport',
+  /** Ground with graves on it. Only the cemeteries that the pipeline is told about. */
+  'cemetery',
+] as const
 export type AreaKind = (typeof AREA_KINDS)[number]
 
 export const BUILDING_KINDS = [

@@ -189,6 +189,7 @@ export const AREA_COLOURS_3D: Readonly<Record<AreaKind, string>> = {
   farmland: '#8f8a50',
   plaza: '#c4b59b',
   sport: '#77904a',
+  cemetery: '#b3a287',
 }
 
 /** Bigger roads lie on top of smaller ones. */

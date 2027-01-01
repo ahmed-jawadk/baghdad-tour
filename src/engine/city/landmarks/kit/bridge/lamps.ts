@@ -48,7 +48,7 @@ function addLanterns(model: Shaper, [right, front, up]: Local, side: number, stu
 }
 
 /** Six panes that get wider upwards, below a pointed cap. */
-function addLantern(model: Shaper, place: Local, stuff: Stuff): void {
+export function addLantern(model: Shaper, place: Local, stuff: Stuff): void {
   const options = { facets: true }
   const part = (from: number, outline: readonly (readonly [number, number])[], of: Stuff): void =>
     model.turned([place[0], place[1], place[2] + from], outline, 6, of, options)

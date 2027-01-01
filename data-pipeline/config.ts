@@ -19,6 +19,7 @@ export const FILES = {
   startingPlaces: path('data/reference/starting-places.json'),
   areaNames: path('data/reference/area-names.json'),
   buildingHeights: path('data/reference/building-heights.json'),
+  cemeteries: path('data/reference/cemeteries.json'),
   compounds: path('data/reference/compounds.json'),
   landmarks: path('data/reference/landmarks.json'),
   localNames: path('data/reference/local-names.json'),

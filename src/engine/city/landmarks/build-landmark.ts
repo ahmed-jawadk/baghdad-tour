@@ -16,6 +16,7 @@ import { buildJumhuriyaArch } from './models/jumhuriya-arch.ts'
 import { buildKadhimiya } from './models/kadhimiya.ts'
 import { buildKahramana } from './models/kahramana.ts'
 import { buildKhulafa } from './models/khulafa.ts'
+import { buildMaruf } from './models/maruf.ts'
 import { buildMurjan } from './models/murjan.ts'
 import { buildMustansiriya } from './models/mustansiriya.ts'
 import { buildMutanabbi, buildRusafi } from './models/poets.ts'
@@ -69,6 +70,7 @@ export const MODELS: Readonly<Record<string, ModelBuilder>> = {
   zubayda: buildZubayda,
   suhrawardi: buildSuhrawardi,
   'bab-wastani': buildBabWastani,
+  maruf: buildMaruf,
 }
 
 /** One famous place, ready for the graphics card. */

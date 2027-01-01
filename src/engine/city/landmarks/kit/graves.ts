@@ -1,3 +1,4 @@
+import { GRAVES_LIE } from '@/config/cemetery.ts'
 import { insideRing, distanceToLine } from '@/engine/world/geometry.ts'
 import { seededRandom } from '@/shared/random.ts'
 import { Facade, facadesOf } from './facade.ts'
@@ -14,12 +15,6 @@ const BRICKS: readonly Stuff[] = [
 ]
 const PLASTER: readonly Stuff[] = [smooth('#cdbd9f'), smooth('#bfae90'), smooth('#d6cbb5')]
 const DOME = smooth('#c6b18d')
-
-/**
- * Graves lie across the direction of prayer, 200 degrees from north in Baghdad. This is the direction of their long
- * side, in radians anticlockwise from east.
- */
-const LYING = ((90 - 110) * Math.PI) / 180
 
 /** Metres from the middle of one grave to the next, along and across. */
 const SPACE = { along: 3.1, across: 2.1 } as const
@@ -42,7 +37,7 @@ export function addGraves(
   { ring, around, gap, full, seed }: GraveField,
 ): readonly Solid[] {
   const random = seededRandom(seed)
-  const lying = LYING - shaper.turn
+  const lying = GRAVES_LIE - shaper.turn
   const [c, s] = [Math.cos(lying), Math.sin(lying)]
   const sides = [0, 1].map((axis) => ring.filter((_, i) => i % 2 === axis))
   const [rights = [], fronts = []] = sides

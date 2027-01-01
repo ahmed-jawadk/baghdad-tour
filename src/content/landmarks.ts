@@ -247,4 +247,11 @@ export const LANDMARK_TEXTS: Readonly<Record<string, LandmarkText>> = {
       en: 'The last standing gate in the old wall of eastern Baghdad. It was once called Bab al-Zafariya.',
     },
   },
+  maruf: {
+    name: { ar: 'جامع الشيخ معروف الكرخي', en: 'Mosque of Sheikh Maruf al-Karkhi' },
+    about: {
+      ar: 'جامع ومرقد الزاهد معروف الكرخي، المتوفى سنة 200 هـ / 815 م. أُعيد بناؤه بشكله الحديث نحو سنة 2000.',
+      en: 'Mosque and tomb of Maruf al-Karkhi, an early Sufi who died in 815. It was rebuilt in its modern form around 2000.',
+    },
+  },
 }

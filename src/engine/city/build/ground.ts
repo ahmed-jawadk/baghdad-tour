@@ -30,9 +30,18 @@ const AREA_SURFACES: Readonly<Record<AreaKind, Surface>> = {
   farmland: 'field',
   plaza: 'plaza',
   sport: 'sport',
+  cemetery: 'dirt',
 }
 /** Later kinds lie on top and are drawn later: a path of paving through a park stays visible. */
-const AREA_ORDER: readonly AreaKind[] = ['farmland', 'grove', 'park', 'sport', 'plaza', 'water']
+const AREA_ORDER: readonly AreaKind[] = [
+  'farmland',
+  'cemetery',
+  'grove',
+  'park',
+  'sport',
+  'plaza',
+  'water',
+]
 /** Corners of the round end of a road. */
 const END_CORNERS = 6
 

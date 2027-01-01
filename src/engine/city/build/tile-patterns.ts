@@ -4,6 +4,8 @@ export const TILE_PATTERNS = [
   'plain',
   /** Dark vines with yellow and white flowers, as on the domes of Baghdad. */
   'vines',
+  /** The same vines in white, as on the wings of جامع الشيخ معروف. */
+  'curls',
   /** A row of yellow flowers on dark blue, for the edge of a dome or an arch. */
   'border',
   /** Dense flowers on dark blue, for the panels between windows. */

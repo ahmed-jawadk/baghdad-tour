@@ -3,7 +3,13 @@ import { TREES } from '@/config/map.ts'
 import { distanceToLine, insideShape } from '@/engine/world/geometry.ts'
 import { cutsAcross } from '@/engine/world/medians.ts'
 import { seededRandom, seedFromPosition } from '@/shared/random.ts'
-import { TILE_SIZE, type AreaKind, type RoadPiece, type Tile } from '@/shared/tile.ts'
+import {
+  TILE_SIZE,
+  type AreaKind,
+  type Coordinates,
+  type RoadPiece,
+  type Tile,
+} from '@/shared/tile.ts'
 
 export interface Tree {
   readonly x: number
@@ -58,7 +64,7 @@ export function plantMedians(tile: Tile): Tree[] {
 }
 
 /**
- * Fills parks and palm groves with trees. The map only knows where a park is, not every tree in it,
+ * Fills parks, palm groves and cemeteries with trees. The map only knows where a park is, not every tree in it,
  * so the positions are ours. The same place always gets the same trees.
  */
 export function plantTrees(tile: Tile): Tree[] {
@@ -66,7 +72,7 @@ export function plantTrees(tile: Tile): Tree[] {
   const [west, south] = [tile.tx * TILE_SIZE, tile.ty * TILE_SIZE]
   const open = tile.areas.filter((area) => WITHOUT_TREES.includes(area.kind))
   for (const { kind, rings } of tile.areas) {
-    if (kind !== 'park' && kind !== 'grove') continue
+    if (kind !== 'park' && kind !== 'grove' && kind !== 'cemetery') continue
     const { spacing, filled, palms } = TREES[kind]
     const xs = (rings[0] ?? []).filter((_, i) => i % 2 === 0)
     const ys = (rings[0] ?? []).filter((_, i) => i % 2 === 1)
@@ -94,7 +100,15 @@ export function plantTrees(tile: Tile): Tree[] {
 const isFree = (tile: Tile, x: number, y: number, radius: number): boolean =>
   !tile.roads.some(
     (road) => road.level >= 0 && distanceToLine(x, y, road.points) < road.width / 2 + radius * 0.6,
-  ) && !tile.buildings.some((building) => insideShape(x, y, building.rings))
+  ) &&
+  !tile.buildings.some(
+    ({ rings, landmark }) =>
+      insideShape(x, y, rings) || (landmark && distanceToEdge(x, y, rings[0] ?? []) < radius),
+  )
+
+/** A crown must not reach into a famous place. */
+const distanceToEdge = (x: number, y: number, outline: Coordinates): number =>
+  distanceToLine(x, y, [...outline, ...outline.slice(0, 2)])
 
 /** The columns of Al-Rashid Street stand where other streets have their trees. In metres. */
 const CLEAR_OF_COLUMNS = 7

@@ -18,6 +18,8 @@ interface PlaceInput {
   readonly heading?: number
   /** See StartingPlace. Its road may also be one without a name. */
   readonly exact?: boolean
+  /** Its road belongs to the model of a famous place and is not on the map, so the position stays as it is written. */
+  readonly onModel?: boolean
   readonly default?: boolean
 }
 
@@ -124,10 +126,12 @@ export async function readStartingPlaces(db: Database): Promise<StartingPlace[]>
     if (!wanted) throw new Error(`No position for starting place ${place.id}`)
     const { x, y } = wanted
     const distance = (n: { x: number; y: number }): number => Math.hypot(n.x - x, n.y - y)
+    // An exact place names its own road, however small it is.
     const score = (n: (typeof spots)[number]): number =>
-      distance(n) + (n.main ? 0 : SIDE_STREET_PENALTY)
+      distance(n) + (n.main || place.exact ? 0 : SIDE_STREET_PENALTY)
     const choices = place.exact ? spots : place.heading === undefined ? junctions : named
-    const best = choices.reduce((a, b) => (score(b) < score(a) ? b : a))
+    const closest = choices.reduce((a, b) => (score(b) < score(a) ? b : a))
+    const best = place.onModel ? { ...closest, x, y } : closest
     // Face the neighbour that is furthest away: usually the longest clear view.
     const ahead = [...best.next]
       .flatMap((id) => graph.get(id) ?? [])

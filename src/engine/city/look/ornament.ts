@@ -68,7 +68,8 @@ export function glazedTiles(noise: Texture): Vec3 {
       ground.mulAssign(mix(float(1), one.mul(0.34).add(0.83), smoothstep(0.09, 0.02, pixel)))
       ground.assign(mix(ground, ground.mul(0.6), joints.mul(0.5)))
     })
-    If(is('vines'), () => {
+    If(is('vines').or(is('curls')), () => {
+      const ink = select(is('curls'), cream, navy)
       // One curling branch in every cell. Neighbours turn the other way, so together they look like one endless vine.
       const swap = cell.x.add(cell.y).mod(2).abs().mul(2).sub(1)
       const wound = away.div(0.27).sub(angle.mul(swap).div(Math.PI * 2))
@@ -78,13 +79,22 @@ export function glazedTiles(noise: Texture): Vec3 {
       const corner = place.add(0.5).fract().sub(0.5)
       const stem = stroke(corner.length().sub(0.25), 0.034, pixel)
       const far = smoothstep(0.75, 0.2, pixel)
-      ground.assign(mix(ground, navy, branch.max(stem).mul(far).add(far.oneMinus().mul(0.22))))
+      ground.assign(mix(ground, ink, branch.max(stem).mul(far).add(far.oneMinus().mul(0.22))))
       const petals = (from: Float, turned: Float, count: number): Float =>
         from.mul(turned.mul(count).cos().mul(0.2).add(1)) as unknown as Float
       const open = petals(corner.length() as unknown as Float, atan(corner.y, corner.x), 4)
       const bud = petals(away as unknown as Float, angle, 3)
       const yellow = smoothstep(0.19, 0.16, open).max(smoothstep(0.13, 0.1, bud))
-      ground.assign(mix(ground, gold, yellow.mul(far).add(far.oneMinus().mul(0.12))))
+      // Among white vines there are fewer flowers, most of them dark blue.
+      const luck = chance(place.x.add(0.5).floor(), place.y.add(0.5).floor(), float(7))
+      const petal = select(is('curls').and(luck.lessThan(0.72)), navy, gold)
+      const blooms = select(
+        is('curls'),
+        smoothstep(0.19, 0.16, open).mul(luck.greaterThan(0.45).select(1, 0)),
+        yellow,
+      )
+      const tint = select(is('curls'), float(0.03), float(0.12))
+      ground.assign(mix(ground, petal, blooms.mul(far).add(far.oneMinus().mul(tint))))
       ground.assign(mix(ground, cream, smoothstep(0.075, 0.05, open).mul(near)))
     })
     If(is('border'), () => {

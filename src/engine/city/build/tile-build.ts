@@ -14,6 +14,7 @@ import { BuildingBuilder } from './buildings.ts'
 import { Dresser } from './dress.ts'
 import { footprintsOf, type Footprints } from './footprints.ts'
 import { addAreas, addMedians, addPavements, addRoads, addWalks, onTileBorder } from './ground.ts'
+import { addGraves, layOutGraves } from './graves.ts'
 import { addLampPosts } from './lamp-posts.ts'
 import { layOutLots, type Lot } from './lots.ts'
 import { buffersOf, MeshWriter, type MeshData } from './mesh-writer.ts'
@@ -96,11 +97,13 @@ function plan(mapped: Tile) {
     ...plantStreetTrees(mapped),
     ...lots.flatMap(({ yard }) => yard?.tree ?? []),
   ]
+  const graves = layOutGraves(mapped, around, trees)
   const promenades = layOutPromenades(tile)
   const dresser = new Dresser(tile, whole)
   const props = layOutProps(tile, lots, promenades, dresser)
   const models = modelledBridges(mapped.buildings)
-  return { lots, tile, around, buildings, piers, trees, promenades, dresser, props, models }
+  const planned = { lots, tile, around, buildings, piers, trees, graves }
+  return { ...planned, promenades, dresser, props, models }
 }
 
 const rideOf = ({ tile, trees, piers, ...city }: ReturnType<typeof plan>): RideData =>
@@ -123,6 +126,7 @@ export function buildTile(mapped: Tile): TileMeshes {
   ]
   new BuildingBuilder(lots, dresser, buildings, { boxes, fine, railings }).buildAll()
   addLampPosts(boxes, tile.lamps)
+  addGraves(boxes, fine, planned.graves)
   const props = writer()
   buildProps(planned.props, { mesh: props, boxes: fine })
   addCableLamps(props, promenades, lots)

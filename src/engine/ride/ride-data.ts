@@ -4,6 +4,7 @@ import { ARCADE } from '@/config/facade.ts'
 import { PROMENADE } from '@/config/promenade.ts'
 import { LAMP_POSTS } from '@/config/street-life.ts'
 import { isDriven, onTileBorder, roadLayer, surfaceHeight } from '@/engine/city/build/ground.ts'
+import { outlineOfGrave, type Grave } from '@/engine/city/build/graves.ts'
 import {
   bridgeRailings,
   CUT_EDGE,
@@ -77,6 +78,7 @@ interface Shared {
   readonly lots: readonly Lot[]
   readonly promenades: readonly Promenade[]
   readonly props: readonly Prop[]
+  readonly graves: readonly Grave[]
   /** Famous bridges. Their railings are in the ride data of their models. */
   readonly models: ModelledBridges
 }
@@ -89,10 +91,11 @@ export function buildRideData(
   whole: Tile,
   trees: readonly Tree[],
   piers: readonly number[][],
-  { lots, promenades, props, models }: Shared = {
+  { lots, promenades, props, graves, models }: Shared = {
     lots: layOutLots(whole),
     promenades: layOutPromenades(whole),
     props: [],
+    graves: [],
     models: modelledBridges(whole.buildings),
   },
 ): RideData {
@@ -111,6 +114,12 @@ export function buildRideData(
   for (const prop of props) {
     const ring = outlineOf(prop)
     const span = [-0.5, prop.up + prop.height] as const
+    for (let i = 0; i < ring.length; i += 2)
+      wall([at(ring, i), at(ring, i + 1)], [at(ring, i + 2), at(ring, i + 3)], span, span)
+  }
+  for (const grave of graves) {
+    const ring = outlineOfGrave(grave)
+    const span = [-0.5, grave.high] as const
     for (let i = 0; i < ring.length; i += 2)
       wall([at(ring, i), at(ring, i + 1)], [at(ring, i + 2), at(ring, i + 3)], span, span)
   }

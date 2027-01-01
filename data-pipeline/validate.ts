@@ -36,6 +36,7 @@ const manifest = JSON.parse(readFileSync(`${FILES.world}manifest.json`, 'utf8'))
 const folder = `${FILES.world}${manifest.build}/`
 const districts = JSON.parse(readFileSync(`${folder}districts.json`, 'utf8')) as Districts
 const places = JSON.parse(readFileSync(`${folder}places.json`, 'utf8')) as StartingPlace[]
+const landmarks = JSON.parse(readFileSync(`${folder}landmarks.json`, 'utf8')) as LandmarkSite[]
 const openTile = (file: string): Tile => decodeTile(gunzipSync(readFileSync(file)))
 
 function inside(x: number, y: number, ring: Coordinates): boolean {
@@ -238,7 +239,13 @@ check(
 for (const place of places) {
   const roads = nearbyRoads(place.x, place.y, 1)
   const names = [...new Set(roads.flatMap((r) => (r.name ? [formatName(r.name, 'en')] : [])))]
-  check(roads.length > 0, `start: ${place.en} (${place.municipality}) at ${names.join(' / ')}`)
+  const model = landmarks.find(({ shapes }) =>
+    shapes.some((rings) => insideShape(place.x, place.y, rings.slice(0, 1))),
+  )
+  check(
+    roads.length > 0 || model !== undefined,
+    `start: ${place.en} (${place.municipality}) at ${names.join(' / ') || `the road of ${model?.id}`}`,
+  )
 }
 check(
   places.filter((p) => p.default).length === 1 && places.find((p) => p.default)?.id === 'tahrir',
@@ -355,12 +362,11 @@ check(
 )
 
 // 10. Famous places have their own models, and no plain building stands in the same place.
-const landmarks = JSON.parse(readFileSync(`${folder}landmarks.json`, 'utf8')) as LandmarkSite[]
 const models = [...tiles.values()].flatMap((t) => t.buildings.filter((b) => b.landmark))
 const homeless = landmarks.filter(
   ({ x, y }) => !models.some(({ rings }) => insideShape(x, y, rings.slice(0, 1))),
 )
-check(landmarks.length >= 30, `${landmarks.length} famous places have a position`)
+check(landmarks.length >= 31, `${landmarks.length} famous places have a position`)
 check(
   homeless.length === 0,
   `the detailed city leaves room for all of them${homeless.length ? `, but not for ${homeless.map((l) => l.id).join(', ')}` : ''}`,

@@ -81,6 +81,7 @@ export const AREA_COLOURS: Readonly<Record<AreaKind, string>> = {
   farmland: '#97905f',
   plaza: '#c6b89f',
   sport: '#7c9150',
+  cemetery: '#bcae96',
 }
 
 /** Shade of trees from dark to sunny. */
@@ -91,6 +92,8 @@ export const TREES = {
   /** Metres between trees, how many of those spots are used, and how many trees are palms. */
   park: { spacing: 8.5, filled: 0.6, palms: 0.35 },
   grove: { spacing: 7.5, filled: 0.85, palms: 0.8 },
+  /** Palms and old trees stand between the graves, far from each other. */
+  cemetery: { spacing: 15, filled: 0.25, palms: 0.5 },
 } as const
 
 export const MAIN_ROADS: readonly RoadKind[] = ['trunk', 'primary', 'secondary']
