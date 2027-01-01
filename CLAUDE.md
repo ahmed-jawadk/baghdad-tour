@@ -9,7 +9,8 @@ Read `PROGRESS.md` first. Plans are in `docs/`.
 3. The owner is a front-end developer (Vue, TypeScript) and new to 3D. Explain each 3D, map or game term the first time. Keep other messages short.
 4. Test in a real browser before saying something works. If it looks like grey boxes, it isn't finished.
 5. Keep `PROGRESS.md` current. Commit in small steps. Tag each approved phase. Ask before publishing.
-6. Check current docs before using a library API.
+6. The owner works on more than one computer, and a chat stays on the computer where it happened. Save results in the project in the same turn, not at the end of the chat: research in `docs/research/` with its links, including choices that are still open, and decisions in `PROGRESS.md`. Then commit, and offer to push.
+7. Check current docs before using a library API.
 
 ## Commands
 - `npm run dev` starts the app. Add `-- --host` to open it on a phone in the same network.

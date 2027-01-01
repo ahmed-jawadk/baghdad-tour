@@ -1,0 +1,104 @@
+# Plan: more real places
+
+Written on 2027-01-01. **Nothing here is approved yet. Each step needs its own "go" from the owner.**
+
+It brings together four researches with about 190 entries (some places are in two of them): [old Baghdad and bridges](research/places/old-baghdad.md), [holy places](research/places/holy-places.md), [modern Baghdad](research/places/modern-baghdad.md), [monuments and street life](research/places/monuments-and-street-life.md). Also [المتحف العراقي](research/places/iraq-museum.md) and [what videos show](research/places/videos.md). Look, sizes, photos, sources and map ids of every place are there, not here.
+
+## How the order was chosen
+1. Near ساحة التحرير first, because every player starts there.
+2. Big shapes before small ones. A bridge is seen from far away, a small shop front only from ten metres.
+3. Places that share parts are built together.
+4. Only places with a good photo. Without one they wait for the owner's photos.
+5. Old Baghdad first, then modern, then statues, as the owner asked. Bridges belong to the first steps, because four of them are in the old centre.
+
+Statues come last for one more reason: on 2027-01-01 the owner said that the statues in the game look unreal. A better method is being worked on. **No new statue of a person before the owner likes the first improved one.**
+
+## Shared parts
+Built once, in the step where they are first needed.
+
+| Part | First used for | Used again for |
+|---|---|---|
+| Bridge pieces: pier, arch, steel edge, railing, lamp | جسر الجمهورية | الأحرار, الشهداء, الأئمة, السنك, باب المعظم |
+| Steel cage (trusses) | جسر الصرافية | only there |
+| Cone of niches | قبر الست زبيدة | السهروردي |
+| Old Baghdadi minaret and dome | الوزير, الآصفية | about ten old mosques, and later the unnamed ones |
+| Round tower, one outline turned around its middle | برج الزوراء | برج جزيرة بغداد, برج جامعة بغداد |
+| Tower walls with balconies or sun blades | فندق فلسطين, فندق عشتار | شارع حيفا, مدينة الطب |
+
+## Steps
+
+### 1. The city itself: heights, trees, lamps, kerbs
+No new place, but it changes every ride.
+- Correct heights that are wrong in our map data. Seen in the database: Rotana tower 14.5 m (should be about 120 m, one source), تاون سنتر 14.5 m, كايرو مول 21.3 m, عمارة عبود 13 m (about 30 m, estimate), فندق فلسطين 47 m. Look at all 31 buildings under 2 m, and at وزارة التخطيط, which is drawn as one huge block.
+- Use the 7,201 trees, 189 rows of trees and about 4,000 lamps that are in our map data and not read yet.
+- Yellow and white kerbs on main streets, and the green middle strip with palms.
+
+### 2. Bridges of the old centre
+جسر الجمهورية (the yellow steel arches), then الأحرار, الشهداء and الأئمة.
+
+### 3. جسر الصرافية
+Alone, because it is large and the strongest ride of all: you drive inside the steel. Only the old bridge, not the twin that is still being built.
+
+### 4. The two cones and the old gate
+قبر الست زبيدة, الشيخ عمر السهروردي, الباب الوسطاني. Our map draws the first one about 1.5 times too wide.
+
+### 5. Old centre
+الوزير and الآصفية at جسر الشهداء, جامع السراي, الأحمدية, المرادية, الأزبك, مقهى الزهاوي, عمارة عبود, عمارة مرجان (after a photo).
+
+### 6. From الخلاني to الفردوس
+كنيسة كريكور المنور للأرمن, كنيسة اللاتين, اتحاد الصناعات, نصب الشناشيل, ساحة الفردوس with عشتار, فلسطين and جامع 17 رمضان, المسرح الوطني.
+
+### 7. الحضرة القادرية
+Alone. Large, very holy, and the owner should check it closely.
+
+### 8. Karkh
+المحطة العالمية, المتحف العراقي with its gate, towers of شارع حيفا, برج الزوراء and the wheel, الجندي المجهول and سيوف القادسية. The last two have ready 3D parts in the map data.
+
+### 9. Modern Baghdad
+قوس جامعة بغداد and its tower, برج البنك المركزي, بغداد مول with the Rotana tower, then بابلون, مول المنصور, تاون سنتر and شارع 14 رمضان, and كايرو مول near حي القاهرة.
+
+### 10. الأعظمية and the river
+المقبرة الملكية, the bridge with one tower and cables, جسر باب المعظم, السنك, أبو نواس with مسكوف fires, بلم boats and gulls.
+
+### 11. Statues and monuments
+After the new method is approved. First جدارية فائق حسن, نصب بغداد and تمثال الأم. Then الملك فيصل الأول, عبد الكريم قاسم (after photos), أبو جعفر المنصور, عنترة. Then those that wait for photos: الفانوس السحري, البساط السحري, أشعار بغداد, الفارابي.
+
+### Later
+- Unnamed mosques with a typical minaret: after step 5, when the kit has proved itself.
+- Phase 9, evening: lights of جسر الصرافية with their mirror in دجلة, المولد in الأعظمية, feast lights.
+- Everything with priority B or C that is not named above stays in the reports.
+
+## Where this fits in the phases
+Steps 1 to 6 are mostly in the east (Phase 8a), steps 8 and 9 mostly in the west (Phase 8b). Recommended: do steps 1 to 3 before Phase 6b, People, because people look better in a city that already looks right. Then decide again.
+
+## Every step ends with
+- each place next to its photo, from the street and from above, on desktop and phone size
+- a ride past or over it (`npm run test:roads`), because a bridge with new piers can block a road
+- frame rate, draw calls and download size
+- a place card with facts from two sources and the creator's name, read by the owner
+
+## Be careful
+- **Draw calls** (how often the graphics card gets a separate order) already reach 478 of 500 for moments. New places must share materials. جسر الصرافية has thousands of thin bars, so it needs one bar repeated many times in a single order.
+- **Facts:** many B and C places rest on Wikipedia or on text from search results. They need a second source before they go on a card.
+- **Heights:** many are estimates from photos. The reports say which.
+- **Out of date:** our map still shows نصب المسيرة and نصب الأسير (removed in 2005), and حمورابي at its old place.
+- **Copyright:** modern buildings by Zaha Hadid and رفعة الجادرجي are protected, like the monuments. Malls: plain letters, no logos.
+
+## Decided by the owner
+In `PROGRESS.md`, "New places, decided on 2027-01-01".
+
+## Still open for the owner
+| Question | Recommended |
+|---|---|
+| What do people call the bridge with one tower and cables near الأعظمية? | owner decides |
+| جسر الأئمة without cables? | yes |
+| المقبرة الملكية as a quiet landmark, outside only? | yes |
+| Grave of Gertrude Bell, قصر شعشوع, closed cinemas | leave out |
+| المطعم التركي near the start: a plain clean building without a card? | yes |
+| Real mall names in plain letters, without logos? | yes |
+| شارع 14 رمضان with the old white arches, until there is a photo of the new ones? | yes |
+| The new road on piers in front of أبو نواس | leave out for now |
+| Protected modern buildings: same risk accepted as for monuments? | yes, while the game is free |
+
+## Photos that only the owner can get
+Most useful first: عمارة مرجان in ساحة التحرير, ساحة الخلاني today, قبر الست زبيدة today, a lane with شناشيل houses, عبد الكريم قاسم on شارع الرشيد, المطعم التركي today, a لبلبي cart, a street name sign, الفانوس السحري, الجسر ذو الطابقين from the side, فندق بابل, مول العراق.

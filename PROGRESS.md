@@ -19,6 +19,14 @@
 - The map must look like the real city from above, clear and without technical details, sources or statistics.
 - The motorway bridge at 33.2379, 44.3752 is called جسر الوليد (`data/reference/local-names.json`).
 - Streets show the name that people say. The owner decides in `data/reference/spoken-names.json`.
+- **New places, decided on 2027-01-01. Planned only: building starts when the owner says so.** The plan is in `docs/places-plan.md`, the research in `docs/research/places/`.
+  - Build سيوف القادسية and the statue of عبد الكريم قاسم. This is the owner's exception to the rule about politicians in `CLAUDE.md`, for these two monuments only.
+  - Build الجندي المجهول of 1982 as a quiet landmark without military details. The one of 1959 is only a short memory on the place card.
+  - Build the statue of الملك فيصل الأول.
+  - قبر الست زبيدة: cone in sand colour, and both names on the card (الست زبيدة and زمرد خاتون).
+  - Other mosques may get a typical Baghdadi minaret, without a name or a card.
+  - كنيس مئير طويق and مرقد الحاخام إسحاق are shown as buildings without a name.
+  - جامع الرحمن waits for later.
 - Shop names are invented. Street names are real. Famous places have their real name, such as مقهى الشابندر.
 - Some houses in البتاوين have a shanasheel. The game keeps the official name السعدون there.
 - The game calls the Tahrir area الباب الشرقي, not حي الكيلاني.
