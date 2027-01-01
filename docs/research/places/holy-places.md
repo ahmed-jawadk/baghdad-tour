@@ -46,7 +46,7 @@ Marks: **[2]** two sources that seem independent, **[1]** one source, **[map]** 
 | 23 | جامع الخفافين | سوق الخفافين (-1668, 1115) | B | Small after the kit | Yes | Date disagrees |
 | 24 | جامع العاقولي | العاقولية (-1622, 1639) | B | Small after the kit | Yes | Narrow alley |
 | 25 | جامع براثا | العطيفية (-4409, 2615) | B | Medium | Yes, 2015 | Attack of 2006 |
-| 26 | الشيخ معروف الكرخي | الشيخ معروف, place unknown | B | Medium | **No** | No outline, no photo |
+| 26 | الشيخ معروف الكرخي | الشيخ معروف, about (-3212, 661) | **A** | Large, a shape of its own | No, press only | No outline, two heights unverified |
 | 27 | الجنيد and السري السقطي | الكرخ (-4061, 891) | C | Small | **No** | Look unknown |
 | 28 | بهلول | الكرخ (-4189, 934) | C | Small | **No** | Look unknown |
 | 29 | النبي يوشع | الكرخ (-4127, 951) | C | Small | Old only, not opened | Look unknown |
@@ -214,10 +214,15 @@ They stand left and right of the road when you come from الكرخ over جسر 
 
 **25. جامع براثا.** Way 86180544, 51 x 109 m. [photo, 2015] Two equal minarets in a chessboard of beige and grey stone with green caps. Rebuilt in the 1950s [2].
 
-**26. الشيخ معروف الكرخي.** Rebuilt in a modern form in 2001 with a new minaret ([Wikipedia][en-maruf]). No outline, no open photo. **Needs photos from the owner.**
+**26. الشيخ معروف الكرخي.** Rebuilt in a modern form in 2001 with a new minaret ([Wikipedia][en-maruf]). No outline, no open photo. **Solved by two links from the owner, see the end of this entry.**
   - The owner added it to step 5 of the plan on 2027-01-01. We searched again that day. Wikimedia's picture search was out of order, and the articles on [the cemetery][en-maruf] and on [معروف الكرخي](https://ar.wikipedia.org/wiki/معروف_الكرخي) have no picture of the mosque. [One photo](https://commons.wikimedia.org/wiki/File:Karkh_Cemetery.jpg) (Yusuf Asar Yathar, CC BY 4.0, 2019) shows the graves there: pale brick blocks with flat lids and carved headstones.
   - Only in Wikipedia so far: built around his grave in 1215 to 1216, rebuilt in 2001 in a modern style, twice as large, with a new minaret. **Unverified**, it needs a second source before it goes on a card.
-  - The map has no name on the building. Large shapes that a computer found near the cemetery: 1,135 m² at (-3420, 673) and 554 m² at (-3238, 523), in metres from ساحة التحرير. Which one it is, is open.
+  - The map has no name on the building. Large shapes that a computer found near the cemetery: 1,135 m² at (-3420, 673) and 554 m² at (-3238, 523), in metres from ساحة التحرير. None of them is the mosque, see below.
+  - **The links of the owner, opened on 2027-01-01:** [Travel Tale](https://traveltale.app/ar/iraq/baghdad/sheikh-marouf-al-karkhi-mosque) (text, one point on the map and four photos) and the cover of a [video from the air by f_abas6](https://www.instagram.com/reel/C7blt2qNGas/) (26 May 2024). Neither names a licence, so both were only looked at. The video itself was not watched, because only its cover opens without an account.
+  - **Look [photo]:** from above a large eye. Two curved wings with blue and turquoise tiles lie left and right of a smooth white roof, with a dark tiled edge between them. In the middle a blue dome with orange medallions. The front is a tall pointed gable of pale stone with dark red edges, and in it a pointed arch with a white field of writing above the door. Behind the dome a thick eight-sided minaret of pale stone, whose gallery leans outwards in steps. At the back a small square building with a ribbed turquoise dome. A straight raised driveway with white railings and many dark lanterns leads to the door. Graves on all sides, very close to each other.
+  - **Writing:** it is on the gable, the dome and the minaret. We show a pattern or plain fields instead, as everywhere.
+  - **Place [est]:** the map draws the driveway without a name (way 919085964, from (-3159, 754) to (-3199, 683)). It points at قبر الست زبيدة, and on the cover of the video its cone stands exactly behind the mosque. So the gable is at the end of this road, the middle of the mosque about (-3212, 661), and a small shape at (-3225, 635) fits the building at the back. That makes the whole about 45 to 50 m long. The point of Travel Tale is 50 m north of that, on the graves beside the driveway.
+  - **Facts, only in Travel Tale so far, unverified:** the old minaret, about 15 m high and dated 612 AH, stands *inside* the new building, which was built around it. The new one is 43 m high, which looks like too much on its own photos. **Two sources:** he died in 200 AH / 815, and the mosque was rebuilt around 2000.
 
 ## Priority C and left out
 

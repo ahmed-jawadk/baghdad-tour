@@ -28,7 +28,7 @@
   - Other mosques may get a typical Baghdadi minaret, without a name or a card.
   - كنيس مئير طويق and مرقد الحاخام إسحاق are shown as buildings without a name.
   - جامع الرحمن waits for later.
-  - الشيخ معروف الكرخي is added to step 5 of the plan. It waits for a photo from the owner and for its place on the map.
+  - الشيخ معروف الكرخي is added to step 5 of the plan. The owner sent two links with photos on the same day. Its place follows from them and from the driveway on the map.
   - Universities: the player may ride into جامعة بغداد, but only in a fixed area. The gate of النهرين is the one in the photo of 2016, at جسر الجادرية. The gear clock of التكنولوجية is on its back gate, on سريع محمد القاسم.
   - The street along التكنولوجية is called شارع الصناعة in the game, not شارع التضامن.
 - Shop names are invented. Street names are real. Famous places have their real name, such as مقهى الشابندر.
