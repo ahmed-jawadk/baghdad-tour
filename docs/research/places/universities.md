@@ -39,9 +39,9 @@ Size of work: small = under half a day, medium = half a day to two days, large =
 | U3 | مسجد المصطفى, the dome of Gropius | -2769, -5571 | **A** | small | only far away | State today not certain |
 | U4 | Palm avenue and water channel | from the arch to the tower | **A** | small | yes, 1960s | Needs the tree rows of step 1 |
 | U5 | Library and teaching blocks, as a wall style | جامعة بغداد and النهرين | **B** | medium | yes | Large area, few players ride there |
-| U6 | بوابة جامعة النهرين | about -3040, -5085 | **A** | small | yes, 2016 | Exact gate: please confirm |
+| U6 | بوابة جامعة النهرين | about -3040, -5085 | **A** | small | yes, 2016 | Place and look confirmed by the owner |
 | U7 | رئاسة جامعة النهرين and the flag garden | -2578, -5392 | **B** | small | no, look only | Seen only from inside |
-| U8 | بوابة الجامعة التكنولوجية with the gear clock | about 3586, -1566 | **A**, waits for one photo | medium | no, look only | Front side not seen, renewed since 2021 or not? |
+| U8 | بوابة الجامعة التكنولوجية with the gear clock | about 3586, -1566 | **A**, waits for one photo | medium | no, look only | Place confirmed by the owner. Front side not seen |
 | U9 | الجامعة التكنولوجية: coloured buildings, fence | 3576, -1767 | **B** | medium | yes, 2014 and 2016 | Which building is the red one? |
 | U10 | شارع الصناعة and شارع المكتبات | 3500, -1970 | **A**, as a street | small | no | Shop names must be invented |
 | U11 | بوابة الجامعة المستنصرية | about -600, 4250 | **A** | small | yes, June 2026 | Which side of the site? |
@@ -71,7 +71,7 @@ Asked on 2027-01-01, from a copy of the working database.
 - **Gates and fences are not read.** The player can ride into every campus today, and nothing shows where it begins.
 - Roads count as closed only with "private" or "no". The roads of جامعة بغداد say **"permit"**, so they are open.
 - **Only whole buildings are read, not building parts.** That is why three well drawn things are nearly invisible: the tower (0.01 m), the mosque (0.01 m), and the arch (six pieces of 0 m, buildings 15924 to 15929). **Checked in the code:** 0 counts as "unknown" in `data-pipeline/steps/tiles.ts`, so the game gives these six pieces an invented height. Not yet looked at in the game.
-- **شارع الصناعة is called شارع التضامن** in our map (ways 4240174 and 4240175). People say الصناعة: [University of Technology][uotw], [study 2025][iieta]. The line is already in `data/reference/spoken-names.json` and waits for the owner's yes.
+- **شارع الصناعة is called شارع التضامن** in our map (ways 4240174 and 4240175). People say الصناعة: [University of Technology][uotw], [study 2025][iieta]. The owner said yes on 2027-01-01, and the game uses the name شارع الصناعة now.
 
 ## 1. جامعة بغداد
 
@@ -163,7 +163,7 @@ Asked on 2027-01-01, from a copy of the working database.
 
 ### U6. The gate
 
-- **Where:** most likely at x -3040, y -5085 (gate points 11478775558 and 9137298116). You come from شارع أبو نؤاس and الكرادة داخل and pass **under جسر الجادرية**, and then the gate is straight ahead. The photo is taken from under a bridge, which fits. **Please confirm.**
+- **Where (confirmed by the owner on 2027-01-01, and it still looks like the photo):** x -3040, y -5085 (gate points 11478775558 and 9137298116). You come from شارع أبو نؤاس and الكرادة داخل and pass **under جسر الجادرية**, and then the gate is straight ahead. The photo is taken from under a bridge, which fits.
 - **Look [photo, May 2016]:** a wide black sign board with a golden frame on three black columns with golden lines. Under it **two round barrel arches** of cream steel ribs with **red tiled roofs**, one for each direction. On both sides half arches over the walkway.
 - **Writing:** golden, in the middle «جامعة النهرين», above it the ministry, below "AL-NAHRAIN UNIVERSITY", at the left the round logo. I recommend only the name.
 - **Beside it:** a small guard house of cream stone blocks with an orange-red pyramid roof. Yellow brick wall, then dark brown iron bars between stone posts. Grass strip, kerb in yellow and white, high eucalyptus trees behind.
@@ -204,11 +204,11 @@ Asked on 2027-01-01, from a copy of the working database.
 - It has **seven entrances, two of them main gates:** one on شارع الصناعة, one on the north side to سريع محمد القاسم ([study 2025][iieta], map in figure 15).
 - **State today:** open. In April 2025 it was 50 years old. The entrances of the presidency were renewed, and the fence on شارع الصناعة got new covering and lights along its whole length (search text, its [construction department][uotcp], about 2025).
 
-### U8. The main gate with the gear clock
+### U8. The back gate with the gear clock
 
 - **Look [photo, March 2021, from the roof behind it]:** a tall **round arch in pale yellow stone strips**, standing on a gate building with a flat roof. In the opening hangs a **white disc of about 2.5 m with red teeth, a gear**, with a digital clock, date and temperature. Lower stone wings with windows left and right.
 - **It matches the logo** of the university: two columns that end in an open arch, with a gear between them, over a low dome and a black base. The [university explains it][uotlogo]: the arch is open to the sky, the gear stands for engineering.
-- **Which gate?** In the photo you look over open ground to street lamps far away. That fits the **north gate** at x 3586, y -1566 (point 11508327678), beside شارع 70 and سريع محمد القاسم. On شارع الصناعة shops would stand opposite. **This is my conclusion. Please confirm.**
+- **Which gate?** In the photo you look over open ground to street lamps far away. That fits the **north gate** at x 3586, y -1566 (point 11508327678), beside شارع 70 and سريع محمد القاسم. On شارع الصناعة shops would stand opposite. **Confirmed by the owner on 2027-01-01:** it is the back gate, on the motorway. The university itself calls it a main gate.
 - **Today:** in March 2021 the president ordered a quick renewal of the gate ([university, archived][uotgate]). I found no photo after that.
 - **Size [estimate]:** arch 5 m wide, top at 13 to 15 m. Weak, because people are the only measure.
 - **Card:** «بدأت معهداً سنة 1960، وصارت الجامعة التكنولوجية سنة 1975.» / "It began as an institute in 1960 and became the University of Technology in 1975." **Confirmed.**
@@ -323,8 +323,7 @@ Unlike the other two, this campus is **dense, colourful and close to the street*
 
 ## What I could not confirm
 
-- **Gate of الجامعة التكنولوجية:** view from the street, its place, its look since 2021.
-- **Gate of النهرين:** the exact place, and if it still looks like in 2016.
+- **Gate of الجامعة التكنولوجية:** view from the street, its look since 2021.
 - **Gate of المستنصرية:** on which street it is.
 - **Exact height of the arch:** 24.4 m in texts, 18.8 m in the map.
 - **Mosque:** year 1985, state today, water around it.
@@ -338,6 +337,8 @@ Unlike the other two, this campus is **dense, colourful and close to the street*
 None can be downloaded under an open licence. By title only: [شارع الصناعة للحاسبات, short](https://www.youtube.com/watch?v=lejzYuWcr4c).
 
 ## Questions for the owner
+
+**Answered on 2027-01-01:** 1 yes, but only in a fixed area. 2 the back gate, on the motorway. 3 yes, it is the same. 5 yes. **Still open:** 4, 6 and 7.
 
 1. **May the player ride into جامعة بغداد?** In reality the gate is guarded. I recommend: **yes** for the avenue and the ring road, at any time, without guards, because it is the most beautiful quiet ride in الجادرية. For النهرين, التكنولوجية and المستنصرية: outside only, with a closed gate.
 2. **Which gate of الجامعة التكنولوجية has the gear clock,** and is it still there?

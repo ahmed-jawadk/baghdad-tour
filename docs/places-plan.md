@@ -59,10 +59,10 @@ Alone. Large, very holy, and the owner should check it closely.
 المحطة العالمية, المتحف العراقي with its gate, towers of شارع حيفا, برج الزوراء and the wheel, الجندي المجهول and سيوف القادسية. The last two have ready 3D parts in the map data.
 
 ### 9. Modern Baghdad
-First the entrance of جامعة بغداد as one piece: the arch that you ride through, its two pools, the palm avenue, the tower and مسجد المصطفى. Then the gate of جامعة النهرين, about 900 m away. Then برج البنك المركزي, بغداد مول with the Rotana tower, then بابلون, مول المنصور, تاون سنتر and شارع 14 رمضان, and كايرو مول near حي القاهرة.
+First the entrance of جامعة بغداد as one piece: the arch that you ride through, its two pools, the palm avenue, the tower and مسجد المصطفى. The player rides only in a fixed area: through the arch, along the palm avenue and around the ring road شارع الحرم. Side roads out of it are closed in a way that looks natural, such as a gate or a hedge. Then the gate of جامعة النهرين at جسر الجادرية, about 900 m away, black and gold as in the photo and closed. Then برج البنك المركزي, بغداد مول with the Rotana tower, then بابلون, مول المنصور, تاون سنتر and شارع 14 رمضان, and كايرو مول near حي القاهرة.
 
 ### 9b. Student streets
-شارع الصناعة with its computer shops, شارع المكتبات, and the coloured buildings of الجامعة التكنولوجية between them. Its main gate with the clock in the shape of a gear comes after a photo from the street.
+شارع الصناعة with its computer shops, شارع المكتبات, and the coloured buildings of الجامعة التكنولوجية between them. The gate with the clock in the shape of a gear is the back gate, on the motorway سريع محمد القاسم. It comes after a photo from the street.
 
 ### 10. الأعظمية and the river
 الجامعة المستنصرية first, on the way from the centre: only its blue gate. Then المقبرة الملكية, the bridge with one tower and cables, جسر باب المعظم, السنك, أبو نواس with مسكوف fires, بلم boats and gulls.
@@ -106,12 +106,8 @@ In `PROGRESS.md`, "New places, decided on 2027-01-01".
 | شارع 14 رمضان with the old white arches, until there is a photo of the new ones? | yes |
 | The new road on piers in front of أبو نواس | leave out for now |
 | Protected modern buildings: same risk accepted as for monuments? | yes, while the game is free |
-| May the player ride into جامعة بغداد? Its real gate is guarded. | yes, the palm avenue and the ring road. The other universities only from outside |
-| Is the gate of النهرين the one at جسر الجادرية, and is it still black and gold? | owner decides |
-| Which gate of التكنولوجية has the gear clock, and is it still there? | owner decides |
 | On which street is the blue gate of المستنصرية? | owner decides |
-| شارع الصناعة as the name instead of شارع التضامن? It waits in `data/reference/spoken-names.json`. | yes |
 | The former name of جامعة النهرين | leave out |
 
 ## Photos that only the owner can get
-Most useful first: the main gate of الجامعة التكنولوجية from the street, عمارة مرجان in ساحة التحرير, ساحة الخلاني today, قبر الست زبيدة today, a lane with شناشيل houses, عبد الكريم قاسم on شارع الرشيد, المطعم التركي today, a لبلبي cart, a street name sign, الفانوس السحري, الجسر ذو الطابقين from the side, فندق بابل, مول العراق, شارع الصناعة by day, the gate of النهرين today, مسجد المصطفى today.
+Most useful first: the back gate of الجامعة التكنولوجية with the gear clock, seen from سريع محمد القاسم, عمارة مرجان in ساحة التحرير, ساحة الخلاني today, قبر الست زبيدة today, a lane with شناشيل houses, عبد الكريم قاسم on شارع الرشيد, المطعم التركي today, a لبلبي cart, a street name sign, الفانوس السحري, الجسر ذو الطابقين from the side, فندق بابل, مول العراق, شارع الصناعة by day, the gate of النهرين today, مسجد المصطفى today.

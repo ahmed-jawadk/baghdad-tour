@@ -1,6 +1,6 @@
 {
   "about": "Second names of streets in OpenStreetMap. use: true shows the second name instead of the official one. The owner decides, because a second name is not always the one that people say. Streets that only have a number show their second name without asking, except the names under never.",
-  "sources": "The ones in use are also in the 2025 report of Amanat Baghdad (كرادة خارج, شارع المطار, شارع الصليخ, شارع الكفاح, شارع الضغط, الجسر المعلق, قناة الجيش), are short forms of a motorway name, or were confirmed by the owner on 2026-12-26.",
+  "sources": "The ones in use are also in the 2025 report of Amanat Baghdad (كرادة خارج, شارع المطار, شارع الصليخ, شارع الكفاح, شارع الضغط, الجسر المعلق, قناة الجيش), are short forms of a motorway name, or were confirmed by the owner on 2026-12-26, or on 2027-01-01 (شارع الصناعة).",
   "never": ["شارع مشويات كباب حازم", "شارع الارامل", "دربونة الكلبة"],
   "names": [
     { "official": "جسر 14 تموز", "spoken": "الجسر المعلق", "use": true },
@@ -117,7 +117,7 @@
     { "official": "شارع الامام الاعظم ابو حنيفة النعمان", "spoken": "شارع الكسرة", "use": false },
     { "official": "شارع البشرى", "spoken": "شارع الارامل", "use": false },
     { "official": "شارع التضامن", "spoken": "ساحة الجامعة التكنلوجية", "use": false },
-    { "official": "شارع التضامن", "spoken": "شارع الصناعة", "use": false },
+    { "official": "شارع التضامن", "spoken": "شارع الصناعة", "use": true },
     { "official": "شارع التعاون العربي", "spoken": "شارع التجاري", "use": false },
     { "official": "شارع الثورة", "spoken": "شارع النهضة", "use": false },
     { "official": "شارع الجرير", "spoken": "شارع المثنى بن حارثة الشيباني", "use": false },
