@@ -9,6 +9,7 @@ import type { ModelBuilder, Solid, Statues } from './model.ts'
 import { buildAbbasidPalace } from './models/abbasid-palace.ts'
 import { buildAbuHanifa, buildAdhamiyaClock } from './models/abu-hanifa.ts'
 import { buildBaghdadTower } from './models/baghdad-tower.ts'
+import { buildBabWastani } from './models/bab-wastani.ts'
 import { buildFreedom } from './models/freedom.ts'
 import { buildHaydarKhana } from './models/haydar-khana.ts'
 import { buildJumhuriyaArch } from './models/jumhuriya-arch.ts'
@@ -32,7 +33,9 @@ import { buildSarafiyaBridge } from './models/sarafiya-bridge.ts'
 import { buildShabandar } from './models/shabandar.ts'
 import { buildShaheed } from './models/shaheed.ts'
 import { buildShahrazad } from './models/shahrazad.ts'
+import { buildSuhrawardi } from './models/suhrawardi.ts'
 import { buildSuspensionBridge } from './models/suspension-bridge.ts'
+import { buildZubayda } from './models/zubayda.ts'
 
 /** Every place in data/reference/landmarks.json has its model here. */
 export const MODELS: Readonly<Record<string, ModelBuilder>> = {
@@ -63,6 +66,9 @@ export const MODELS: Readonly<Record<string, ModelBuilder>> = {
   'shuhada-bridge': buildShuhadaBridge,
   'aimma-bridge': buildAimmaBridge,
   'sarafiya-bridge': buildSarafiyaBridge,
+  zubayda: buildZubayda,
+  suhrawardi: buildSuhrawardi,
+  'bab-wastani': buildBabWastani,
 }
 
 /** One famous place, ready for the graphics card. */

@@ -106,13 +106,17 @@ export class Facade {
     outlines.forEach((shape, i) => this.edge(shape, back, front, stuff, i > 0))
   }
 
-  /** A box on the wall. `along` is its middle, `up` its lower edge and `out` its back. */
+  /**
+   * A box on the wall. `along` is its middle, `up` its lower edge and `out` its back. `free` is for a box that stands
+   * alone, so that people can see its back too.
+   */
   box(
     along: number,
     up: number,
     out: number,
     [wide, deep, high]: readonly [number, number, number],
     stuff: Stuff,
+    free = false,
   ): void {
     const corner = (p: number, q: number, h: number): Local =>
       this.place(along + (p * wide) / 2, up + h * high, out + q * deep)
@@ -123,6 +127,7 @@ export class Facade {
       [corner(-1, 1, 1), corner(1, 1, 1), corner(1, 0, 1), corner(-1, 0, 1)],
       [corner(-1, 0, 0), corner(1, 0, 0), corner(1, 1, 0), corner(-1, 1, 0)],
     ]
+    if (free) faces.push([corner(1, 0, 0), corner(-1, 0, 0), corner(-1, 0, 1), corner(1, 0, 1)])
     faces.forEach((face) => this.shaper.face(face, stuff))
   }
 

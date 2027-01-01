@@ -226,4 +226,25 @@ export const LANDMARK_TEXTS: Readonly<Record<string, LandmarkText>> = {
       en: 'An iron bridge that people call the Train Bridge, because trains once crossed it. It reopened in May 2008.',
     },
   },
+  zubayda: {
+    name: { ar: 'قبر الست زبيدة', en: 'Tomb of Sitt Zubaida' },
+    about: {
+      ar: 'يسمّيه الناس قبر الست زبيدة، ويرجّح المؤرخون أنه قبر زمرد خاتون، والدة الخليفة الناصر لدين الله.',
+      en: 'People call it the tomb of Sitt Zubaida. Most historians say it is the tomb of Zumurrud Khatun, mother of Caliph al-Nasir.',
+    },
+  },
+  suhrawardi: {
+    name: { ar: 'مرقد الشيخ عمر السهروردي', en: 'Shrine of Sheikh Umar al-Suhrawardi' },
+    about: {
+      ar: 'مرقد الشيخ عمر السهروردي، المتوفى سنة 632 هـ / 1234 م، تحت قبة مخروطية من الطابوق.',
+      en: 'Resting place of Sheikh Umar al-Suhrawardi, who died in 1234, below a cone of brick.',
+    },
+  },
+  'bab-wastani': {
+    name: { ar: 'الباب الوسطاني', en: 'Bab al-Wastani' },
+    about: {
+      ar: 'آخر باب بقي من أبواب سور بغداد الشرقية. كان اسمه باب الظفرية.',
+      en: 'The last standing gate in the old wall of eastern Baghdad. It was once called Bab al-Zafariya.',
+    },
+  },
 }

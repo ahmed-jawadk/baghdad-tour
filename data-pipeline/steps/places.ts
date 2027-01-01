@@ -16,6 +16,8 @@ interface PlaceInput {
   readonly hood?: string
   /** What you look at, in degrees clockwise from north. Such a place may lie on a named street without a junction. */
   readonly heading?: number
+  /** See StartingPlace. Its road may also be one without a name. */
+  readonly exact?: boolean
   readonly default?: boolean
 }
 
@@ -104,9 +106,10 @@ export async function readStartingPlaces(db: Database): Promise<StartingPlace[]>
   )
   const spots = [...connected].flatMap((id) => {
     const node = graph.get(id)
-    return node && node.canStart && node.named ? [node] : []
+    return node && node.canStart ? [node] : []
   })
-  const junctions = spots.filter((node) => node.next.size >= 3)
+  const named = spots.filter((node) => node.named)
+  const junctions = named.filter((node) => node.next.size >= 3)
 
   const input = JSON.parse(readFileSync(FILES.startingPlaces, 'utf8')) as { places: PlaceInput[] }
   const result: StartingPlace[] = []
@@ -123,9 +126,8 @@ export async function readStartingPlaces(db: Database): Promise<StartingPlace[]>
     const distance = (n: { x: number; y: number }): number => Math.hypot(n.x - x, n.y - y)
     const score = (n: (typeof spots)[number]): number =>
       distance(n) + (n.main ? 0 : SIDE_STREET_PENALTY)
-    const best = (place.heading === undefined ? junctions : spots).reduce((a, b) =>
-      score(b) < score(a) ? b : a,
-    )
+    const choices = place.exact ? spots : place.heading === undefined ? junctions : named
+    const best = choices.reduce((a, b) => (score(b) < score(a) ? b : a))
     // Face the neighbour that is furthest away: usually the longest clear view.
     const ahead = [...best.next]
       .flatMap((id) => graph.get(id) ?? [])
@@ -148,6 +150,7 @@ export async function readStartingPlaces(db: Database): Promise<StartingPlace[]>
         place.heading ??
         Math.round((Math.atan2(ahead.x - best.x, ahead.y - best.y) * 180) / Math.PI + 360) % 360,
       municipality: home?.municipality ?? '',
+      ...(place.exact && { exact: true }),
     })
   }
   return result

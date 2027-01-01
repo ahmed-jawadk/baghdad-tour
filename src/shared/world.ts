@@ -74,6 +74,8 @@ export interface StartingPlace extends PlaceName {
   /** Direction to face, in degrees clockwise from north. */
   readonly heading: number
   readonly municipality: string
+  /** The ride begins right here, even on a small road where no other ride begins. Only from there you see the place. */
+  readonly exact?: true
 }
 
 /** A real traffic light, for the traffic that comes from one direction. */

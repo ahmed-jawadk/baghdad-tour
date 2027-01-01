@@ -99,6 +99,8 @@ const PREPARE = 420
 const LANDING_VIEW = { distance: 95, pitch: 0.55 } as const
 /** The sun's shadows are sharpest this far in front of the motorcycle, and as detailed as from this distance. */
 const RIDE_SHADOWS = { ahead: 16, distance: 45 } as const
+/** Metres around an exact starting place where a ride still begins on its own road. */
+const EXACT_START = 5
 /** Leaving the motorcycle, the camera rises to this height above it. */
 const TAKE_OFF = { distance: 210, pitch: 0.6 } as const
 
@@ -498,6 +500,7 @@ export class CityView {
     if (waiting) return
     const spot =
       (chosen?.exact ? chosen : chosen && terrain.streetAt(chosen, CLICK.farError, heading)) ??
+      (this.isExactStart(x, y) ? terrain.streetAt({ x, y, up: 0 }, EXACT_START, heading) : null) ??
       terrain.nearestRoad(x, y, heading)
     this.chosen = null
     if (spot) {
@@ -512,6 +515,12 @@ export class CityView {
     const nearest = places.sort((a, b) => away(a) - away(b))[0]
     if (nearest) this.go({ ...viewOf(nearest.x, nearest.y, nearest.heading), ...LANDING_VIEW })
     else this.setMode('fly')
+  }
+
+  /** True when somebody came here from the list of places, and the ride has to begin right there. */
+  private isExactStart(x: number, y: number): boolean {
+    const places = this.index?.places ?? []
+    return places.some((p) => p.exact && Math.hypot(p.x - x, p.y - y) < EXACT_START)
   }
 
   private followRide(seconds: number): void {

@@ -16,6 +16,10 @@ interface LandmarkInput {
   /** Its courtyards are paved squares, so none of our invented trees stand there. */
   readonly pavedCourts?: boolean
   readonly at?: readonly (readonly [lon: number, lat: number])[]
+  /** The same for shapes that a computer found in pictures from space, where nobody has drawn the building yet. */
+  readonly found?: readonly (readonly [lon: number, lat: number])[]
+  /** City walls that the map draws as a line. */
+  readonly walls?: readonly number[]
   readonly hangs?: HangingInput
   /** Metres around its middle without trees, where photos show an open square. */
   readonly open?: number
@@ -50,6 +54,9 @@ const RIVER = 200_000
 /** Metres beside the road of a bridge that belong to its model: footpaths and lamps. */
 const BESIDE_ROAD = 3.5
 
+/** Metres on both sides of the middle of a city wall where no tree of ours may stand. */
+const BESIDE_WALL = 3
+
 const CENTIMETRES = 100
 const round = (metres: number): number => Math.round(metres * CENTIMETRES) / CENTIMETRES
 
@@ -73,30 +80,36 @@ export async function readLandmarks(
     if (hangs) spanning.set(id, await hangingPart(db, id, hangs))
   for (const [id, { points, half }] of bridges)
     spanning.set(id, outlineOfDeck(points, half, BESIDE_ROAD).map(round))
-  const shapes = landmarks.flatMap(({ id, buildings = [], ways = [], points = [], at = [] }) => [
-    ...buildings.map((name, order) => ({
-      ...{ id, order, what: name },
-      from: `SELECT g FROM buildings WHERE source = 'traced' AND ar = ${quote(name)} ORDER BY ST_Area(g) DESC LIMIT 1`,
-    })),
-    ...ways.map((way, order) => ({
-      ...{ id, order, what: `way ${way}` },
-      from: `SELECT ST_MakePolygon(g) AS g FROM ways WHERE id = ${way}`,
-    })),
-    ...at.map(([lon, lat], order) => ({
-      ...{ id, order: 100 + order, what: `the building at ${lat}, ${lon}` },
-      from: `SELECT g FROM buildings WHERE source = 'traced' AND ST_Contains(g, to_world(ST_Point(${lon}, ${lat})))`,
-    })),
-    ...points.map((point, order) => ({
-      ...{ id, order, what: `node ${point}` },
-      from: `SELECT g FROM points WHERE id = ${point}`,
-    })),
-    ...[spanning.get(id) ?? []]
-      .filter(({ length }) => length > 0)
-      .map((ring) => ({
-        ...{ id, order: 0, what: 'the part above the river' },
-        from: `SELECT ST_GeomFromText('${polygonText(ring)}') AS g`,
+  const shapes = landmarks.flatMap(
+    ({ id, buildings = [], ways = [], points = [], at = [], found = [] }) => [
+      ...buildings.map((name, order) => ({
+        ...{ id, order, what: name },
+        from: `SELECT g FROM buildings WHERE source = 'traced' AND ar = ${quote(name)} ORDER BY ST_Area(g) DESC LIMIT 1`,
       })),
-  ])
+      ...ways.map((way, order) => ({
+        ...{ id, order, what: `way ${way}` },
+        from: `SELECT ST_MakePolygon(g) AS g FROM ways WHERE id = ${way}`,
+      })),
+      ...at.map(([lon, lat], order) => ({
+        ...{ id, order: 100 + order, what: `the building at ${lat}, ${lon}` },
+        from: `SELECT g FROM buildings WHERE source = 'traced' AND ST_Contains(g, to_world(ST_Point(${lon}, ${lat})))`,
+      })),
+      ...found.map(([lon, lat], order) => ({
+        ...{ id, order: 200 + order, what: `the shape at ${lat}, ${lon}` },
+        from: `SELECT g FROM buildings WHERE source = 'detected' AND ST_Contains(g, to_world(ST_Point(${lon}, ${lat}))) LIMIT 1`,
+      })),
+      ...points.map((point, order) => ({
+        ...{ id, order, what: `node ${point}` },
+        from: `SELECT g FROM points WHERE id = ${point}`,
+      })),
+      ...[spanning.get(id) ?? []]
+        .filter(({ length }) => length > 0)
+        .map((ring) => ({
+          ...{ id, order: 0, what: 'the part above the river' },
+          from: `SELECT ST_GeomFromText('${polygonText(ring)}') AS g`,
+        })),
+    ],
+  )
   await db.run(
     'CREATE OR REPLACE TEMP TABLE landmark_shapes (landmark VARCHAR, part INTEGER, what VARCHAR, g GEOMETRY)',
   )
@@ -139,6 +152,8 @@ export async function readLandmarks(
   const lost = shapes.filter((s) => !rows.some((r) => r.landmark === s.id && r.what === s.what))
   if (lost.length > 0)
     throw new Error(`Not on the map any more: ${lost.map((s) => `${s.id} (${s.what})`).join(', ')}`)
+  const walls = new Map<string, number[][]>()
+  for (const { id, walls: ways } of landmarks) if (ways) walls.set(id, await linesOf(db, id, ways))
   const decks = new Map<string, number>()
   for (const { id, onBridge } of landmarks)
     if (onBridge) decks.set(id, await deckBelow(db, raised, id))
@@ -147,6 +162,7 @@ export async function readLandmarks(
     const own = rows.filter((r) => r.landmark === id)
     const first = own[0]
     const deck = bridges.get(id)
+    const lines = walls.get(id)
     return {
       id,
       x: round(first?.x ?? 0),
@@ -154,6 +170,7 @@ export async function readLandmarks(
       up: round(decks.get(id) ?? 0),
       clear,
       ...(greet !== undefined && { greet }),
+      ...(lines && { walls: lines }),
       ...(deck && {
         deck: {
           ...deck,
@@ -185,9 +202,26 @@ export async function readLandmarks(
         const site = sites.find((s) => s.id === id)
         return site && open ? [{ ring: circleAround(site, open), flat: true }] : []
       }),
-      ...[...spanning.values()].map((ring) => ({ ring, flat: true })),
+      ...[
+        ...spanning.values(),
+        ...[...walls.values()].flat().map((line) => outlineOfDeck(line, 0, BESIDE_WALL)),
+      ].map((ring) => ({ ring, flat: true })),
     ],
   }
+}
+
+/** The points of ways that are lines, in world metres. */
+async function linesOf(db: Database, id: string, ways: readonly number[]): Promise<number[][]> {
+  const rows = await db.all<{ way: string; g: string }>(
+    `SELECT id::VARCHAR AS way, ST_AsGeoJSON(g) AS g FROM ways WHERE id IN (${ways.join(', ')})`,
+  )
+  return ways.map((way) => {
+    const row = rows.find((r) => r.way === String(way))
+    if (!row) throw new Error(`Not on the map any more: ${id} (way ${way})`)
+    return (JSON.parse(row.g) as { coordinates: number[][] }).coordinates.flatMap((p) =>
+      p.map(round),
+    )
+  })
 }
 
 /** A statue or a platform is no building on the map. A round shape takes its place. */

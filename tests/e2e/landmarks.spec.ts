@@ -115,6 +115,27 @@ test.describe('famous places', () => {
       await expect.poll(() => complete(page), { timeout: 15_000 }).toBe(true)
     })
 
+  for (const [place, card] of [
+    ['قبر الست زبيدة', 'زمرد خاتون'],
+    ['الشيخ عمر', 'السهروردي'],
+    ['الباب الوسطاني', 'باب الظفرية'],
+  ] as const)
+    test(`begins a ride in front of an old place: ${place}`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.goto('/?measure')
+      await arrived(page)
+      await page.getByRole('button', { name: 'افتح القائمة' }).click()
+      await page.getByRole('button', { name: place, exact: true }).click()
+      await expect(page.getByTestId('landmark')).toContainText(card, { timeout: 15_000 })
+      await expect.poll(() => complete(page), { timeout: 15_000 }).toBe(true)
+      await page.getByRole('button', { name: 'اركب الدراجة' }).click()
+      await expect(page.locator('main')).toHaveAttribute('data-mode', 'ride', { timeout: 15_000 })
+      // The street is still close enough to read about the place.
+      await expect(page.getByTestId('landmark')).toContainText(card)
+      expect(errors).toEqual([])
+    })
+
   test('speaks English too', async ({ page }) => {
     await page.goto('/?measure')
     await arrived(page)
