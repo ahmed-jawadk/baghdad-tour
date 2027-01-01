@@ -1,9 +1,9 @@
 import type { Ring } from '@/engine/city/build/lathe.ts'
-import type { Corner, MeshWriter } from '@/engine/city/build/mesh-writer.ts'
+import type { Corner, MeshWriter, Rgb } from '@/engine/city/build/mesh-writer.ts'
 import { triangulate } from '@/engine/city/build/polygon.ts'
 import { at } from '@/shared/outline.ts'
+import type { Skin } from '@/shared/statue.ts'
 import type { Coordinates } from '@/shared/tile.ts'
-import type { Skin } from '../sculpt/skin.ts'
 import type { Outline } from './outlines.ts'
 import type { Stuff } from './stuff.ts'
 
@@ -301,12 +301,29 @@ export class Shaper {
   }
 
   /** A sculpture. Its own directions are right, up and towards the viewer, who stands in front of the model. */
-  sculpture({ position, normal, index }: Skin, [right, front, up]: Local, stuff: Stuff): void {
+  sculpture(
+    { position, normal, index, hollow }: Skin,
+    [right, front, up]: Local,
+    stuff: Stuff,
+  ): void {
+    const { colour, cut } = stuff
     const placed: number[] = []
     for (let i = 0; i < position.length; i += 3) {
       const [x, y, z] = [position[i] ?? 0, position[i + 1] ?? 0, position[i + 2] ?? 0]
       const [nx, ny, nz] = [normal[i] ?? 0, normal[i + 1] ?? 0, normal[i + 2] ?? 0]
-      placed.push(this.corner([right + x, front + z, up + y], [nx, nz, ny], stuff, x, y, up + y))
+      const deep = hollow?.[i / 3] ?? 0
+      const shade = Math.min(1, Math.max(0, deep * 2.6 - 0.35))
+      const own: Stuff = {
+        ...stuff,
+        colour: cut
+          ? (colour.map((v, k) => v + ((cut[k] ?? v) - v) * shade) as unknown as Rgb)
+          : colour,
+        detail: (along, height, top) => {
+          const [a, b, c, d] = stuff.detail(along, height, top)
+          return stuff.surface === 'bronze' ? [a, b, deep, d] : [a, b, c, d]
+        },
+      }
+      placed.push(this.corner([right + x, front + z, up + y], [nx, nz, ny], own, x, y, up + y))
     }
     for (let i = 0; i < index.length; i += 3)
       this.triangle(

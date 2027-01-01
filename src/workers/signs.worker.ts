@@ -3,7 +3,7 @@ import ruqaa from '@fontsource/aref-ruqaa/files/aref-ruqaa-arabic-700-normal.wof
 import plain from '@fontsource/changa/files/changa-arabic-700-normal.woff2?url'
 import bold from '@fontsource/lalezar/files/lalezar-arabic-400-normal.woff2?url'
 import kufi from '@fontsource/reem-kufi/files/reem-kufi-arabic-700-normal.woff2?url'
-import { BADGES, SIGNS, type Sign, type SignHand } from '@/content/shop-signs.ts'
+import { BADGES, LETTERING, SIGNS, type Sign, type SignHand } from '@/content/shop-signs.ts'
 import { VEHICLE_SIGNS, type VehicleSign } from '@/content/vehicle-signs.ts'
 import {
   BADGE_COLUMNS,
@@ -90,10 +90,18 @@ async function paint(): Promise<Uint8Array<ArrayBuffer>> {
   brush.direction = 'rtl'
   // Where writing and frame meet, both must stay.
   brush.globalCompositeOperation = 'lighter'
-  SIGNS.forEach((sign, i) => {
-    const column = i % SIGN_COLUMNS
-    const row = Math.floor(i / SIGN_COLUMNS)
-    paintSign(brush, sign, column * SHEET.sign.width, row * SHEET.sign.height)
+  const { width, height } = SHEET.sign
+  const corner = (i: number): [left: number, top: number] => [
+    (i % SIGN_COLUMNS) * width,
+    Math.floor(i / SIGN_COLUMNS) * height,
+  ]
+  SIGNS.forEach((sign, i) => paintSign(brush, sign, ...corner(i)))
+  LETTERING.forEach(({ text, hand }, i) => {
+    const [left, top] = corner(SIGNS.length + i)
+    brush.fillStyle = WRITING
+    write(brush, text, hand, {
+      ...{ x: left + width / 2, y: top + height / 2, size: 74, most: width * 0.94 },
+    })
   })
   BADGES.forEach((word, i) => {
     const [column, row] = [i % BADGE_COLUMNS, Math.floor(i / BADGE_COLUMNS)]

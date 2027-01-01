@@ -2,8 +2,10 @@ import type { BoxWriter } from '@/engine/city/build/box-writer.ts'
 import type { MeshWriter } from '@/engine/city/build/mesh-writer.ts'
 import { at, reversed, turn } from '@/shared/outline.ts'
 import type { LandmarkSite } from '@/shared/landmarks.ts'
+import type { Skin } from '@/shared/statue.ts'
 import type { Coordinates } from '@/shared/tile.ts'
-import { Shaper } from './kit/shaper.ts'
+import { Shaper, type Local } from './kit/shaper.ts'
+import type { Stuff } from './kit/stuff.ts'
 
 /** Something that the motorcycle and the camera can't pass. The outline is in world metres. */
 export interface Solid {
@@ -16,6 +18,8 @@ export interface Solid {
 export interface ModelParts {
   /** Fine sculptures take time, so they are only made for somebody who stands close. */
   readonly fine: boolean
+  /** Finished statues from files, by their name. Only those that this place asks for, see statues.ts. */
+  readonly statues: Statues
   /** Visible from any distance. */
   readonly main: MeshWriter
   /** Fine parts, only drawn close to the camera. */
@@ -26,7 +30,25 @@ export interface ModelParts {
   readonly signs: BoxWriter
 }
 
+export type Statues = Readonly<Record<string, Skin>>
+
 export type ModelBuilder = (site: LandmarkSite, parts: ModelParts) => readonly Solid[]
+
+/**
+ * Puts a statue from a file in its place: the fine one for people who stand in front of it, and the simple one for
+ * everybody else.
+ */
+export function placeStatue(
+  shaper: Shaper,
+  { near, far, statues }: ModelParts,
+  name: string,
+  place: Local,
+  stuff: Stuff,
+): void {
+  const [fine, simple] = [statues[name], statues[`${name}-far`]]
+  if (fine) shaper.into(near).sculpture(fine, place, stuff)
+  if (simple) shaper.into(far).sculpture(simple, place, stuff)
+}
 
 /** The outline that a model stands on, anticlockwise, so that its walls look outwards. */
 export function outlineOf({ id, shapes }: LandmarkSite, part = 0): Coordinates {

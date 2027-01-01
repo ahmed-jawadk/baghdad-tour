@@ -35,6 +35,21 @@ test.describe('famous places', () => {
       expect(errors).toEqual([])
     })
 
+  test('keeps a place, and the ride there, when the file of its statue is lost', async ({
+    page,
+  }) => {
+    const errors: string[] = []
+    page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+    await page.context().route('**/rusafi*.bin', (route) => route.abort())
+    await page.goto('/?measure')
+    await arrived(page)
+    await show(page, -1631, 1507)
+    await expect(page.getByTestId('landmark')).toContainText('تمثال الرصافي', { timeout: 10_000 })
+    await expect.poll(() => complete(page), { timeout: 15_000 }).toBe(true)
+    // Without this, the test would also pass when the file was never blocked.
+    expect(errors.some((text) => text.includes('The statue rusafi-far is missing'))).toBe(true)
+  })
+
   test('closes the card, and shows it again at the next place', async ({ page }) => {
     await page.goto('/?measure')
     await arrived(page)
@@ -55,6 +70,7 @@ test.describe('famous places', () => {
     ['نصب إنقاذ الثقافة', 'إنقاذ الثقافة', 'محمد غني حكمت'],
     ['شهريار وشهرزاد', 'شهريار وشهرزاد', 'محمد غني حكمت'],
     ['ساحة النصر', 'عبد المحسن السعدون', 'طه وهيب'],
+    ['ساحة الرصافي', 'تمثال الرصافي', 'إسماعيل فتاح الترك'],
   ] as const)
     test(`is reached from the list of places: ${place}`, async ({ page, isMobile }) => {
       await page.goto('/?measure')

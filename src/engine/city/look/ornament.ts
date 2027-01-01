@@ -182,14 +182,26 @@ export const agedBronze = (noise: Texture): Vec3 =>
     // Rain runs down in thin, faint lines, and dust stays on everything that looks up.
     const runs = patches(noise, vec2(detail.x.mul(5), detail.y.mul(0.5)), 2)
     const spots = patches(noise, vec2(detail.x, detail.y), 3.4)
-    const base = surfaceColour.mul(spots.r.mul(0.4).add(0.78)).mul(runs.g.mul(0.2).add(0.9))
+    // Statues from files know their hollows. Hands and weather keep the ridges bright, and the folds stay dark.
+    const hollow = detail.z
+    const open = hollow.oneMinus()
+    const base = surfaceColour
+      .mul(spots.r.mul(0.4).add(0.78))
+      .mul(runs.g.mul(0.1).add(0.95))
+      .mul(mix(float(1), float(0.34), hollow))
     const dust = smoothstep(0.35, 0.95, normalWorld.y)
-      .mul(0.4)
-      .add(smoothstep(0.62, 0.9, runs.r).mul(0.16))
+      .mul(0.3)
+      .add(smoothstep(0.62, 0.9, runs.r).mul(0.06))
+      .mul(open)
     const view = positionWorld.sub(cameraPosition).normalize()
     const edge = view.dot(normalWorld).abs().clamp(0, 1).oneMinus().pow(3)
     const sky = skyColour(reflect(view, normalWorld))
-    shine.assign(sky.mul(vec3(0.62, 0.6, 0.5)).mul(edge.mul(0.3).add(0.06)))
+    shine.assign(
+      sky
+        .mul(vec3(0.66, 0.6, 0.48))
+        .mul(edge.mul(0.3).add(0.085))
+        .mul(open),
+    )
     return mix(base, color('#76837a'), dust)
   })() as unknown as Vec3
 

@@ -5,6 +5,8 @@ import { rgb, type Detail, type Rgb, type Surface } from '@/engine/city/build/me
 /** What a part is made of, and how its surface gets the numbers that the shader needs. */
 export interface Stuff {
   readonly colour: Rgb
+  /** The colour deep inside the hollows of a statue, for example in letters cut into stone. */
+  readonly cut?: Rgb
   readonly surface: Surface
   /** `along` and `up` are metres on the surface, `height` is the top of the whole part. */
   readonly detail: (along: number, up: number, height: number) => Detail

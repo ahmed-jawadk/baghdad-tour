@@ -16,8 +16,11 @@ import {
   type LandmarkMeshes,
 } from '@/engine/city/landmarks/build-landmark.ts'
 import { buffersOfFleet, buildFleet, type FleetModels } from '@/engine/traffic/models/all-models.ts'
+import type { Statues } from '@/engine/city/landmarks/model.ts'
+import { statueFiles } from '@/engine/city/landmarks/statues.ts'
 import { decodeFar } from '@/shared/far.ts'
 import type { LandmarkSite } from '@/shared/landmarks.ts'
+import { decodeStatue, type Skin } from '@/shared/statue.ts'
 import { decodeTile } from '@/shared/tile.ts'
 import { download, messageOf } from './unpack.ts'
 
@@ -27,7 +30,7 @@ export type CityRequest =
       readonly key: string
       readonly url: string
     }
-  /** A famous place needs no file, because its model is written in code. */
+  /** The model of a famous place is written in code. Only a few statues come from files. */
   | {
       readonly kind: 'landmark'
       readonly key: string
@@ -51,11 +54,31 @@ export type CityResponse =
   | { readonly kind: 'cover'; readonly key: string; readonly cover: Uint8Array<ArrayBuffer> }
   | { readonly kind: 'error'; readonly key: string; readonly error: string }
 
+/**
+ * A bad connection can lose a file. Without the simple statue, the place still needs its walls, because a ride waits
+ * for them. Without the fine one, the simple one stays, so that is an ordinary error.
+ */
+async function statuesOf(place: string, fine: boolean): Promise<Statues> {
+  const statues = await Promise.all(
+    statueFiles(place, fine).map(async ([name, url]): Promise<[string, Skin][]> => {
+      try {
+        return [[name, decodeStatue(await download(url).catch(() => download(url)))]]
+      } catch (error) {
+        if (fine) throw error
+        console.error(`The statue ${name} is missing: ${messageOf(error)}`)
+        return []
+      }
+    }),
+  )
+  return Object.fromEntries(statues.flat())
+}
+
 async function answer(request: CityRequest): Promise<[CityResponse, ArrayBuffer[]]> {
   const { kind, key } = request
   try {
     if (request.kind === 'landmark') {
-      const landmark = buildLandmark(request.site, request.fine)
+      const { site, fine } = request
+      const landmark = buildLandmark(site, fine, await statuesOf(site.id, fine))
       return [{ kind: 'landmark', key, landmark }, buffersOfLandmark(landmark)]
     }
     if (request.kind === 'fleet') {

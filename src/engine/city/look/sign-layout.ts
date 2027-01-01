@@ -1,4 +1,4 @@
-import { BADGES, SIGNS } from '@/content/shop-signs.ts'
+import { BADGES, LETTERING, SIGNS } from '@/content/shop-signs.ts'
 import type { VehicleSign } from '@/content/vehicle-signs.ts'
 
 /**
@@ -9,7 +9,8 @@ export const SHEET = { size: 2048, sign: { width: 512, height: 100 }, badge: 256
 
 export const SIGN_COLUMNS = SHEET.size / SHEET.sign.width
 export const BADGE_COLUMNS = SHEET.size / SHEET.badge
-export const BADGE_TOP = Math.ceil(SIGNS.length / SIGN_COLUMNS) * SHEET.sign.height
+export const BADGE_TOP =
+  Math.ceil((SIGNS.length + LETTERING.length) / SIGN_COLUMNS) * SHEET.sign.height
 
 /** The strip at the bottom holds what is written on the tram and the buses. */
 const VEHICLE_TOP = BADGE_TOP + Math.ceil(BADGES.length / BADGE_COLUMNS) * SHEET.badge

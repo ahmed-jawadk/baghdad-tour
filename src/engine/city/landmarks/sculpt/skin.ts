@@ -1,11 +1,5 @@
+import type { Skin } from '@/shared/statue.ts'
 import type { Shape } from './shapes.ts'
-
-/** A surface around soft shapes, as lists of numbers: right, up and out for every corner. */
-export interface Skin {
-  readonly position: readonly number[]
-  readonly normal: readonly number[]
-  readonly index: readonly number[]
-}
 
 export interface SkinOptions {
   /** Metres between two corners of the surface. Smaller is finer and has more triangles. */

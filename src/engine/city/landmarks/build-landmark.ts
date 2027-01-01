@@ -5,7 +5,7 @@ import { ROAD_STRIDE, WALL_STRIDE, type RideData } from '@/engine/ride/ride-data
 import { buffersOfGrid, buildGrid } from '@/engine/ride/segment-grid.ts'
 import type { LandmarkSite } from '@/shared/landmarks.ts'
 import { at } from '@/shared/outline.ts'
-import type { ModelBuilder, Solid } from './model.ts'
+import type { ModelBuilder, Solid, Statues } from './model.ts'
 import { buildAbbasidPalace } from './models/abbasid-palace.ts'
 import { buildAbuHanifa, buildAdhamiyaClock } from './models/abu-hanifa.ts'
 import { buildBaghdadTower } from './models/baghdad-tower.ts'
@@ -70,14 +70,21 @@ export interface LandmarkMeshes {
 /** Metres from a wall that the motorcycle asks about. */
 const WALL_MARGIN = 1.2
 
-/** `fine` adds the detailed sculptures. Everything else is always there. */
-export function buildLandmark(site: LandmarkSite, fine: boolean): LandmarkMeshes {
+/**
+ * `fine` adds the detailed sculptures. Everything else is always there. Without `statues`, a place that needs them is
+ * built without them, which is enough to know its walls.
+ */
+export function buildLandmark(
+  site: LandmarkSite,
+  fine: boolean,
+  statues: Statues = {},
+): LandmarkMeshes {
   const build = MODELS[site.id]
   if (!build) throw new Error(`There is no model for ${site.id}`)
   const [x, y] = [Math.round(site.x), Math.round(site.y)]
   const writer = (): MeshWriter => new MeshWriter(x, y)
-  const parts = { main: writer(), near: writer(), far: writer(), signs: new BoxWriter(x, y), fine }
-  const solids = build(site, parts)
+  const parts = { main: writer(), near: writer(), far: writer(), signs: new BoxWriter(x, y) }
+  const solids = build(site, { ...parts, fine, statues })
   const finish = (mesh: MeshWriter): MeshData | null => (mesh.empty ? null : mesh.finish())
   return {
     ...{ x, y, main: parts.main.finish(), near: finish(parts.near), far: finish(parts.far) },

@@ -10,12 +10,14 @@ import { Shaper } from '../../src/engine/city/landmarks/kit/shaper.ts'
 import { smooth } from '../../src/engine/city/landmarks/kit/stuff.ts'
 import { withoutSpareCorners } from '../../src/engine/city/landmarks/model.ts'
 import { egg, limb, robe, sheet } from '../../src/engine/city/landmarks/sculpt/shapes.ts'
-import { skinOf, type Skin } from '../../src/engine/city/landmarks/sculpt/skin.ts'
+import { skinOf } from '../../src/engine/city/landmarks/sculpt/skin.ts'
 import { nearestLandmark } from '../../src/engine/world/nearest-landmark.ts'
 import type { LandmarkSite } from '../../src/shared/landmarks.ts'
+import type { Skin } from '../../src/shared/statue.ts'
 import { wrongTriangles } from './triangles.ts'
 
-const corner = (list: readonly number[], i: number): number[] => list.slice(i * 3, i * 3 + 3)
+const corner = (list: ArrayLike<number>, i: number): number[] =>
+  [0, 1, 2].map((axis) => list[i * 3 + axis] ?? 0)
 
 /** Triangles whose front looks into the figure. They would be invisible. */
 function insideOut({ position, normal, index }: Skin): number {
@@ -79,7 +81,9 @@ describe('sculpture from soft shapes', () => {
   it('melts two shapes into one', () => {
     const apart = [egg([-0.55, 0, 0], [0.5, 0.5, 0.5]), egg([0.55, 0, 0], [0.5, 0.5, 0.5])]
     const middle = (melt: number): boolean =>
-      skinOf(apart, { cell: 0.05, melt }).position.some((v, i) => i % 3 === 0 && Math.abs(v) < 0.03)
+      Array.from(skinOf(apart, { cell: 0.05, melt }).position).some(
+        (v, i) => i % 3 === 0 && Math.abs(v) < 0.03,
+      )
     expect(middle(0)).toBe(false)
     expect(middle(0.5)).toBe(true)
   })

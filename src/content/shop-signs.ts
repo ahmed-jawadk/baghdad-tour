@@ -87,6 +87,18 @@ const PLACES: readonly Sign[] = [
   { name: 'الشابندر', line: 'مقهى الشهداء', hand: 'ruqaa', trade: 'cafe' },
 ]
 
+export interface Lettering {
+  readonly text: string
+  readonly hand: SignHand
+}
+
+/** Metal letters on the plinth of a monument, without a frame. Read from photos, see docs/research/landmark-models.md. */
+export const LETTERING: readonly Lettering[] = [
+  { text: 'الرصافي', hand: 'ruqaa' },
+  { text: 'معروف بن عبد الغني', hand: 'ruqaa' },
+  { text: 'الرصافي البغدادي', hand: 'ruqaa' },
+]
+
 /** One or two short words for small square signs. */
 const MIXED_BADGES = [
   'موبايل',
@@ -103,12 +115,14 @@ const MIXED_BADGES = [
 const BOOK_BADGES = ['كتب', 'مكتبة', 'أدب']
 const COPPER_BADGES = ['نحاس', 'صفّار']
 
-/** The sign sheet holds these signs in this order. */
+/** The sign sheet holds these signs in this order, and the lettering after them. */
 export const SIGNS: readonly Sign[] = [...MIXED, ...BOOKS, ...COPPER, ...PLACES]
 export const BADGES: readonly string[] = [...MIXED_BADGES, ...BOOK_BADGES, ...COPPER_BADGES]
 
 /** Number of the sign of مقهى الشابندر. */
 export const SHABANDAR_SIGN = MIXED.length + BOOKS.length + COPPER.length
+/** Number of the first of the three lines on the plinth of الرصافي. */
+export const RUSAFI_LETTERS = SIGNS.length
 
 type Range = readonly [first: number, count: number]
 /** Where the pictures for each kind of street are in a list. */

@@ -6,6 +6,7 @@ import {
   BADGES,
   SHABANDAR_SIGN,
   signPicture,
+  LETTERING,
   SIGNS,
 } from '../../src/content/shop-signs.ts'
 import { FINISHES, NUMBERS_PER_BOX, type Finish } from '../../src/engine/city/build/box-writer.ts'
@@ -183,7 +184,11 @@ describe('shop signs', () => {
     expect(SHEET.sign.width / SHEET.sign.height).toBeCloseTo(SIGN.shape)
     // گ and چ belong to Baghdadi words. Other Persian letters only look like Arabic ones and are typing mistakes.
     const allowed = /^[\u0621-\u063A\u0641-\u0652گچ ]+$/
-    for (const text of [...SIGNS.flatMap(({ name, line }) => [name, line]), ...BADGES])
+    for (const text of [
+      ...SIGNS.flatMap(({ name, line }) => [name, line]),
+      ...BADGES,
+      ...LETTERING.map(({ text }) => text),
+    ])
       expect(text).toMatch(allowed)
     expect(new Set(SIGNS.map(({ name }) => name)).size).toBe(SIGNS.length)
   })

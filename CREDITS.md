@@ -9,6 +9,7 @@ Every outside asset is recorded here before it is used.
 | Municipalities of 9 neighbourhoods, name of شارع الصليخ | [أمانة بغداد, statistical report 2025](https://api.amanatbaghdad.gov.iq/files/2bcd79ee-b221-4c17-9c4e-73edb58a814a.pdf) | None stated, facts only | Map data |
 | Position of البتاوين | [Wikidata](https://www.wikidata.org/wiki/Q130467025) | CC0 | Map data |
 | Administrative borders | Iraq Central Statistics Office, [OCHA](https://data.humdata.org/dataset/cod-ab-irq) | CC BY-IGO | Research only |
+| Human body, its skeleton and its shapes | [MakeHuman](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data), opened on 2027-01-01 | CC0 for these files, see [its licence](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.md), part C | The bodies below the statues of شهريار وشهرزاد, الرصافي and إنقاذ الثقافة |
 | Font: IBM Plex Sans Arabic | IBM | SIL Open Font License 1.1 | Interface and map |
 | Font: Lalezar | [The Lalezar Project Authors](https://github.com/BornaIz/Lalezar) | SIL Open Font License 1.1 | Shop signs, the front of the tram |
 | Font: Aref Ruqaa | [The Aref Ruqaa Project Authors](https://github.com/alif-type/aref-ruqaa) | SIL Open Font License 1.1 | Shop signs, the name of the tram |
@@ -24,7 +25,8 @@ The game shows our own simplified versions and names the creator on the place ca
 | نصب الحرية | Jawad Saleem, sculptor, and Rifat Chadirji, architect |
 | نصب الشهيد | Ismail Fatah Al-Turk, sculptor, and Saman Kamal, architect |
 | تمثال الرصافي | Ismail Fatah Al-Turk, sculptor |
-| كهرمانة, تمثال المتنبي | Mohammed Ghani Hikmat, sculptor |
+| كهرمانة, تمثال المتنبي, شهريار وشهرزاد, نصب إنقاذ الثقافة | Mohammed Ghani Hikmat, sculptor |
+| تمثال السعدون | Taha Wahib, sculptor |
 | جامع الخلفاء (1960s) | Mohamed Makiya, architect |
 
 ## Looked at, not included
@@ -39,4 +41,4 @@ The game shows our own simplified versions and names the creator on the place ca
 | Photos of the tram, red buses, tuk-tuks and handcarts | Listed in [traffic.md](docs/research/traffic.md) | Press photos that were only looked at | Shapes and colours of the vehicles of Phase 6a |
 | Photos of Al-Rashid Street, old alleys, Karrada and shop streets | Listed in [architecture.md](docs/research/architecture.md) | Public domain, CC0, CC BY and CC BY-SA | Shapes and proportions of the facade kit |
 
-All opened on 2026-12-26 and 2026-12-27, and the photos of later places on the days named there. The first three come from the [Arabic Wikipedia article](https://ar.wikipedia.org/wiki/%D8%B3%D8%A7%D8%AD%D8%A9_%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1_(%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF)). No outside models, textures, sounds or photos have been added to the game yet. Trees, leaves, facades, shanasheel, columns, gates, shop signs, shop interiors, paving, tram rails, lamps, planters, café chairs, tea stands, books, water, sky, the motorcycle, its rider, the engine sound and all 22 famous places with their statues are made by our own code. The motorcycle is our own design and shows no brand.
+All opened on 2026-12-26 and 2026-12-27, and the photos of later places on the days named there. The first three come from the [Arabic Wikipedia article](https://ar.wikipedia.org/wiki/%D8%B3%D8%A7%D8%AD%D8%A9_%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1_(%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF)). No outside textures, sounds or photos have been added to the game yet. The only outside model is the human body named above. Trees, leaves, facades, shanasheel, columns, gates, shop signs, shop interiors, paving, tram rails, lamps, planters, café chairs, tea stands, books, water, sky, the motorcycle, its rider, the engine sound and all 22 famous places are made by our own code. Poses, clothes and details of all statues are ours too. The motorcycle is our own design and shows no brand.
