@@ -1,8 +1,15 @@
 {
-  "about": "Corrections of building heights in OpenStreetMap. heights: one number for the whole outline. parts: the map draws these in detail inside their outline, so the game shows the parts instead of the outline. top replaces the height of the highest part. Domes are not possible here. So مسجد المصطفى (way 1090898904) and المقبرة الملكية (way 1208915784) are left out until they get their own models: see steps 9 and 10 of docs/places-plan.md.",
+  "about": "Corrections of buildings in OpenStreetMap. gone: outlines on the map where no building stands, so the game leaves them out. heights: one number for the whole outline. parts: the map draws these in detail inside their outline, so the game shows the parts instead of the outline. top replaces the height of the highest part. Domes are not possible here. So مسجد المصطفى (way 1090898904) and المقبرة الملكية (way 1208915784) are left out until they get their own models: see steps 9 and 10 of docs/places-plan.md.",
   "accessed": "2027-01-01",
   "ids": "https://www.openstreetmap.org/way/ + way",
   "research": "docs/research/places/modern-baghdad.md, docs/research/places/universities.md and docs/research/places/old-baghdad.md",
+  "gone": [
+    {
+      "name": "three houses on the right lane of شارع الخلفاء, near الباب الشرقي",
+      "ways": [1537439406, 1537439407, 1537439408],
+      "source": "The owner, on 2027-01-02: no building stands in the middle of this street."
+    }
+  ],
   "heights": [
     {
       "name": "فندق فلسطين",

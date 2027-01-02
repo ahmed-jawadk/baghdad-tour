@@ -254,4 +254,47 @@ export const LANDMARK_TEXTS: Readonly<Record<string, LandmarkText>> = {
       en: 'Mosque and tomb of Maruf al-Karkhi, an early Sufi who died in 815. It was rebuilt in its modern form around 2000.',
     },
   },
+  wazir: {
+    name: { ar: 'جامع الوزير', en: 'Al-Wazir Mosque' },
+    about: {
+      ar: 'جامع من العهد العثماني بناه الوزير حسن باشا، عند جسر الشهداء وسوق السراي.',
+      en: 'An Ottoman-era mosque built by the vizier Hasan Pasha, at Al-Shuhada Bridge and the Sarai market.',
+    },
+  },
+  asifiya: {
+    name: { ar: 'مرقد الشيخ الكليني', en: 'Shrine of Sheikh al-Kulayni' },
+    // Historians don't agree about who lies in this grave, so the card says what people and the sign at its door say.
+    about: {
+      ar: 'جامع الآصفية، بناه الوالي داود باشا في عشرينيات القرن التاسع عشر. فيه القبر المنسوب إلى الشيخ الكليني، صاحب كتاب «الكافي».',
+      en: 'Also called Al-Asifiya Mosque, built by the governor Dawud Pasha in the 1820s. It holds the tomb attributed to Sheikh al-Kulayni, author of the book al-Kafi.',
+    },
+  },
+  sarai: {
+    name: { ar: 'جامع السراي', en: 'Al-Sarai Mosque' },
+    about: {
+      ar: 'جامع قديم مقابل القشلة، جدده الوالي حسن باشا في أوائل القرن الثامن عشر، ويسمى أيضاً جامع حسن باشا.',
+      en: 'An old mosque across from Al-Qishla. The governor Hasan Pasha renewed it in the early 1700s, and it also has his name.',
+    },
+  },
+  ahmadiya: {
+    name: { ar: 'جامع الأحمدية', en: 'Al-Ahmadiya Mosque' },
+    about: {
+      ar: 'جامع من العهد العثماني في ساحة الميدان، سمي باسم بانيه أحمد باشا الكتخدا.',
+      en: 'An Ottoman-era mosque on Al-Maidan Square, named after its builder, Ahmad Pasha al-Katkhuda.',
+    },
+  },
+  muradiya: {
+    name: { ar: 'جامع المرادية', en: 'Al-Muradiya Mosque' },
+    about: {
+      ar: 'بناه والي بغداد مراد باشا سنة 978 هـ / 1570 م، في أوائل العهد العثماني.',
+      en: 'Built in 1570 by Murad Pasha, governor of Baghdad, in the early Ottoman age.',
+    },
+  },
+  azbak: {
+    name: { ar: 'جامع الأزبك', en: 'Al-Azbak Mosque' },
+    about: {
+      ar: 'بناه عبد العزيز خان أمير الأوزبك في بخارى في القرن السابع عشر، ثم جدده الوالي داود باشا.',
+      en: 'Built in the 1600s by Abd al-Aziz Khan, emir of the Uzbeks in Bukhara, and later renewed by the governor Dawud Pasha.',
+    },
+  },
 }

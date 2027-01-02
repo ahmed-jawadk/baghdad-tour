@@ -65,12 +65,23 @@ export const woven = (hex: string, size = 0.5): Stuff => ({
   surface: 'carved',
   detail: (along, up) => [along / size, up / size, 1, 0],
 })
-/** Glazed tiles with one of the painted patterns. `size` is the size of one motif in metres. */
-export const tiles = (pattern: TilePattern, hex: string, size = 1): Stuff => ({
+/**
+ * Glazed tiles with one of the painted patterns. `size` is the size of one motif in metres. `pale` paints the second
+ * colour of a zigzag in cream instead of dark blue.
+ */
+export const tiles = (pattern: TilePattern, hex: string, size = 1, pale = false): Stuff => ({
   colour: rgb(hex),
   surface: 'tile',
-  detail: (along, up) => [along / size, up / size, TILE_PATTERNS.indexOf(pattern), 0],
+  detail: (along, up) => [along / size, up / size, TILE_PATTERNS.indexOf(pattern), pale ? 1 : 0],
 })
+/** The same tiles, stretched a little so that a whole number of motifs fits around something with this radius. */
+export const closing = (stuff: Stuff, radius: number): Stuff => {
+  if (stuff.surface !== 'tile') return stuff
+  const around = Math.PI * 2 * radius
+  const [motifs] = stuff.detail(around, 0, 0)
+  const stretch = Math.max(1, Math.round(motifs)) / motifs
+  return { ...stuff, detail: (along, up, height) => stuff.detail(along * stretch, up, height) }
+}
 /** The border pattern on an upright strip. `middle` is the middle of the strip along the wall, `wide` its width. */
 export const upright = (hex: string, middle: number, wide: number): Stuff => ({
   colour: rgb(hex),

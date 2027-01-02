@@ -8,6 +8,9 @@ import { at } from '@/shared/outline.ts'
 import type { ModelBuilder, Solid, Statues } from './model.ts'
 import { buildAbbasidPalace } from './models/abbasid-palace.ts'
 import { buildAbuHanifa, buildAdhamiyaClock } from './models/abu-hanifa.ts'
+import { buildAhmadiya } from './models/ahmadiya.ts'
+import { buildAsifiya } from './models/asifiya.ts'
+import { buildAzbak } from './models/azbak.ts'
 import { buildBaghdadTower } from './models/baghdad-tower.ts'
 import { buildBabWastani } from './models/bab-wastani.ts'
 import { buildFreedom } from './models/freedom.ts'
@@ -18,11 +21,13 @@ import { buildKahramana } from './models/kahramana.ts'
 import { buildKhulafa } from './models/khulafa.ts'
 import { buildMaruf } from './models/maruf.ts'
 import { buildMurjan } from './models/murjan.ts'
+import { buildMuradiya } from './models/muradiya.ts'
 import { buildMustansiriya } from './models/mustansiriya.ts'
 import { buildMutanabbi, buildRusafi } from './models/poets.ts'
 import { buildQishla } from './models/qishla.ts'
 import { buildQishlaClock } from './models/qishla-clock.ts'
 import { buildSadoun } from './models/sadoun.ts'
+import { buildSarai } from './models/sarai.ts'
 import { buildSavingCulture } from './models/saving-culture.ts'
 import {
   buildAhrarBridge,
@@ -36,6 +41,7 @@ import { buildShaheed } from './models/shaheed.ts'
 import { buildShahrazad } from './models/shahrazad.ts'
 import { buildSuhrawardi } from './models/suhrawardi.ts'
 import { buildSuspensionBridge } from './models/suspension-bridge.ts'
+import { buildWazir } from './models/wazir.ts'
 import { buildZubayda } from './models/zubayda.ts'
 
 /** Every place in data/reference/landmarks.json has its model here. */
@@ -71,6 +77,12 @@ export const MODELS: Readonly<Record<string, ModelBuilder>> = {
   suhrawardi: buildSuhrawardi,
   'bab-wastani': buildBabWastani,
   maruf: buildMaruf,
+  wazir: buildWazir,
+  asifiya: buildAsifiya,
+  sarai: buildSarai,
+  ahmadiya: buildAhmadiya,
+  muradiya: buildMuradiya,
+  azbak: buildAzbak,
 }
 
 /** One famous place, ready for the graphics card. */

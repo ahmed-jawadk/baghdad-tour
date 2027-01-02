@@ -39,7 +39,7 @@ import { FabricGrid } from '../lib/fabric.ts'
 import type { RaisedLine } from '../lib/elevation.ts'
 import { estimateHeight } from '../lib/heights.ts'
 import { log } from '../lib/log.ts'
-import { openForPassages, type Corridor } from '../lib/passages.ts'
+import { openAlong, openForPassages, type Corridor } from '../lib/passages.ts'
 import { seededRandom, seedFromPosition } from '../../src/shared/random.ts'
 import { readRaisedRoads } from './elevation.ts'
 import { fitBridges, shapeBridgeRoads } from './bridges.ts'
@@ -48,7 +48,7 @@ import { leaveOutRoads, readLandmarks, type Clearing } from './landmarks.ts'
 import { readCorridors } from './passages.ts'
 import { readPavements } from './pavements.ts'
 import { readDistricts, readStartingPlaces } from './places.ts'
-import { readCorrections } from './detailed-buildings.ts'
+import { leaveOutBuildings, readCorrections } from './detailed-buildings.ts'
 import { readSignals } from './signals.ts'
 import { readStreetThings } from './street-things.ts'
 
@@ -138,8 +138,15 @@ function toRoad(row: RoadRow, { points, heights }: LinePiece | RaisedLine): Road
 }
 
 /** Only the wall around a site. What stands inside is not on the map, so we don't invent it. */
-function toOuterWall(row: BuildingRow): Building {
+function toOuterWall(row: BuildingRow, fences: readonly (readonly number[])[]): Building {
   const [outline = []] = orient(ringsOf(row.shape))
+  const rings = [outline, inset(outline, SITE_WALL.thickness)]
+  const { height, thickness } = SITE_WALL
+  // One open fence for each walled site is all that we need so far.
+  const [parts] = fences.flatMap((line) => {
+    const open = openAlong(rings, height, line, thickness * 2)
+    return open ? [open] : []
+  })
   return {
     kind: 'restricted',
     source: row.source,
@@ -148,7 +155,8 @@ function toOuterWall(row: BuildingRow): Building {
     heightEstimated: true,
     landmark: false,
     name: null,
-    rings: [outline, inset(outline, SITE_WALL.thickness)],
+    rings,
+    ...(parts && { parts }),
   }
 }
 
@@ -159,7 +167,6 @@ const toTombHouse = ({ source, shape }: BuildingRow): Building => ({
 })
 
 function toBuilding(row: BuildingRow): Building {
-  if (row.compound) return toOuterWall(row)
   if (row.tomb && !row.landmark) return toTombHouse(row)
   const rings = ringsOf(row.shape)
   let kind = row.kind
@@ -191,7 +198,7 @@ function toBuilding(row: BuildingRow): Building {
 /** Where a road runs through a building, the way is open. Walled sites and famous places have their own shapes. */
 function withPassages(row: BuildingRow, corridors: readonly Corridor[] | undefined): Building {
   const building = toBuilding(row)
-  if (!corridors || row.compound || row.landmark) return building
+  if (!corridors || row.landmark) return building
   const parts = openForPassages(building.rings, building.height, corridors)
   return parts ? { ...building, parts } : building
 }
@@ -267,10 +274,11 @@ export async function tiles(db: Database): Promise<void> {
   )
   await shapeBridgeRoads(db)
   await leaveOutRoads(db)
+  await leaveOutBuildings(db)
   await readCemeteries(db)
   const raised = await readRaisedRoads(db)
   const bridges = await fitBridges(db, raised)
-  const { sites: landmarks, clearings } = await readLandmarks(db, raised, bridges)
+  const { sites: landmarks, clearings, fences } = await readLandmarks(db, raised, bridges)
   const { pavements, medians } = await readPavements(db, raised, clearings)
   log(`cut pavements for ${pavements.size} tiles`)
   const things = await readStreetThings(db)
@@ -360,7 +368,11 @@ export async function tiles(db: Database): Promise<void> {
       // A height of 0 on the map means that nothing stands there: the outline only holds the parts of a monument.
       if (found.height === 0 && !parts && !found.landmark) continue
       const row = { ...found, height: corrections.heights.get(found.id) ?? found.height }
-      const building = parts ? inParts(row, parts) : withPassages(row, corridors.get(row.id))
+      const building = row.compound
+        ? toOuterWall(row, fences)
+        : parts
+          ? inParts(row, parts)
+          : withPassages(row, corridors.get(row.id))
       const tile = city.get(tileKey(row.tx, row.ty))
       if (!tile) continue
       tile.buildings.push(building)

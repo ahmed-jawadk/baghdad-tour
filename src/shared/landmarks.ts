@@ -33,7 +33,7 @@ export interface LandmarkSite {
   readonly clear: number
   /** Metres from its edge where its card appears, when no street comes as close as the usual distance. */
   readonly greet?: number
-  /** The middle of old city walls that belong to it, as lines in world metres. */
+  /** The middle of old city walls or of a fence that belong to it, as lines in world metres. */
   readonly walls?: readonly Coordinates[]
   /** Only for bridges. */
   readonly deck?: BridgeDeck

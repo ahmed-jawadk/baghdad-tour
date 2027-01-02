@@ -35,6 +35,28 @@ test.describe('famous places', () => {
       expect(errors).toEqual([])
     })
 
+  for (const renderer of ['webgpu', 'webgl'])
+    test(`shows the old mosques of the centre, with ${renderer}`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+      await page.goto(`/?measure&renderer=${renderer}`)
+      await arrived(page)
+      for (const [name, x, y] of [
+        ['جامع الوزير', -1866, 1283],
+        ['مرقد الشيخ الكليني', -1806, 1245],
+        ['جامع السراي', -2042, 1557],
+        ['جامع الأحمدية', -2120, 1762],
+        ['جامع المرادية', -2217, 1961],
+        ['جامع الأزبك', -2350, 2072],
+      ] as const) {
+        await show(page, x, y, 70)
+        await expect(page.getByTestId('landmark')).toContainText(name, { timeout: 10_000 })
+        await expect.poll(() => complete(page), { timeout: 15_000 }).toBe(true)
+      }
+      expect(errors).toEqual([])
+    })
+
   for (const { bridge, x, y, renderer } of [
     { bridge: 'جسر الأحرار', x: -1262, y: 463.5, renderer: 'webgpu' },
     { bridge: 'جسر الأحرار', x: -1262, y: 463.5, renderer: 'webgl' },
@@ -120,6 +142,8 @@ test.describe('famous places', () => {
     ['الشيخ عمر', 'السهروردي'],
     ['الباب الوسطاني', 'باب الظفرية'],
     ['الشيخ معروف', 'معروف الكرخي'],
+    // This ride begins between two mosques, on the ramp that leads onto the bridge.
+    ['جسر الشهداء', 'مرقد الشيخ الكليني'],
   ] as const)
     test(`begins a ride in front of an old place: ${place}`, async ({ page }) => {
       const errors: string[] = []

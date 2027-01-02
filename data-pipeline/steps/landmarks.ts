@@ -21,6 +21,10 @@ interface LandmarkInput {
   readonly found?: readonly (readonly [lon: number, lat: number])[]
   /** City walls that the map draws as a line. */
   readonly walls?: readonly number[]
+  /** A piece of the wall around a walled site, where a photo shows an open fence. The model brings the fence. */
+  readonly fence?: readonly (readonly [lon: number, lat: number])[]
+  /** A line along a street where photos show a free view of the place: none of our trees stand there. */
+  readonly free?: readonly (readonly [lon: number, lat: number])[]
   /** Outlines that we measured in photos, because nobody has drawn the building yet. The first one is the largest. */
   readonly measured?: readonly (readonly (readonly [lon: number, lat: number])[])[]
   /** Roads that the map draws and the model brings itself, such as a raised driveway. */
@@ -50,6 +54,8 @@ export interface Clearing {
 
 export interface Landmarks {
   readonly sites: LandmarkSite[]
+  /** Lines where the wall of a walled site stays open. */
+  readonly fences: number[][]
   readonly clearings: Clearing[]
 }
 
@@ -59,11 +65,20 @@ const RIVER = 200_000
 /** Metres beside the road of a bridge that belong to its model: footpaths and lamps. */
 const BESIDE_ROAD = 3.5
 
+/** Metres on both sides of a line with a free view. */
+const BESIDE_VIEW = 4
+
 /** Metres on both sides of the middle of a city wall where no tree of ours may stand. */
 const BESIDE_WALL = 3
 
 const CENTIMETRES = 100
 const round = (metres: number): number => Math.round(metres * CENTIMETRES) / CENTIMETRES
+
+const lineOnMap = (line: readonly (readonly [lon: number, lat: number])[]): number[] =>
+  line.flatMap(([lon, lat]) => {
+    const { x, y } = lonLatToWorld({ lon, lat })
+    return [round(x), round(y)]
+  })
 
 const readInputs = (): readonly LandmarkInput[] =>
   (JSON.parse(readFileSync(FILES.landmarks, 'utf8')) as { landmarks: readonly LandmarkInput[] })
@@ -94,12 +109,7 @@ export async function readLandmarks(
   for (const [id, { points, half }] of bridges)
     spanning.set(id, outlineOfDeck(points, half, BESIDE_ROAD).map(round))
   const measuredRings = (shapes: LandmarkInput['measured'] = []): number[][] =>
-    shapes.map((ring) =>
-      ring.flatMap(([lon, lat]) => {
-        const { x, y } = lonLatToWorld({ lon, lat })
-        return [round(x), round(y)]
-      }),
-    )
+    shapes.map(lineOnMap)
   const shapes = landmarks.flatMap(
     ({ id, buildings = [], ways = [], points = [], at = [], found = [], measured }) => [
       ...measuredRings(measured).map((ring, order) => ({
@@ -178,6 +188,10 @@ export async function readLandmarks(
     throw new Error(`Not on the map any more: ${lost.map((s) => `${s.id} (${s.what})`).join(', ')}`)
   const walls = new Map<string, number[][]>()
   for (const { id, walls: ways } of landmarks) if (ways) walls.set(id, await linesOf(db, id, ways))
+  const fences = new Map(
+    landmarks.flatMap(({ id, fence }) => (fence ? [[id, lineOnMap(fence)] as const] : [])),
+  )
+  for (const [id, line] of fences) walls.set(id, [...(walls.get(id) ?? []), line])
   const decks = new Map<string, number>()
   for (const { id, onBridge } of landmarks)
     if (onBridge) decks.set(id, await deckBelow(db, raised, id))
@@ -218,9 +232,17 @@ export async function readLandmarks(
   })
   return {
     sites,
+    fences: [...fences.values()],
     clearings: [
       ...sites.flatMap((s) =>
         s.clear > 0 ? [{ ring: circleAround(s, s.clear), flat: false }] : [],
+      ),
+      // A building is kept in the tile of its middle. Its other tiles would plant trees inside it.
+      ...sites.flatMap(({ shapes }) =>
+        shapes.flatMap((rings) => rings.slice(0, 1).map((ring) => ({ ring, flat: true }))),
+      ),
+      ...landmarks.flatMap(({ free }) =>
+        free ? [{ ring: outlineOfDeck(lineOnMap(free), 0, BESIDE_VIEW), flat: true }] : [],
       ),
       // Not flat, so that the map from above shows them. Nobody else has drawn them there.
       ...landmarks.flatMap(({ measured }) =>

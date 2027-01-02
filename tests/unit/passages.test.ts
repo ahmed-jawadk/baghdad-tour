@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { openForPassages, type Corridor } from '../../data-pipeline/lib/passages.ts'
+import { openAlong, openForPassages, type Corridor } from '../../data-pipeline/lib/passages.ts'
 import { NUMBERS_PER_BOX } from '../../src/engine/city/build/box-writer.ts'
 import { bridgeRailings } from '../../src/engine/city/build/railings.ts'
 import { buildTile } from '../../src/engine/city/build/tile-build.ts'
@@ -7,6 +7,7 @@ import { buildRideData } from '../../src/engine/ride/ride-data.ts'
 import { CityTerrain } from '../../src/engine/ride/terrain.ts'
 import { NOTHING_PLANTED, decodeTile, encodeTile } from '../../src/shared/tile.ts'
 import type { Building, RoadPiece, Tile } from '../../src/shared/tile.ts'
+import { reversed } from '../../src/shared/outline.ts'
 import { wrongTriangles } from './triangles.ts'
 
 const box = (x0: number, y0: number, x1: number, y1: number): number[] => [
@@ -154,5 +155,26 @@ describe('bridges above each other', () => {
         .some(({ stops }) => (stops[0]?.x ?? 0) < x && (stops.at(-1)?.x ?? 0) > x)
       expect(across, `ramp at ${x}`).toBe(false)
     }
+  })
+})
+
+describe('the wall of a walled site', () => {
+  const rings = [box(0, 0, 50, 40), reversed(box(0.4, 0.4, 49.6, 39.6))]
+
+  it('stays open where a famous place brings its own fence', () => {
+    const parts = openAlong(rings, 3, [10, 0.2, 30, 0.2], 0.8)
+    expect(parts).toHaveLength(1)
+    const [{ rings: [outline = []] = [], foot, top } = { foot: -1, top: -1 }] = parts ?? []
+    expect([foot, top]).toEqual([0, 3])
+    const corners = Array.from({ length: outline.length / 2 }, (_, i) =>
+      outline.slice(i * 2, i * 2 + 2),
+    )
+    // Nothing is left between the two ends of the line, and both ends are closed.
+    expect(corners.some(([x = 0, y = 0]) => y < 1 && x > 10.01 && x < 29.99)).toBe(false)
+    expect(corners.filter(([x = 0]) => x === 10 || x === 30)).toHaveLength(4)
+  })
+
+  it('stays closed when the fence belongs to another site', () => {
+    expect(openAlong(rings, 3, [10, -60, 30, -60], 0.8)).toBeNull()
   })
 })

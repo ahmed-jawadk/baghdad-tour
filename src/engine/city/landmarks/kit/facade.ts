@@ -55,6 +55,12 @@ export class Facade {
     return [this.from[0] + wx * along - wy * out, this.from[1] + wy * along + wx * out, up]
   }
 
+  /** The other side of this wall, `deep` metres behind it. Seen from there, it runs from left to right too. */
+  behind(deep: number): Facade {
+    const [from, to] = [this.place(this.length, 0, -deep), this.place(0, 0, -deep)]
+    return new Facade(this.shaper, [from[0], from[1]], [to[0], to[1]])
+  }
+
   private get out(): Local {
     return [-this.way[1], this.way[0], 0]
   }

@@ -149,6 +149,56 @@ export function glazedTiles(noise: Texture): Vec3 {
       const pattern = mix(mix(brick, ground, net), navy, second)
       ground.assign(mix(mix(brick, ground, 0.3), pattern, near))
     })
+    If(is('slanted').or(is('lozenges')).or(is('studs')), () => {
+      // Two families of slanting lines. Together they make a net of lozenges that are higher than wide.
+      const [rising, falling] = [place.x.add(place.y.mul(0.6)), place.x.sub(place.y.mul(0.6))]
+      const brick = color('#a8834f')
+      const dark = color('#4f3a2a')
+      const [p, q] = [rising.fract().sub(0.5), falling.fract().sub(0.5)]
+      // Single bricks, so that every line looks laid and not painted.
+      const laid = smoothstep(0.1, 0.16, place.y.mul(9).fract().sub(0.5).abs().oneMinus().sub(0.5))
+      const winding = stroke(p, 0.085, pixel)
+      const between = stroke(p.abs().sub(0.27), 0.075, pixel).mul(laid.mul(0.6).add(0.3))
+      const crossing = stroke(q, 0.06, pixel)
+      const ring = p.abs().max(q.abs())
+      const nested = stroke(ring.sub(0.16), 0.035, pixel).max(stroke(ring.sub(0.31), 0.035, pixel))
+      const stud = smoothstep(0.17, 0.14, ring)
+      const mesh = smoothstep(0.43, 0.46, ring)
+      const pattern = select(
+        is('slanted'),
+        mix(mix(brick, dark, between), ground, winding),
+        select(
+          is('lozenges'),
+          mix(mix(brick, dark, nested.mul(laid.mul(0.4).add(0.45))), ground, winding.max(crossing)),
+          mix(mix(brick, dark, mesh.mul(0.6)), ground, stud),
+        ),
+      )
+      ground.assign(mix(mix(mix(brick, dark, 0.16), ground, 0.14), pattern, near))
+    })
+    If(is('net'), () => {
+      const [rising, falling] = [place.x.add(place.y), place.x.sub(place.y)]
+      const ring = rising.fract().sub(0.5).abs().max(falling.fract().sub(0.5).abs())
+      const mesh = smoothstep(0.4, 0.43, ring).max(smoothstep(0.1, 0.07, ring))
+      const line = mix(ground, color('#3f6f6b'), 0.55)
+      ground.assign(mix(mix(ground, line, 0.3), mix(ground, line, mesh), near))
+    })
+    If(is('zigzag'), () => {
+      const wave = place.x.fract().sub(0.5).abs().mul(0.9)
+      const row = place.y.add(wave).fract()
+      const second = mix(navy, cream, detail.w)
+      const third = mix(color('#a8714b'), ground, detail.w)
+      const stripes = mix(
+        ground,
+        second,
+        smoothstep(0.3, 0.33, row).sub(smoothstep(0.62, 0.65, row)),
+      )
+      const painted = mix(
+        stripes,
+        third,
+        smoothstep(0.78, 0.81, row).sub(smoothstep(0.95, 0.98, row)),
+      )
+      ground.assign(mix(mix(mix(ground, second, 0.35), third, 0.15), painted, near))
+    })
     const worn = patches(noise, positionWorld.xz.add(positionWorld.y), 5)
     ground.mulAssign(worn.r.mul(0.22).add(0.87))
 

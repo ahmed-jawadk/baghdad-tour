@@ -1,15 +1,13 @@
 import { Facade, facadesOf } from '../kit/facade.ts'
 import { addGraves, addTombHouse } from '../kit/graves.ts'
+import { addMinaret, type Minaret } from '../kit/minaret.ts'
 import { addNicheCone, type NicheRow } from '../kit/niche-cone.ts'
 import { domeRings, rectangle, type Arch } from '../kit/outlines.ts'
 import {
   addArchFrame,
   addDrum,
   addFinial,
-  addHoneycomb,
   addParapet,
-  addRibbed,
-  addStages,
   archedOpening,
   DARK_ROOM,
   standBefore,
@@ -53,19 +51,17 @@ const ROWS: readonly NicheRow[] = [
  * World metres. The minaret is not on the map. Its place follows from two photos that look at the cone and the minaret
  * from different sides. See docs/research/landmark-models.md.
  */
-const MINARET = {
-  ...{ x: -610.6, y: 2532.2 },
-  ...{
-    foot: 1.6,
-    shaft: 12.1,
-    band: 13.6,
-    balcony: 15.9,
-    rail: 17.1,
-    neck: 22,
-    cap: 22.4,
-    tip: 24.5,
+const PLACE = { x: -610.6, y: 2532.2 } as const
+/** Half of the square block below the minaret, and its height. */
+const FOOT = { half: 1.6, high: 4.8 } as const
+const MINARET: Minaret = {
+  ...{ foot: FOOT.high, galleries: [{ comb: 13.6, floor: 15.9, rail: 17.1, radius: 2.48 }] },
+  ...{ radii: [1.58, 1.36], neck: 21.1, cap: 22, tip: 24.5, band: 1.5, ribs: 20, finial: 1.6 },
+  stuff: {
+    ...{ shaft: GLAZED, band: BORDER, comb: EDGE, shade: SHADE, rail: BORDER },
+    ...{ collar: BORDER, cap: RIBS, finial: IRON },
   },
-} as const
+}
 
 const HALL = { mosque: 5, tomb: 6, annex: 3.5 } as const
 
@@ -95,8 +91,9 @@ export const buildSuhrawardi: ModelBuilder = (site, { main, near }) => {
   addHall(model, model.localRing(mosque), HALL.mosque)
   addPortal(model, model.localRing(mosque))
   for (const annex of annexes) addHall(model, model.localRing(annex), HALL.annex)
-  const minaret = new Shaper(main, MINARET.x, MINARET.y, model.turn)
-  addMinaret(minaret, minaret.into(near))
+  const minaret = new Shaper(main, PLACE.x, PLACE.y, model.turn)
+  minaret.box([0, 0, -0.4], [FOOT.half * 2, FOOT.half * 2, FOOT.high + 0.4], BRICK)
+  addMinaret(minaret, minaret.into(near), [0, 0], MINARET)
 
   const houses = site.shapes.slice(5).map((_, i) => outlineOf(site, i + 5))
   return [
@@ -105,7 +102,7 @@ export const buildSuhrawardi: ModelBuilder = (site, { main, near }) => {
     { ring: ground, foot: -0.5, top: HALL.tomb },
     { ring: mosque, foot: -0.5, top: HALL.mosque },
     ...annexes.map((ring) => ({ ring, foot: -0.5, top: HALL.annex })),
-    roundOf(minaret, [0, 0], MINARET.foot, -0.5, MINARET.tip),
+    roundOf(minaret, [0, 0], FOOT.half, -0.5, MINARET.tip),
     ...houses.map((ring) => addTombHouse(model, ring)),
     ...addGraves(model, {
       ring: model.localRing(CEMETERY),
@@ -230,60 +227,4 @@ function addPortal(model: Shaper, ring: readonly number[]): void {
   addArchFrame(gate, shape, 0.22, 0.08, EDGE)
   gate.raised([rectangle(0.5, 5.4, wide - 0.5, 6.3)], 0, 0.06, RELIEF)
   gate.raised([rectangle(0, high - 0.3, wide, high + 0.1)], -1.1, 0.14, EDGE)
-}
-
-/** Round, with slanting patterns of glazed brick, a gallery on rows of niches, and a cap of bare ribs. */
-function addMinaret(model: Shaper, near: Shaper): void {
-  const { foot, shaft, band, balcony, rail, neck, cap, tip } = MINARET
-  model.box([0, 0, -0.4], [foot * 2, foot * 2, 5.2], BRICK)
-  const comb = addStages(
-    model,
-    [0, 0, 4.8],
-    [
-      { high: shaft - 4.8, foot: 1.58, head: 1.54, stuff: GLAZED },
-      { high: band - shaft, foot: 1.58, stuff: BORDER },
-    ],
-    24,
-  )
-  addHoneycomb(
-    near,
-    [0, 0, comb],
-    { from: 1.6, to: 2.42, high: balcony - comb, rows: 3, around: 16 },
-    EDGE,
-    SHADE,
-  )
-  model.turned(
-    [0, 0, comb],
-    [
-      [0, 1.5],
-      [balcony - comb, 2.3],
-    ],
-    24,
-    RIBS,
-  )
-  const top = addStages(
-    model,
-    [0, 0, balcony],
-    [
-      { high: rail - balcony, foot: 2.48, stuff: BORDER },
-      { high: neck - rail - 0.9, foot: 1.36, head: 1.33, stuff: GLAZED },
-      { high: 0.5, foot: 1.38, stuff: smooth('#d8cdb8') },
-      { high: 0.4, foot: 1.38, stuff: BORDER },
-    ],
-    24,
-  )
-  addRibbed(
-    model,
-    [0, 0, top],
-    [
-      [0, 1.38],
-      [cap - neck, 1.52],
-      [0.9, 1.5],
-      [1.5, 1.16],
-      [2.05, 0.6],
-      [tip - neck, 0.06],
-    ],
-    { ribs: 20, deep: 0.12, stuff: RIBS },
-  )
-  addFinial(model, [0, 0, tip - 0.05], 1.6, IRON)
 }

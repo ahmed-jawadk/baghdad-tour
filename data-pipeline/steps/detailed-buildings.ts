@@ -18,6 +18,12 @@ interface InParts extends Correction {
   readonly top?: number
 }
 
+/** Outlines on the map where no building stands. */
+interface Gone {
+  readonly name: string
+  readonly ways: readonly number[]
+}
+
 export interface Corrections {
   readonly heights: ReadonlyMap<string, number>
   readonly parts: ReadonlyMap<string, readonly BuildingPart[]>
@@ -30,6 +36,20 @@ const middleOf = ({ way, at, name }: Correction): string => {
   if (at) return `ST_Point(${at[0]}, ${at[1]})`
   if (way) return `(SELECT ST_Centroid(ST_MakePolygon(g)) FROM ways WHERE id = ${way})`
   throw new Error(`${name} has no place`)
+}
+
+/** Takes away buildings that don't exist. Call it before anything else reads them, so that the street closes the gap. */
+export async function leaveOutBuildings(db: Database): Promise<void> {
+  const { gone } = JSON.parse(readFileSync(FILES.buildingHeights, 'utf8')) as {
+    readonly gone: readonly Gone[]
+  }
+  for (const { name, ways } of gone) {
+    const outlines = `SELECT ST_Centroid(ST_MakePolygon(g)) AS middle FROM ways WHERE id IN (${ways.join(', ')})`
+    const found = await db.all(outlines)
+    if (found.length !== ways.length) throw new Error(`Not on the map any more: ${name}`)
+    await db.run(`DELETE FROM buildings WHERE source = 'traced' AND id IN (
+      SELECT b.id FROM buildings b JOIN (${outlines}) w ON ST_DWithin(ST_Centroid(b.g), w.middle, 1))`)
+  }
 }
 
 /**

@@ -14,5 +14,15 @@ export const TILE_PATTERNS = [
   'garden',
   /** Diamonds of glazed brick around a minaret. */
   'diamonds',
+  /** Brick with slanting lines of glazed stones that wind around a minaret, and darker bricks between them. */
+  'slanted',
+  /** Brick with large glazed lozenges, and smaller dark ones inside each other. */
+  'lozenges',
+  /** Brick with a fine net, and a small glazed stone in every mesh. */
+  'studs',
+  /** A thin net on a ground of the chosen colour, for domes of brick or pale tiles. */
+  'net',
+  /** Zigzag lines around a dome. */
+  'zigzag',
 ] as const
 export type TilePattern = (typeof TILE_PATTERNS)[number]

@@ -1,4 +1,5 @@
 import polygonClipping, { type MultiPolygon, type Polygon } from 'polygon-clipping'
+import { outlineOfDeck } from './deck.ts'
 import { insideShape } from '../../src/engine/world/geometry.ts'
 import type { BuildingPart, Coordinates } from '../../src/shared/tile.ts'
 
@@ -61,6 +62,19 @@ const toParts = (shapes: MultiPolygon, foot: number, top: number): BuildingPart[
   shapes
     .map((shape) => ({ foot, top, rings: shape.map((ring) => ring.slice(0, -1).flat()) }))
     .filter(({ rings: [outline = []] }) => areaOf(outline) > CRUMB)
+
+/** A wall with a gap along a line, `half` metres to both sides of it. */
+export function openAlong(
+  rings: readonly Coordinates[],
+  height: number,
+  line: Coordinates,
+  half: number,
+): BuildingPart[] | null {
+  const gap = toShape([outlineOfDeck(line, half, 0)])
+  const whole = toShape(rings)
+  if (polygonClipping.intersection(whole, gap).length === 0) return null
+  return toParts(polygonClipping.difference(whole, gap), 0, height)
+}
 
 /**
  * Opens a building where roads pass through it. On the map, an arch or a gate is only an outline. Without this it would
