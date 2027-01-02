@@ -6,6 +6,7 @@ import { buffersOfGrid, buildGrid } from '@/engine/ride/segment-grid.ts'
 import { reachOf, type LandmarkSite } from '@/shared/landmarks.ts'
 import { at } from '@/shared/outline.ts'
 import type { ModelBuilder, Solid, Statues } from './model.ts'
+import { buildAbboud } from './models/abboud.ts'
 import { buildAbbasidPalace } from './models/abbasid-palace.ts'
 import { buildAbuHanifa, buildAdhamiyaClock } from './models/abu-hanifa.ts'
 import { buildAhmadiya } from './models/ahmadiya.ts'
@@ -18,13 +19,16 @@ import { buildHaydarKhana } from './models/haydar-khana.ts'
 import { buildJumhuriyaArch } from './models/jumhuriya-arch.ts'
 import { buildKadhimiya } from './models/kadhimiya.ts'
 import { buildKahramana } from './models/kahramana.ts'
+import { buildKhilaniMosque } from './models/khilani-mosque.ts'
 import { buildKhulafa } from './models/khulafa.ts'
+import { buildMarjanBuilding } from './models/marjan-building.ts'
 import { buildMaruf } from './models/maruf.ts'
 import { buildMurjan } from './models/murjan.ts'
 import { buildMuradiya } from './models/muradiya.ts'
 import { buildMustansiriya } from './models/mustansiriya.ts'
 import { buildMutanabbi } from './models/mutanabbi.ts'
 import { buildMutanabbiLanding } from './models/mutanabbi-landing.ts'
+import { buildQadiriya } from './models/qadiriya.ts'
 import { buildQishla } from './models/qishla.ts'
 import { buildQishlaClock } from './models/qishla-clock.ts'
 import { buildRusafi } from './models/rusafi.ts'
@@ -44,6 +48,7 @@ import { buildShahrazad } from './models/shahrazad.ts'
 import { buildSuhrawardi } from './models/suhrawardi.ts'
 import { buildSuspensionBridge } from './models/suspension-bridge.ts'
 import { buildWazir } from './models/wazir.ts'
+import { buildZahawi } from './models/zahawi.ts'
 import { buildZubayda } from './models/zubayda.ts'
 import { buildArmenianChurch } from './models/armenian-church.ts'
 import { buildFirdos } from './models/firdos.ts'
@@ -104,6 +109,11 @@ export const MODELS: Readonly<Record<string, ModelBuilder>> = {
   ishtar: buildIshtar,
   palestine: buildPalestine,
   'national-theatre': buildNationalTheatre,
+  'khilani-mosque': buildKhilaniMosque,
+  qadiriya: buildQadiriya,
+  zahawi: buildZahawi,
+  abboud: buildAbboud,
+  'marjan-building': buildMarjanBuilding,
 }
 
 /** One famous place, ready for the graphics card. */

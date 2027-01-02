@@ -16,11 +16,11 @@ export interface SignSheet {
 
 /** Paints the sheet in the background, because fonts and thousands of letters would stop the picture for a moment. */
 export function createSignSheet(): SignSheet {
-  const { size } = SHEET
+  const { width, height } = SHEET
   const picture = new DataTexture(
-    new Uint8Array(size * size * 2),
-    size,
-    size,
+    new Uint8Array(width * height * 2),
+    width,
+    height,
     RGFormat,
     UnsignedByteType,
   )

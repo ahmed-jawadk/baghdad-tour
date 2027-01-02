@@ -1,3 +1,5 @@
+import { at } from '@/shared/outline.ts'
+
 /** Flat shapes for walls and openings: a list of points, metres to the right and up, anticlockwise. */
 export type Outline = readonly number[]
 
@@ -79,4 +81,17 @@ export function domeRings(
     [0, height],
     steps,
   ).map(([r, up]) => [up, Math.max(r, 0)])
+}
+
+/** People often draw a cut corner as two short walls. This leaves out the point between them, for a door in the middle. */
+export function straightCorner(ring: readonly number[]): number[] {
+  const count = ring.length
+  const long = (i: number): number =>
+    Math.hypot(at(ring, i + 2) - at(ring, i), at(ring, i + 3) - at(ring, i + 1))
+  for (let i = 0; i < count; i += 2)
+    if (long(i) < 4 && long(i + 2) < 4) {
+      const middle = (i + 2) % count
+      return ring.filter((_, k) => k !== middle && k !== middle + 1)
+    }
+  return [...ring]
 }

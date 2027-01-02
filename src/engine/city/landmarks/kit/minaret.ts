@@ -1,4 +1,5 @@
 /** The minaret of old Baghdad: a round shaft of patterned brick, a gallery on rows of niches, and a ribbed cap. */
+import { domeRings } from './outlines.ts'
 import { addFinial, addHoneycomb, addRibbed, addStages, type Stage } from './parts.ts'
 import type { Shaper } from './shaper.ts'
 import { closing, type Stuff } from './stuff.ts'
@@ -38,6 +39,7 @@ export interface Minaret {
   }
   /** Rows of niches below a gallery. */
   readonly rows?: number
+  /** Ribs of the cap. 0 makes it smooth, like a small dome. */
   readonly ribs?: number
   readonly finial?: number
 }
@@ -111,6 +113,11 @@ function addCap(
   }: { foot: number; tip: number; radius: number; ribs: number; stuff: Stuff },
 ): void {
   const high = tip - foot
+  if (ribs === 0) {
+    const rings = domeRings(radius * 1.04, high)
+    model.turned([right, front, foot], rings, 24, closing(stuff, radius))
+    return
+  }
   addRibbed(
     model,
     [right, front, foot],

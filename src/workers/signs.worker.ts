@@ -83,8 +83,9 @@ async function paint(): Promise<Uint8Array<ArrayBuffer>> {
       fonts.add(await new FontFace(`sign-${hand}`, `url(${url})`).load()),
     ),
   )
-  const { size } = SHEET
-  const brush = new OffscreenCanvas(size, size).getContext('2d', { willReadFrequently: true })
+  const brush = new OffscreenCanvas(SHEET.width, SHEET.height).getContext('2d', {
+    willReadFrequently: true,
+  })
   if (!brush) throw new Error('this browser cannot paint in the background')
   brush.textAlign = 'center'
   brush.direction = 'rtl'
@@ -112,9 +113,10 @@ async function paint(): Promise<Uint8Array<ArrayBuffer>> {
     const place = { x: left + width / 2, y: top + height / 2, size: 74, most: width - 16 }
     write(brush, text, hand, place)
   }
-  const { data } = brush.getImageData(0, 0, size, size)
-  const pixels = new Uint8Array(size * size * 2)
-  for (let i = 0; i < size * size; i++) {
+  const { data } = brush.getImageData(0, 0, SHEET.width, SHEET.height)
+  const count = SHEET.width * SHEET.height
+  const pixels = new Uint8Array(count * 2)
+  for (let i = 0; i < count; i++) {
     pixels[i * 2] = data[i * 4] ?? 0
     pixels[i * 2 + 1] = data[i * 4 + 1] ?? 0
   }

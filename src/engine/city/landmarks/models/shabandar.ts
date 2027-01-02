@@ -2,7 +2,7 @@ import { SHABANDAR_SIGN } from '@/content/shop-signs.ts'
 import type { Ring } from '@/engine/city/build/lathe.ts'
 import { at, inset } from '@/shared/outline.ts'
 import { facadesOf, type Facade } from '../kit/facade.ts'
-import { rectangle, type Arch } from '../kit/outlines.ts'
+import { rectangle, straightCorner, type Arch } from '../kit/outlines.ts'
 import { addArchFrame, addParapet, archedOpening, DARK_GLASS, DARK_ROOM } from '../kit/parts.ts'
 import { Shaper, type Local } from '../kit/shaper.ts'
 import { brick, smooth } from '../kit/stuff.ts'
@@ -54,19 +54,6 @@ export const buildShabandar: ModelBuilder = (site, { main, near, signs }) => {
     addLamp(model.into(near), wall, door.middle)
   })
   return [{ ring: model.worldRing(own), foot: -0.5, top: UP.roof }]
-}
-
-/** Leaves out the point in the middle of the corner, between its two short walls. */
-function straightCorner(ring: readonly number[]): number[] {
-  const count = ring.length
-  const long = (i: number): number =>
-    Math.hypot(at(ring, i + 2) - at(ring, i), at(ring, i + 3) - at(ring, i + 1))
-  for (let i = 0; i < count; i += 2)
-    if (long(i) < 4 && long(i + 2) < 4) {
-      const middle = (i + 2) % count
-      return ring.filter((_, k) => k !== middle && k !== middle + 1)
-    }
-  return [...ring]
 }
 
 const doorOf = ({ length }: Facade): Arch => ({

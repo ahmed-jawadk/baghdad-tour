@@ -31,10 +31,15 @@ export interface LandmarkSite {
   readonly shapes: readonly (readonly Coordinates[])[]
   /** Metres around the middle that the model fills, where the map has no building. 0 for all others. */
   readonly clear: number
-  /** Metres from its edge where its card appears, when no street comes as close as the usual distance. */
+  /**
+   * Metres from its edge where its card appears: more than usual when no street comes close, and less when something
+   * more important stands beside it.
+   */
   readonly greet?: number
   /** The middle of old city walls or of a fence that belong to it, as lines in world metres. */
   readonly walls?: readonly Coordinates[]
+  /** The paved ground between its buildings, in world metres. */
+  readonly court?: Coordinates
   /** Only for bridges. */
   readonly deck?: BridgeDeck
   /** The largest first. */

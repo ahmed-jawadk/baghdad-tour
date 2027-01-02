@@ -97,8 +97,8 @@ describe('who drives', () => {
   it('has room on the sign sheet for everything that is written on them', () => {
     for (const name of Object.keys(VEHICLE_SIGNS) as (keyof typeof VEHICLE_SIGNS)[]) {
       const { left, top, width, height } = VEHICLE_PLACES[name]
-      expect(left + width).toBeLessThanOrEqual(SHEET.size)
-      expect(top + height).toBeLessThanOrEqual(SHEET.size)
+      expect(left + width).toBeLessThanOrEqual(SHEET.width)
+      expect(top + height).toBeLessThanOrEqual(SHEET.height)
     }
   })
 })

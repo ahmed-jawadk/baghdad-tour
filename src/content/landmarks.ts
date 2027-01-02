@@ -371,4 +371,46 @@ export const LANDMARK_TEXTS: Readonly<Record<string, LandmarkText>> = {
       en: 'Its roof looks like a tent, and its front has four arches.',
     },
   },
+  // Historians don't agree who lies there, so the card names the shrine and nobody else.
+  'khilani-mosque': {
+    name: { ar: 'جامع ومرقد الخلاني', en: 'Al-Khilani Mosque and Shrine' },
+    about: {
+      ar: 'جامع قديم فيه مرقد، ومنه أخذت ساحة الخلاني اسمها.',
+      en: 'An old mosque with a shrine. Al-Khilani Square is named after it.',
+    },
+  },
+  qadiriya: {
+    name: { ar: 'الحضرة القادرية', en: 'Al-Qadiriya Shrine' },
+    about: {
+      ar: 'مرقد الشيخ عبد القادر الكيلاني، المتوفى سنة 1166، وجامعه ومكتبته في محلة باب الشيخ.',
+      en: 'The shrine, mosque and library of Sheikh Abdul Qadir al-Gilani, who died in 1166, in Bab al-Sheikh.',
+    },
+  },
+  zahawi: {
+    name: { ar: 'مقهى الزهاوي', en: 'Al-Zahawi Café' },
+    about: {
+      ar: 'مقهى من سنة 1917، سُمي باسم الشاعر جميل صدقي الزهاوي.',
+      en: 'A café of 1917, named after the poet Jamil Sidqi al-Zahawi.',
+    },
+  },
+  // Sources disagree about its year, 1955 or 1959.
+  abboud: {
+    name: { ar: 'عمارة عبود', en: 'Abboud Building' },
+    by: {
+      ar: 'المعماريان عبد الله إحسان كامل ورفعة الجادرجي',
+      en: 'Architects Abdullah Ihsan Kamil and Rifat Chadirji',
+    },
+    about: {
+      ar: 'مبنى دائري من خمسينيات القرن الماضي، عند مدخل الشورجة.',
+      en: 'A round building of the 1950s, at the entrance of the Shorja market.',
+    },
+  },
+  'marjan-building': {
+    name: { ar: 'عمارة مرجان', en: 'Marjan Building' },
+    by: { ar: 'المعمار جعفر علاوي، خمسينيات القرن الماضي', en: 'Architect Jafar Allawi, 1950s' },
+    about: {
+      ar: 'محلات ومكاتب، تنحني واجهتها من ساحة التحرير إلى شارع السعدون.',
+      en: 'Shops and offices, with a front that curves from Tahrir Square into Al-Sadoun Street.',
+    },
+  },
 }

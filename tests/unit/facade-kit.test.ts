@@ -196,7 +196,7 @@ describe('old quarters', () => {
 
 describe('shop signs', () => {
   it('fit on the sheet and use only Arabic letters', () => {
-    expect(BADGE_TOP).toBeLessThan(SHEET.size)
+    expect(BADGE_TOP).toBeLessThan(SHEET.height)
     expect(SHEET.sign.width / SHEET.sign.height).toBeCloseTo(SIGN.shape)
     // گ and چ belong to Baghdadi words. Other Persian letters only look like Arabic ones and are typing mistakes.
     const allowed = /^[\u0621-\u063A\u0641-\u0652گچ ]+$/

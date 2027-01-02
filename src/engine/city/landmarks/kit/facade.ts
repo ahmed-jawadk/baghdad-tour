@@ -61,6 +61,12 @@ export class Facade {
     return new Facade(this.shaper, [from[0], from[1]], [to[0], to[1]])
   }
 
+  /** The same wall, but writing into another mesh, for its fine parts. */
+  on(shaper: Shaper): Facade {
+    const [from, to] = [this.place(0, 0, 0), this.place(this.length, 0, 0)]
+    return new Facade(shaper, [from[0], from[1]], [to[0], to[1]])
+  }
+
   private get out(): Local {
     return [-this.way[1], this.way[0], 0]
   }

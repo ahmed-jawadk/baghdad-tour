@@ -86,7 +86,9 @@ export function createKitMaterial(noise: Texture, signs: Texture): MeshLambertNo
     const corner = vec2(number.sub(row.mul(columns)), row)
       .add(vec2(u, v))
       .mul(cell)
-    const pixel = corner.add(vec2(0, select(badge, float(BADGE_TOP), float(0)))).div(SHEET.size)
+    const pixel = corner
+      .add(vec2(0, select(badge, float(BADGE_TOP), float(0))))
+      .div(vec2(SHEET.width, SHEET.height))
     const seen = select(badge, face.z.abs(), face.z).greaterThan(0.5)
     return texture(signs, pixel).rg.mul(select(seen, 1, 0))
   })

@@ -101,6 +101,7 @@ export const LETTERING: readonly Lettering[] = [
   { text: 'الله أكبر', hand: 'kufi' },
   { text: 'فندق عشتار', hand: 'ruqaa' },
   { text: 'اتحاد الصناعات العراقي', hand: 'kufi' },
+  { text: 'مقهى الزهاوي', hand: 'ruqaa' },
 ]
 
 /** One or two short words for small square signs. */
@@ -131,9 +132,10 @@ export const RUSAFI_LETTERS = SIGNS.length
 export const RIVER_TAXI_SIGN = RUSAFI_LETTERS + 3
 /** Number of the words on the flag of Iraq. */
 export const FLAG_LETTERS = RUSAFI_LETTERS + 4
-/** Numbers of the names on two large buildings. */
+/** Numbers of the names on single buildings. */
 export const ISHTAR_LETTERS = RUSAFI_LETTERS + 5
 export const INDUSTRIES_LETTERS = RUSAFI_LETTERS + 6
+export const ZAHAWI_LETTERS = RUSAFI_LETTERS + 7
 
 type Range = readonly [first: number, count: number]
 /** Where the pictures for each kind of street are in a list. */

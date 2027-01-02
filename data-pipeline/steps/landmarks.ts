@@ -38,6 +38,10 @@ interface LandmarkInput {
   readonly paved?: boolean
   /** Grass on the map that stays grass in a paved square. */
   readonly lawns?: readonly number[]
+  /** The edge of all its land. Only buildings that somebody drew on the map stand there. */
+  readonly grounds?: readonly (readonly [lon: number, lat: number])[]
+  /** The edge of a courtyard between several buildings. The model paves it, so no trees of ours stand there. */
+  readonly court?: readonly (readonly [lon: number, lat: number])[]
   /** The wall around its site on the map. We don't invent houses inside it. */
   readonly yard?: number
   /** See LandmarkSite. */
@@ -197,6 +201,13 @@ export async function readLandmarks(
     if (yard)
       await db.run(`INSERT INTO landmark_courts SELECT id FROM buildings WHERE source = 'plot'
         AND ST_Intersects(g, (SELECT ST_MakePolygon(g) FROM ways WHERE id = ${yard}))`)
+  const courts = new Map(
+    landmarks.flatMap(({ id, court }) => (court ? [[id, lineOnMap(court)] as const] : [])),
+  )
+  for (const { grounds } of landmarks)
+    if (grounds)
+      await db.run(`INSERT INTO landmark_courts SELECT id FROM buildings WHERE source <> 'traced'
+        AND ST_Contains(ST_GeomFromText('${polygonText(lineOnMap(grounds))}'), ST_Centroid(g))`)
   const paved = landmarks.filter((l) => l.pavedCourts).map((l) => quote(l.id))
   await db.run(`CREATE OR REPLACE TABLE landmark_squares AS
     SELECT ST_MakePolygon(ST_ExteriorRing(g)) AS g FROM landmark_shapes
@@ -241,6 +252,7 @@ export async function readLandmarks(
     const first = own[0]
     const deck = bridges.get(id)
     const lines = walls.get(id)
+    const court = courts.get(id)
     return {
       id,
       x: round(first?.x ?? 0),
@@ -249,6 +261,7 @@ export async function readLandmarks(
       clear,
       ...(greet !== undefined && { greet }),
       ...(lines && { walls: lines }),
+      ...(court && { court }),
       ...(deck && {
         deck: {
           ...deck,
@@ -281,6 +294,7 @@ export async function readLandmarks(
       ...sites.flatMap(({ shapes }) =>
         shapes.flatMap((rings) => rings.slice(0, 1).map((ring) => ({ ring, flat: true }))),
       ),
+      ...[...courts.values()].map((ring) => ({ ring, flat: true })),
       ...landmarks.flatMap(({ free }) =>
         free ? [{ ring: outlineOfDeck(lineOnMap(free), 0, BESIDE_VIEW), flat: true }] : [],
       ),
