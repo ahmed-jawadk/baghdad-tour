@@ -20,6 +20,7 @@ const ENGINE_OF: Partial<Readonly<Record<VehicleKind, Engine>>> = {
   motorcycle: 'small',
   tuktuk: 'small',
   kia: 'diesel',
+  hiace: 'diesel',
   bus: 'diesel',
   doubleDecker: 'diesel',
 }
@@ -29,6 +30,7 @@ const HORNS: Partial<Readonly<Record<VehicleKind, readonly [number, number]>>> =
   tuktuk: [470, 560],
   bicycle: [2100, 2650],
   kia: [395, 495],
+  hiace: [415, 520],
   bus: [260, 330],
   doubleDecker: [250, 315],
 }

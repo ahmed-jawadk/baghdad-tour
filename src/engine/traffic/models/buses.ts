@@ -57,7 +57,7 @@ function addFittings(
   for (const z of [-wheelbase / 2, wheelbase / 2]) {
     shape.arch(hull, [z, radius], radius + 0.1)
     for (const s of [-1, 1])
-      shape.carWheel(s * (hull.half - 0.15), [z, radius], radius, 0.28, STEEL)
+      shape.carWheel(s * (hull.half - 0.13), [z, radius], radius, 0.28, STEEL)
   }
   for (const s of [-1, 1]) {
     shape.block([s * 0.92, 0.72, front - 0.005], [0.42, 0.17, 0.06], HEADLIGHT)

@@ -21,7 +21,10 @@ const SHIRTS = [
 ] as const
 const NONE = ['#888888'] as const
 
-/** Tuk-tuks in photos of Baghdad are yellow, orange and red. The colours of the Kia are our guess. */
+/**
+ * Tuk-tuks in photos of Baghdad are yellow, orange and red. Dark red, green and white minibuses are in the owner's
+ * photos of 2027-01-02, and blue and white ones in photos of شارع حيفا. The second colour is their sill.
+ */
 export const VEHICLE_COLOURS: Readonly<Record<FleetKind, VehicleColours>> = {
   motorcycle: {
     paint: ['#a3171a', '#1a1b1e', '#1d3f7c', '#b9bcbf', '#1f5f4a', '#c2761b'],
@@ -44,10 +47,11 @@ export const VEHICLE_COLOURS: Readonly<Record<FleetKind, VehicleColours>> = {
     clothes: SHIRTS,
   },
   kia: {
-    paint: ['#eceae4', '#eceae4', '#e4e0d4', '#d9dad9', '#c9ccce'],
-    second: ['#2a7f86', '#2f5fa0', '#a8302a', '#d9d6cd', '#c98a2b'],
+    paint: ['#7a2230', '#7a2230', '#1d6650', '#1d6650', '#2c4f86', '#e9e7e0', '#e9e7e0'],
+    second: ['#aeb4ba', '#a3a9ad', '#aaa9a2'],
     clothes: NONE,
   },
+  hiace: { paint: ['#f1f0ec', '#f1f0ec', '#e8e6df'], second: ['#b4b6b6'], clothes: NONE },
   ...{
     bus: { paint: NONE, second: NONE, clothes: NONE },
     doubleDecker: { paint: NONE, second: NONE, clothes: NONE },

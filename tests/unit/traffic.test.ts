@@ -80,7 +80,10 @@ describe('who drives', () => {
       VEHICLES.filter((kind) => /car$|taxi|pickup/i.test(kind) && kind !== 'handcart'),
     ).toEqual([])
     expect([...VEHICLES].sort()).toEqual(
-      ['bicycle', 'bus', 'doubleDecker', 'handcart', 'kia', 'motorcycle', 'tram', 'tuktuk'].sort(),
+      [
+        ...['bicycle', 'bus', 'doubleDecker', 'handcart', 'hiace', 'kia'],
+        ...['motorcycle', 'tram', 'tuktuk'],
+      ].sort(),
     )
   })
 

@@ -24,7 +24,7 @@ import {
   type Vec4,
 } from '@/engine/city/look/parts.ts'
 import { brakeLight, HEADLIGHT_COLOUR, paintOf, shineOf } from '@/engine/ride/model/bike-look.ts'
-import { JOINT } from './models/vehicle-writer.ts'
+import { JOINT, VARIANT_STEP } from './models/vehicle-writer.ts'
 
 /** The groups of four numbers that a corner brings along. See vehicle-writer.ts. */
 export const CORNER = {
@@ -41,7 +41,7 @@ export const VEHICLE = {
   pose: 'fleetPose',
   /** Paint, second colour, clothes, and size from 0 to 1. */
   colours: 'fleetColours',
-  /** Which lamps shine, which variant it is, and whether it has a passenger. */
+  /** Which lamps shine, which variant it is, and its luck from 0 to 1: a low number brings a passenger. */
   state: 'fleetState',
 } as const
 
@@ -83,22 +83,26 @@ export function createFleetMaterial(signs: Texture): MeshLambertNodeMaterial {
     group(VEHICLE.state),
   ]
 
+  /** 0 for what every variant has, and otherwise the number of the variant plus one. */
+  const owner = joint.x.div(VARIANT_STEP).floor()
+  const kind = joint.x.sub(owner.mul(VARIANT_STEP))
+
   /** Wheels turn around their axle. Everything leans and pitches with the vehicle. */
   const turned = (point: Vec3, isPlace: boolean): Vec3 => {
     const axle = vec3(0, joint.y, joint.z)
     const roll = pose.z.div(joint.w.max(0.01)).negate()
     const rolled = isPlace ? aroundX(point.sub(axle), roll).add(axle) : aroundX(point, roll)
-    const own = select(isJoint(joint.x, JOINT.wheel), rolled, point)
+    const own = select(isJoint(kind, JOINT.wheel), rolled, point)
     return aroundY(aroundX(aroundZ(own, pose.y.negate()), pose.x), place.w.negate())
   }
   material.positionNode = Fn(() => {
     const swung = positionGeometry
       .add(first.xyz.mul(cos(pose.w)))
       .add(second.xyz.mul(sin(pose.w))) as unknown as Vec3
-    const hidden = isJoint(joint.x, JOINT.either)
-      .and(state.y.greaterThan(0.5))
-      .or(isJoint(joint.x, JOINT.or).and(state.y.lessThan(0.5)))
-      .or(isJoint(joint.x, JOINT.maybe).and(state.z.lessThan(0.5)))
+    const hidden = owner
+      .greaterThan(0.5)
+      .and(owner.sub(1).sub(state.y).abs().greaterThan(0.5))
+      .or(isJoint(kind, JOINT.maybe).and(state.z.greaterThanEqual(joint.y)))
     const corner = turned(select(hidden, vec3(0, 0.4, 0), swung), true).mul(colours.w)
     return corner.add(place.xyz)
   })()

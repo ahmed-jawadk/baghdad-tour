@@ -92,7 +92,16 @@ Empty cache, 20 Mbps, 1920 × 1080. In brackets: Phase 5.
 - **No more glitching.** Vehicles could spin around, jump sideways and drive backwards in tight bends. Now only the front axle follows the line and the rear axle is pulled along behind it, as on a real vehicle.
 - Drivers go back to their lane before a bend, avoid hairpins and dead ends, and see earlier that somebody is changing into their lane.
 - `npm run test:roads -- traffic` fails when a vehicle spins, jumps or drives backwards.
-- **Still open:** the Kia, which waits for the owner's photos.
+- **Still open:** the Kia, which waits for the owner's photos. They came on 2027-01-02, see below.
+
+## Minibuses from the owner's photos, 2027-01-02
+- **Three instead of one:** an old dark red Kia with a flat face and a chrome bumper, a rounder green Kia with a silver sill, and the long white HiAce with its high roof. Some carry a rack, a water tank or white rings on their tyres.
+- **The HiAce drives on its own:** it is half a metre longer, so it turns wider. Together there are as many minibuses as before.
+- **No more draw calls:** all three share one drawing. Each vehicle says which of the three it is, and the graphics card hides the other two.
+- **Fixed on the way:** the rims of minibuses and buses were never visible. Each tyre is closed at its sides, and that lid lay in front of the rim.
+- No logos of makers, as on all vehicles.
+
+![The three minibuses](img/phase-6a-minibuses.jpg)
 
 ## Walls on bridges, 2026-12-31
 The owner found walls across جسر الطابقين and جسر الجمهورية. A new check measured every road in the city, every two metres, and found three causes:

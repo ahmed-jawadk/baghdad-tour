@@ -20,6 +20,7 @@ import { freeMesh } from '@/engine/city/shapes.ts'
 import { seededRandom } from '@/shared/random.ts'
 import { CORNER, VEHICLE } from './fleet-look.ts'
 import type { FleetModels } from './models/all-models.ts'
+import { drawnAs, type ModelName } from './models/drawn-as.ts'
 import { CORNER_NUMBERS, type ModelData } from './models/vehicle-writer.ts'
 import type { Traffic } from './traffic.ts'
 import { blendPose } from './pose.ts'
@@ -36,7 +37,8 @@ interface Looks {
   readonly second: number
   readonly clothes: number
   readonly variant: number
-  readonly passenger: number
+  /** From 0 to 1. Decides about everything that only some have, such as a passenger. */
+  readonly luck: number
 }
 
 const packed = (hex: string): number => parseInt(hex.slice(1), 16)
@@ -47,9 +49,10 @@ export function looksOf(kind: FleetKind, number: number): Looks {
   const pick = (list: readonly string[]): number =>
     packed(list[Math.floor(random() * list.length)] ?? '#888888')
   const { paint, second, clothes } = VEHICLE_COLOURS[kind]
+  const { variants } = drawnAs(kind)
   return {
     ...{ paint: pick(paint), second: pick(second), clothes: pick(clothes) },
-    ...{ variant: random() < 0.5 ? 0 : 1, passenger: random() < 0.6 ? 1 : 0 },
+    ...{ variant: variants[Math.floor(random() * variants.length)] ?? 0, luck: random() },
   }
 }
 
@@ -117,7 +120,7 @@ export class Fleet {
   readonly root = new Group()
   private readonly material: Material
   private readonly quality: Quality
-  private readonly crowds = new Map<FleetKind, { readonly near: Crowd; readonly far: Crowd }>()
+  private readonly crowds = new Map<ModelName, { readonly near: Crowd; readonly far: Crowd }>()
   private readonly looks = new Map<number, Looks>()
   /** All places are stored relative to this point, because small numbers are more precise on a graphics card. */
   private readonly middle = { x: 0, y: 0 }
@@ -134,21 +137,21 @@ export class Fleet {
   }
 
   receive(models: FleetModels): void {
-    const kinds = Object.keys(models) as FleetKind[]
-    for (const kind of kinds) {
-      const few = kind === 'tram' ? 1 : kind === 'light' ? 40 : this.quality.vehicles
+    const names = Object.keys(models) as ModelName[]
+    for (const name of names) {
+      const few = name === 'tram' ? 1 : name === 'light' ? 40 : this.quality.vehicles
       const crowd = (model: ModelData, room: number): Crowd => {
         const made = new Crowd(model, room, this.material)
         this.root.add(made.mesh)
         return made
       }
       const pair = {
-        near: crowd(models[kind].near, Math.min(few, 40)),
-        far: crowd(models[kind].far, few),
+        near: crowd(models[name].near, Math.min(few, 40)),
+        far: crowd(models[name].far, few),
       }
       onLayers(pair.near.mesh, LAYER.picture, LAYER.traffic)
       onLayers(pair.far.mesh, LAYER.picture, LAYER.traffic)
-      this.crowds.set(kind, pair)
+      this.crowds.set(name, pair)
     }
   }
 
@@ -169,16 +172,16 @@ export class Fleet {
     for (const { kind, before, pose, braking, number, grown } of traffic.shown()) {
       const { x, y, up, heading, pitch, lean, rolled } = blendPose(before, pose, share)
       const away = Math.hypot(x - eye.x, y + eye.z, up - eye.y)
-      const crowds = this.crowds.get(kind)
+      const crowds = this.crowds.get(drawnAs(kind).model)
       if (!crowds || away > reach) continue
-      const { paint, second, clothes, variant, passenger } = this.looksOf(kind, number)
+      const { paint, second, clothes, variant, luck } = this.looksOf(kind, number)
       const turn = TURN_LENGTH[kind]
       const size = VEHICLE_TYPES[kind].length > 6 ? 1.6 : 1
       crowds[away < quality.fineVehicles * size ? 'near' : 'far'].add([
         ...[x - middle.x, up, middle.y - y, heading],
         ...[pitch, lean, rolled, turn ? (rolled / turn) * Math.PI * 2 : 0],
         ...[paint, second, clothes, grown * grown * (3 - 2 * grown)],
-        ...[braking ? 1 : 0, variant, passenger, 0],
+        ...[braking ? 1 : 0, variant, luck, 0],
       ])
     }
     this.addLights(traffic, eye, reach)

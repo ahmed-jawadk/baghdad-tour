@@ -28,12 +28,12 @@ export const JOINT = {
   fixed: 0,
   /** Turns around an axle. */
   wheel: 1,
-  /** Only every second vehicle has it, and the others have the next one instead. */
-  either: 2,
-  or: 3,
   /** Only some vehicles have it, such as a passenger. */
-  maybe: 4,
+  maybe: 2,
 } as const
+
+/** A corner that belongs to one variant adds this to its joint, once for the first variant and twice for the second. */
+export const VARIANT_STEP = 10
 
 export interface Coat extends Finish {
   readonly dye?: Dye
@@ -59,6 +59,8 @@ const SIDES = [-1, 1] as const
 export class VehicleWriter extends ShapeWriter {
   private readonly numbers: number[] = []
   private joint: Numbers = [0, 0, 0, 0]
+  /** 0 for what every variant has, and otherwise the number of the variant plus one. */
+  private owner = 0
   private print: Print = NOTHING
   private readonly dyes: Readonly<Record<string, Dye>>
 
@@ -84,7 +86,9 @@ export class VehicleWriter extends ShapeWriter {
     const dye = finish.dye ?? this.dyes[finish.colour] ?? DYE.none
     this.numbers.push(...point, finish.gloss, ...normal, finish.lamp ?? 0)
     this.numbers.push(red ?? 0, green ?? 0, blue ?? 0, dye)
-    this.numbers.push(...STILL, this.print[0], ...STILL, this.print[1], ...this.joint)
+    const [joint, ...rest] = this.joint
+    this.numbers.push(...STILL, this.print[0], ...STILL, this.print[1])
+    this.numbers.push(joint + this.owner * VARIANT_STEP, ...rest)
   }
 
   model(): ModelData {
@@ -105,12 +109,21 @@ export class VehicleWriter extends ShapeWriter {
 
   /** One half of all vehicles gets the first drawing and the other half the second. */
   eitherOr(first: () => void, second: () => void): void {
-    this.during([JOINT.either, 0, 0, 0], first)
-    this.during([JOINT.or, 0, 0, 0], second)
+    this.only(0, first)
+    this.only(1, second)
   }
 
-  maybe(draw: () => void): void {
-    this.during([JOINT.maybe, 0, 0, 0], draw)
+  /** Everything drawn inside belongs to one variant, also its wheels. */
+  only(variant: number, draw: () => void): void {
+    const before = this.owner
+    this.owner = variant + 1
+    draw()
+    this.owner = before
+  }
+
+  /** Only this share of all vehicles has it. */
+  maybe(draw: () => void, share = 0.6): void {
+    this.during([JOINT.maybe, share, 0, 0], draw)
   }
 
   /**
@@ -121,6 +134,7 @@ export class VehicleWriter extends ShapeWriter {
     const moments = [0, 1, 2, 3].map((quarter) => {
       const shape = new VehicleWriter(this.roundness, this.dyes)
       shape.joint = this.joint
+      shape.owner = this.owner
       draw(shape, (quarter * Math.PI) / 2)
       return shape
     })
@@ -344,15 +358,16 @@ export class VehicleWriter extends ShapeWriter {
       )
       if (x === 0) return
       const s = Math.sign(x)
+      // The tyre is closed at both ends, so the whole rim has to lie in front of it.
       const face = x + (s * wide) / 2
       this.turned(
         [face - s * 0.03, y, z],
         [
           [0, radius * 0.6],
-          [s * 0.034, radius * 0.6],
-          [s * 0.02, radius * 0.45],
-          [s * 0.02, radius * 0.2],
-          [s * 0.045, radius * 0.16],
+          [s * 0.046, radius * 0.6],
+          [s * 0.036, radius * 0.45],
+          [s * 0.036, radius * 0.2],
+          [s * 0.055, radius * 0.16],
         ],
         rim,
         16,
@@ -366,7 +381,7 @@ export class VehicleWriter extends ShapeWriter {
         this.face(
           Array.from({ length: 6 }, (_, k): Point => {
             const a = (k / 6) * Math.PI * 2
-            return [face + s * 0.004, y + cy + Math.sin(a) * size, z + cz + Math.cos(a) * size]
+            return [face + s * 0.01, y + cy + Math.sin(a) * size, z + cz + Math.cos(a) * size]
           }),
           RUBBER,
           [s, 0, 0],

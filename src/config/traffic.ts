@@ -7,6 +7,7 @@ export const VEHICLES = [
   'bicycle',
   'handcart',
   'kia',
+  'hiace',
   'bus',
   'doubleDecker',
   'tram',
@@ -38,7 +39,10 @@ export interface VehicleType {
   readonly leans: boolean
 }
 
-/** Sizes of the tuk-tuk, the Kia and the buses are those of common models. The tram and the handcart are read from photos. */
+/**
+ * Sizes of the tuk-tuk, the minibuses and the buses are those of common models. The tram and the handcart are read from
+ * photos. People call all minibuses كيا, but the long white ones are a HiAce. They are longer, so they drive differently.
+ */
 export const VEHICLE_TYPES: Readonly<Record<VehicleKind, VehicleType>> = {
   motorcycle: {
     ...{ length: 2, width: 0.76, height: 1.6, wheelbase: 1.28, nose: 0.36, wheelRadius: 0.31 },
@@ -59,6 +63,10 @@ export const VEHICLE_TYPES: Readonly<Record<VehicleKind, VehicleType>> = {
   kia: {
     ...{ length: 4.8, width: 1.81, height: 1.98, wheelbase: 2.58, nose: 0.95, wheelRadius: 0.32 },
     ...{ speed: 14, pull: 1.7, brake: 2.8, turn: 6, street: 7, slow: false, leans: false },
+  },
+  hiace: {
+    ...{ length: 5.38, width: 1.88, height: 2.285, wheelbase: 3.11, nose: 0.94, wheelRadius: 0.34 },
+    ...{ speed: 14, pull: 1.6, brake: 2.8, turn: 6.6, street: 7, slow: false, leans: false },
   },
   bus: {
     ...{ length: 11.8, width: 2.55, height: 3.15, wheelbase: 5.9, nose: 2.6, wheelRadius: 0.48 },
@@ -91,14 +99,15 @@ export const STREET_LIFE: Partial<Readonly<Record<RoadKind, StreetLife>>> = {
   },
   tertiary: {
     ...{ density: 2.8, speed: 9.5 },
-    shares: { motorcycle: 4, tuktuk: 5, kia: 2.4, bicycle: 1, handcart: 0.6 },
+    shares: { motorcycle: 4, tuktuk: 5, kia: 1.2, hiace: 1.2, bicycle: 1, handcart: 0.6 },
   },
   secondary: {
     ...{ density: 3.6, speed: 11 },
     shares: {
       motorcycle: 3.4,
       tuktuk: 4,
-      kia: 4,
+      kia: 2,
+      hiace: 2,
       bus: 0.4,
       doubleDecker: 0.3,
       bicycle: 0.6,
@@ -107,17 +116,25 @@ export const STREET_LIFE: Partial<Readonly<Record<RoadKind, StreetLife>>> = {
   },
   primary: {
     ...{ density: 3.6, speed: 12.5 },
-    shares: { motorcycle: 3.4, tuktuk: 3.2, kia: 5, bus: 0.55, doubleDecker: 0.45, bicycle: 0.3 },
+    shares: {
+      motorcycle: 3.4,
+      tuktuk: 3.2,
+      kia: 2.5,
+      hiace: 2.5,
+      bus: 0.55,
+      doubleDecker: 0.45,
+      bicycle: 0.3,
+    },
   },
   trunk: {
     density: 2.3,
     speed: 15,
-    shares: { motorcycle: 3, tuktuk: 0.8, kia: 5, bus: 0.7, doubleDecker: 0.4 },
+    shares: { motorcycle: 3, tuktuk: 0.8, kia: 2.5, hiace: 2.5, bus: 0.7, doubleDecker: 0.4 },
   },
   motorway: {
     density: 1.8,
     speed: 19,
-    shares: { motorcycle: 2.4, kia: 5, bus: 0.8, doubleDecker: 0.2 },
+    shares: { motorcycle: 2.4, kia: 2.5, hiace: 2.5, bus: 0.8, doubleDecker: 0.2 },
   },
 }
 /** A small street with shops is this many times busier than one without. */
