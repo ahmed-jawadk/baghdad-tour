@@ -1,12 +1,17 @@
 {
-  "about": "Rows of trees in OpenStreetMap that are palms, although the map doesn't say so or says something else.",
-  "accessed": "2027-01-01",
-  "ids": "https://www.openstreetmap.org/way/ + id",
+  "about": "Trees in OpenStreetMap that are palms, although the map doesn't say so or says something else. ways are rows, points are single ones.",
+  "accessed": "2027-01-01, المتحف العراقي on 2027-01-02",
+  "ids": "https://www.openstreetmap.org/way/ or /node/ + id",
   "palms": [
     {
       "name": "جامعة بغداد, from the arch to the tower",
       "ways": [1123831452, 1123831453, 1123831454, 1123831458],
       "source": "Date palms moved here in the 1960s: Ula Merie, University of Sheffield, 2019, and photos. See docs/research/places/universities.md, U4."
+    },
+    {
+      "name": "Beside the gate of المتحف العراقي",
+      "points": [11161525344, 11161525473, 11161525474],
+      "source": "The map calls them plum trees. Photos of 2018, 2022 and 2024 show date palms there. See docs/research/places/iraq-museum.md."
     }
   ]
 }

@@ -203,7 +203,8 @@ describe('shop signs', () => {
     for (const text of [
       ...SIGNS.flatMap(({ name, line }) => [name, line]),
       ...BADGES,
-      ...LETTERING.map(({ text }) => text),
+      // The board of the station has an English half in the photos too.
+      ...LETTERING.map(({ text }) => text).filter((text) => !text.startsWith('Iraqi Railways')),
     ])
       expect(text).toMatch(allowed)
     expect(new Set(SIGNS.map(({ name }) => name)).size).toBe(SIGNS.length)

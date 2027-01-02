@@ -1,6 +1,6 @@
 # Plan: more real places
 
-Written on 2027-01-01. **Each step needs its own "go" from the owner.** Steps 1 to 7 are finished: see the reports for [step 1](phases/places-1.md), [step 2](phases/places-2.md), [step 3](phases/places-3.md), [step 4](phases/places-4.md), [step 5a](phases/places-5a.md), [step 5b](phases/places-5b.md), [step 6](phases/places-6.md), and [steps 5c and 7](phases/places-7.md), with مرقد الخلاني.
+Written on 2027-01-01. **Each step needs its own "go" from the owner.** Steps 1 to 7 and 8a are finished: see the reports for [step 1](phases/places-1.md), [step 2](phases/places-2.md), [step 3](phases/places-3.md), [step 4](phases/places-4.md), [step 5a](phases/places-5a.md), [step 5b](phases/places-5b.md), [step 6](phases/places-6.md), and [steps 5c and 7](phases/places-7.md), with مرقد الخلاني.
 
 It brings together five researches with about 200 entries (some places are in two of them): [old Baghdad and bridges](research/places/old-baghdad.md), [holy places](research/places/holy-places.md), [modern Baghdad](research/places/modern-baghdad.md), [monuments and street life](research/places/monuments-and-street-life.md), [universities](research/places/universities.md) (asked for later the same day). Also [المتحف العراقي](research/places/iraq-museum.md) and [what videos show](research/places/videos.md). Look, sizes, photos, sources and map ids of every place are there, not here.
 
@@ -71,9 +71,11 @@ Large, very holy, and the owner should check it closely. جامع ومرقد ا�
 **Step 7c, مرقد عثمان بن سعيد العمري**, decided by the owner on 2027-01-02. Planned only: it waits for a photo of today that shows the dome and both minarets, because the shrine is being rebuilt. It stands just south of جامع الأحمدية. Yellow brick, a band of dark blue tiles, a tall pointed gate. First check how much of it a rider can see: the nearest road for vehicles is about 23 m away. Place, look and sources: "The four السفراء" in [holy-places.md](research/places/holy-places.md).
 
 ### 8. Karkh
+**Step 8a, علاوي الحلة** (finished on 2027-01-02): المحطة العالمية, جامع ابن بنية, المتحف العراقي with its gate, and نصب الجرار. Report: [places-8a.md](phases/places-8a.md). Left for the next parts: **8b** ساحة النسور with نصب النسور, مجسر النسور and the tunnels. **8c** برج الزوراء, the wheel and the towers of شارع حيفا. **8d** الجندي المجهول and سيوف القادسية.
+
 المحطة العالمية, المتحف العراقي with its gate, towers of شارع حيفا, برج الزوراء and the wheel, الجندي المجهول and سيوف القادسية. The last two have ready 3D parts in the map data.
 
-**جامع ابن بنية**, decided by the owner on 2027-01-02. Planned only: building starts when the owner says so. It stands opposite المحطة العالمية, so build both together. Egg-shaped dome with white ribs, one slim minaret and white arches, by قحطان المدفعي. Outside only. Look, size and sources: place 16 in [holy-places.md](research/places/holy-places.md).
+**جامع ابن بنية**, decided by the owner and built on 2027-01-02, opposite المحطة العالمية. Egg-shaped dome with white ribs, one slim minaret and white arches, by قحطان المدفعي. Outside only. Look, size and sources: place 16 in [holy-places.md](research/places/holy-places.md).
 
 **ساحة النسور**, added by the owner on 2027-01-02. Planned only: building starts when the owner says so. نصب النسور, about 8 m high, on its lawn, made in the workshop for statues, with open ground around it. Then مجسر النسور and the portals of the tunnels like in photos. Roads, flyover and tunnels already exist in their plain form. برج بغداد, about 290 m behind the monument, is finished since Phase 5 but missing in the list of places. One new entry begins the ride here, so that monument, flyover and tower are in one picture. Place and look: M12 in [monuments-and-street-life.md](research/places/monuments-and-street-life.md).
 
@@ -99,7 +101,7 @@ After the new method is approved. First جدارية فائق حسن, نصب ب�
 - Everything with priority B or C that is not named above stays in the reports.
 
 ## Where this fits in the phases
-Steps 1 to 7 are mostly in the east (Phase 8a), steps 8 and 9 mostly in the west (Phase 8b). Recommended: do steps 1 to 3 before Phase 6b, People, because people look better in a city that already looks right. Then decide again.
+Steps 1 to 7 are mostly in the east (Phase 8a), steps 8 and 9 mostly in the west (Phase 8b). The owner decided on 2027-01-02: first finish the buildings, then Phase 6b, People.
 
 ## Every step ends with
 - each place next to its photo, from the street and from above, on desktop and phone size

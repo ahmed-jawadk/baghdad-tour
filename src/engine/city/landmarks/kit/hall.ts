@@ -37,6 +37,17 @@ export const block = (left: number, back: number, right: number, front: number):
   ...[right, back, left, back],
 ]
 
+/** Turns the outline of a courtyard, so that its walls look into the yard. */
+export function facingInwards(ring: readonly number[]): readonly number[] {
+  const points = Array.from({ length: ring.length / 2 }, (_, i) => ring.slice(i * 2, i * 2 + 2))
+  // Right and front are a mirror image of the map, so the sign is the other way round here.
+  const area = points.reduce((sum, [x = 0, y = 0], i) => {
+    const [nx = 0, ny = 0] = points[(i + 1) % points.length] ?? []
+    return sum + x * ny - nx * y
+  }, 0)
+  return area > 0 ? ring : points.reverse().flat()
+}
+
 /** The walls that look the way of the model, or to its `side`, from left to right when you stand before them. */
 export function wallsFacing(
   walls: readonly Facade[],

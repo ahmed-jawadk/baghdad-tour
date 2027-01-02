@@ -14,9 +14,12 @@ import { buildAsifiya } from './models/asifiya.ts'
 import { buildAzbak } from './models/azbak.ts'
 import { buildBaghdadTower } from './models/baghdad-tower.ts'
 import { buildBabWastani } from './models/bab-wastani.ts'
+import { buildBunnieh } from './models/bunnieh.ts'
 import { buildCentralBank } from './models/central-bank.ts'
 import { buildFreedom } from './models/freedom.ts'
 import { buildHaydarKhana } from './models/haydar-khana.ts'
+import { buildIraqMuseum } from './models/iraq-museum.ts'
+import { buildJars } from './models/jars.ts'
 import { buildJumhuriyaArch } from './models/jumhuriya-arch.ts'
 import { buildKadhimiya } from './models/kadhimiya.ts'
 import { buildKahramana } from './models/kahramana.ts'
@@ -47,6 +50,7 @@ import { buildSarafiyaBridge } from './models/sarafiya-bridge.ts'
 import { buildShabandar } from './models/shabandar.ts'
 import { buildShaheed } from './models/shaheed.ts'
 import { buildShahrazad } from './models/shahrazad.ts'
+import { buildStation } from './models/station.ts'
 import { buildSuhrawardi } from './models/suhrawardi.ts'
 import { buildSuspensionBridge } from './models/suspension-bridge.ts'
 import { buildWazir } from './models/wazir.ts'
@@ -118,6 +122,10 @@ export const MODELS: Readonly<Record<string, ModelBuilder>> = {
   abboud: buildAbboud,
   'marjan-building': buildMarjanBuilding,
   'central-bank': buildCentralBank,
+  station: buildStation,
+  bunnieh: buildBunnieh,
+  'iraq-museum': buildIraqMuseum,
+  jars: buildJars,
 }
 
 /** One famous place, ready for the graphics card. */

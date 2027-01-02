@@ -131,9 +131,11 @@ export function lampAt(place: Point, roads: readonly NearRoad[]): Lamp {
 /** Trees and lamps that people put on the map, sorted by tile. Those that stand inside a building are left out. */
 export async function readStreetThings(db: Database): Promise<Map<string, MappedThings>> {
   const { palms } = JSON.parse(readFileSync(FILES.trees, 'utf8')) as {
-    palms: readonly { ways: readonly number[] }[]
+    palms: readonly { ways?: readonly number[]; points?: readonly number[] }[]
   }
-  const knownPalms = new Set(palms.flatMap(({ ways }) => ways.map(String)))
+  const knownPalms = new Set(
+    palms.flatMap(({ ways = [], points = [] }) => [...ways, ...points].map(String)),
+  )
   await db.run('CREATE OR REPLACE TEMP TABLE flat_roads AS SELECT * FROM roads WHERE level = 0')
   await db.run(`CREATE OR REPLACE TEMP TABLE known_things AS SELECT g FROM points WHERE tags['natural'] = 'tree' OR tags['highway'] = 'street_lamp'
     UNION ALL SELECT g FROM ways WHERE tags['natural'] = 'tree_row'`)
@@ -171,7 +173,8 @@ export async function readStreetThings(db: Database): Promise<Map<string, Mapped
   const single = await withRoads(db, 'single_trees')
   for (const row of single) {
     const leaf = kinds.get(row.id)
-    plant(row, leaf ? leaf === 'palm' : chanceAt(row) < PALM_TREES)
+    const palm = leaf ? leaf === 'palm' : chanceAt(row) < PALM_TREES
+    plant(row, knownPalms.has(row.id) || palm)
   }
 
   // The number of each tree in its row is added to the id of the row.

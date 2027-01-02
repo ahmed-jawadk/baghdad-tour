@@ -422,6 +422,38 @@ export const LANDMARK_TEXTS: Readonly<Record<string, LandmarkText>> = {
       en: 'A tower on the Tigris by an architect born in Baghdad, about 170 metres high.',
     },
   },
+  station: {
+    name: { ar: 'المحطة العالمية', en: 'Baghdad Central Station' },
+    by: { ar: 'المعماري ج. م. ولسن', en: 'Architect J. M. Wilson' },
+    about: {
+      ar: 'محطة قطار بغداد المركزية: قبة خضراء بين برجي ساعة.',
+      en: 'The main railway station of Baghdad: a green dome between two clock towers.',
+    },
+  },
+  bunnieh: {
+    name: { ar: 'جامع ابن بنية', en: 'Ibn Bunnieh Mosque' },
+    by: { ar: 'المعماري قحطان المدفعي', en: 'Architect Kahtan al-Madfai' },
+    about: {
+      ar: 'قبة بيضوية تحملها أضلاع بيضاء، مقابل المحطة العالمية.',
+      en: 'An egg-shaped dome held by white ribs, opposite the central station.',
+    },
+  },
+  'iraq-museum': {
+    name: { ar: 'المتحف العراقي', en: 'Iraq Museum' },
+    by: { ar: 'المعماري فيرنر مارش', en: 'Architect Werner March' },
+    about: {
+      ar: 'افتُتح عام 1966، وتستقبلك أمامه بوابة على الطراز الآشوري.',
+      en: 'Opened in 1966. A gate in the Assyrian style stands in front of it.',
+    },
+  },
+  jars: {
+    name: { ar: 'نصب الجرار', en: 'The Jars' },
+    by: { ar: 'النحات ميران السعدي', en: 'Sculptor Miran al-Saadi' },
+    about: {
+      ar: 'جرار تحمل جراراً فوق الماء، في ساحة المتحف.',
+      en: 'Jars carry jars above the water, in Museum Square.',
+    },
+  },
   'marjan-building': {
     name: { ar: 'عمارة مرجان', en: 'Marjan Building' },
     by: { ar: 'المعمار جعفر علاوي، خمسينيات القرن الماضي', en: 'Architect Jafar Allawi, 1950s' },

@@ -85,6 +85,26 @@ test.describe('famous places', () => {
     })
 
   for (const renderer of ['webgpu', 'webgl'])
+    test(`shows the places around علاوي الحلة, with ${renderer}`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+      await page.goto(`/?measure&renderer=${renderer}`)
+      await arrived(page)
+      for (const [name, x, y] of [
+        ['المحطة العالمية', -2590, -465],
+        ['جامع ابن بنية', -2326, -452],
+        ['المتحف العراقي', -2238, -4],
+        ['نصب الجرار', -2273, -74],
+      ] as const) {
+        await show(page, x, y, 70)
+        await expect(page.getByTestId('landmark')).toContainText(name, { timeout: 10_000 })
+        await expect.poll(() => complete(page), { timeout: 15_000 }).toBe(true)
+      }
+      expect(errors).toEqual([])
+    })
+
+  for (const renderer of ['webgpu', 'webgl'])
     test(`shows المتنبي with his sculptor, and the landing behind him, with ${renderer}`, async ({
       page,
     }) => {
@@ -201,6 +221,10 @@ test.describe('famous places', () => {
     ['المسرح الوطني', 'راسم عمر أحمد'],
     // Seen from 400 m away, because nearer to it the street shows only its lower half.
     ['برج البنك المركزي', 'زها حديد'],
+    ['المحطة العالمية', 'ولسن'],
+    ['جامع ابن بنية', 'قحطان المدفعي'],
+    // نصب الجرار stands closer to this street, but its card may not win.
+    ['المتحف العراقي', 'فيرنر مارش'],
   ] as const)
     test(`begins a ride in front of a famous place: ${place}`, async ({ page }) => {
       const errors: string[] = []

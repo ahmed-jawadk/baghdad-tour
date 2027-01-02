@@ -112,6 +112,25 @@ export class Facade {
     }
   }
 
+  /** An upright strip between two places, each given as metres along the wall and out of it: a piece of a round rib. */
+  strip(
+    [fromAlong, fromOut]: readonly [number, number],
+    [toAlong, toOut]: readonly [number, number],
+    foot: number,
+    top: number,
+    stuff: Stuff,
+  ): void {
+    this.shaper.face(
+      [
+        this.place(fromAlong, foot, fromOut),
+        this.place(toAlong, foot, toOut),
+        this.place(toAlong, top, toOut),
+        this.place(fromAlong, top, fromOut),
+      ],
+      stuff,
+    )
+  }
+
   /** A raised shape: a moulding around an arch, a frame or a cornice. The second outline is its hole. */
   raised(outlines: readonly Outline[], back: number, front: number, stuff: Stuff): void {
     this.sheet(outlines, stuff, front)

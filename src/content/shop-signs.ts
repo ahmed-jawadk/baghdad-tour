@@ -103,6 +103,10 @@ export const LETTERING: readonly Lettering[] = [
   { text: 'اتحاد الصناعات العراقي', hand: 'kufi' },
   { text: 'مقهى الزهاوي', hand: 'ruqaa' },
   { text: 'البنك المركزي العراقي', hand: 'plain' },
+  { text: 'الشركة العامة للسكك الحديد العراقية', hand: 'bold' },
+  // The invisible mark at the end keeps the full stop on the right side.
+  { text: 'Iraqi Railways Co.\u200E', hand: 'bold' },
+  { text: 'المتحف العراقي', hand: 'bold' },
 ]
 
 /** One or two short words for small square signs. */
@@ -138,6 +142,9 @@ export const ISHTAR_LETTERS = RUSAFI_LETTERS + 5
 export const INDUSTRIES_LETTERS = RUSAFI_LETTERS + 6
 export const ZAHAWI_LETTERS = RUSAFI_LETTERS + 7
 export const CENTRAL_BANK_LETTERS = RUSAFI_LETTERS + 8
+export const RAILWAYS_LETTERS = RUSAFI_LETTERS + 9
+export const RAILWAYS_LETTERS_EN = RUSAFI_LETTERS + 10
+export const MUSEUM_LETTERS = RUSAFI_LETTERS + 11
 
 type Range = readonly [first: number, count: number]
 /** Where the pictures for each kind of street are in a list. */
