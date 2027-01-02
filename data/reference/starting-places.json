@@ -11,6 +11,7 @@
     { "id": "khilani-shrine", "ar": "مرقد الخلاني", "en": "Al-Khilani Shrine", "lat": 33.333549, "lon": 44.406007, "heading": 267, "exact": true, "aside": true },
     { "id": "industries", "ar": "اتحاد الصناعات", "en": "Federation of Industries", "lat": 33.332025, "lon": 44.405534, "heading": 31, "exact": true, "aside": true },
     { "id": "qadiriya", "ar": "الحضرة القادرية", "en": "Al-Qadiriya Shrine", "lat": 33.336616, "lon": 44.406814, "heading": 110, "exact": true, "aside": true },
+    { "id": "nawbakhti", "ar": "مرقد النوبختي", "en": "Al-Nawbakhti Shrine", "lat": 33.339309, "lon": 44.395786, "heading": 290, "exact": true, "aside": true },
     { "id": "nasr", "ar": "ساحة النصر", "en": "Al-Nasr Square", "lat": 33.32401, "lon": 44.41250, "heading": 148 },
     { "id": "firdos", "ar": "ساحة الفردوس", "en": "Al-Firdos Square", "lat": 33.31538, "lon": 44.42016, "heading": 148 },
     { "id": "abu-nuwas", "ar": "شارع أبي نواس", "en": "Abu Nuwas Street", "lat": 33.3154, "lon": 44.4165 },

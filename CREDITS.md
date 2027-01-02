@@ -32,6 +32,7 @@ The game shows our own simplified versions and names the creator on the place ca
 | جامع الخلفاء (1960s) | Mohamed Makiya, architect |
 | اتحاد الصناعات (1966) | Rifat Chadirji, architect |
 | المسرح الوطني | Rasim Omar Ahmed, architect |
+| فندق عشتار | The office TAC (The Architects Collaborative) with Hisham Munir, architect |
 | عمارة عبود (1950s) | Abdullah Ihsan Kamil and Rifat Chadirji, architects |
 | عمارة مرجان (1950s) | Jafar Allawi, architect |
 | نصب الشناشيل in ساحة الخلاني | Not found, so the card names nobody |
@@ -43,7 +44,7 @@ The game shows our own simplified versions and names the creator on the place ca
 | [Tahrir Square from above, 2019](https://commons.wikimedia.org/wiki/File:Tahrir_Square_Saha_Eltahrer.jpg) | Laeth Esam | CC BY-SA 4.0 | Roof, wall, asphalt and tree colours |
 | [Freedom Monument, 2025](https://commons.wikimedia.org/wiki/File:1_Liberation_Square_01.jpg) | Ayat Jaryan | Public domain | Shape and stone colour, for Phase 5 |
 | [Tahrir Square, 1965 postcard](https://commons.wikimedia.org/wiki/File:%D8%B3%D8%A7%D8%AD%D8%A9_%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1_1965.jpg) | Unknown | Public domain | How the garden looked |
-| Photos of the 52 famous places | Listed in [landmark-models.md](docs/research/landmark-models.md) | Public domain, CC0, CC BY, CC BY-SA and GFDL, and seven press photos and four of a travel guide that were only looked at | Shapes and proportions of the models of Phase 5, the arch on جسر الجمهورية, القصر العباسي, الجسر المعلق, three statues, the four bridges of the old centre, جسر الصرافية, two cone tombs, الباب الوسطاني, جامع الشيخ معروف, six old mosques, مرسى المتنبي, and the nine places from ساحة الخلاني to ساحة الفردوس |
+| Photos of the 53 famous places | Listed in [landmark-models.md](docs/research/landmark-models.md) | Public domain, CC0, CC BY, CC BY-SA and GFDL, and seven press photos and four of a travel guide that were only looked at | Shapes and proportions of the models of Phase 5, the arch on جسر الجمهورية, القصر العباسي, الجسر المعلق, three statues, the four bridges of the old centre, جسر الصرافية, two cone tombs, الباب الوسطاني, جامع الشيخ معروف, six old mosques, مرسى المتنبي, and the nine places from ساحة الخلاني to ساحة الفردوس |
 | Photos of Al-Rashid Street since its restoration, its tram, and Al-Mutanabbi Street | Listed in [rashid-street.md](docs/research/rashid-street.md) | CC0, CC BY-SA, and press photos that were only looked at | The finished street of Phase 4b |
 | Photos of the tram, red buses, tuk-tuks and handcarts | Listed in [traffic.md](docs/research/traffic.md) | Press photos that were only looked at | Shapes and colours of the vehicles of Phase 6a |
 | Four photos of minibuses, sent by the owner | Described in [traffic.md](docs/research/traffic.md) | Unknown, so they were only looked at and are not in the project | Shapes and colours of the three minibuses |

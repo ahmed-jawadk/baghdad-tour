@@ -64,11 +64,12 @@ const siteOf = (id: string): LandmarkSite => {
 }
 
 describe.skipIf(sites.length === 0)(
-  'الحضرة القادرية, الخلاني, and three buildings of the centre',
+  'الحضرة القادرية, الخلاني, النوبختي, and three buildings of the centre',
   () => {
     it.each([
       ['qadiriya', 45.4],
       ['khilani-mosque', 20.6],
+      ['nawbakhti', 21.5],
       ['zahawi', 10],
       ['abboud', 29],
       ['marjan-building', 20.4],

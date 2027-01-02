@@ -60,15 +60,15 @@ Marks: **[2]** two sources that seem independent, **[1]** one source, **[map]** 
 | 37 | كنيسة مار كوركيس | several | C | Small | Yes, 2022 | Which one? |
 | 38 | كنيسة القلب الأقدس للأرمن الكاثوليك | الكرادة (1806, -2585) | C | Small | Not opened | Look unknown |
 | 39 | الآباء الكرمليين, راهبات التقدمة | (-1120, -725), (-40, -143) | C | Small | **No** | Look unknown |
-| 40 | الحسين بن روح النوبختي | الشورجة, place unconfirmed | C | Small | Yes, 2025 | Place |
-| 41 | علي بن محمد السمري | near السراي | C | Small | Yes, door only | Place, hidden in a roofed market |
+| 40 | الحسين بن روح النوبختي | الشورجة (-1243, 1300) | B | Small to medium | Yes, 2025 | Only one side in the photo |
+| 41 | علي بن محمد السمري | near المدرسة المستنصرية | C | Small | Yes, 2026 | Hidden in a roofed market, exact place |
 | 48 | جامع القمرية (we had forgotten it) | الكرخ bank, about (-2380, 1320) | C | Small after the kit | Yes, 2021 | No outline found |
 | 42 | مرقد الحاخام إسحاق | (-1148, 1644) | C | Small | **No** | Security |
 | 43 | كنيس مئير طويق | البتاوين (757, -583) | Leave out for now | Small | **No** | Security, closed building |
 | 44 | الحلاج | الكرخ, place unknown | Leave out | - | **No** | No place, no look |
 | 45 | جامع القبلانية | سوق هرج | Leave out | - | **No** | Mostly gone |
 | 46 | أبو يوسف | beside العتبة الكاظمية | Leave out | - | **No** | No look, no outline found |
-| 47 | عثمان بن سعيد العمري | near الميدان | Leave out | - | **No** | Attacked, place unknown |
+| 47 | عثمان بن سعيد العمري | south of الأحمدية (-2130, 1724) | B | Medium | Look only, 2026 | Being rebuilt, dome and outline unknown |
 
 ## The cone of niches (القبة المخروطية المقرنصة)
 
@@ -237,11 +237,46 @@ They stand left and right of the road when you come from الكرخ over جسر 
 - **32 to 34:** الفضل, سيد سلطان علي (on the map جامع سلطان باشا) and العادلية الكبير can use the kit once the owner confirms colours.
 - **35 and 36:** one English page treats مسكنتة and the Armenian church as the same. Our map shows two places 75 m apart. Since 2027-01-02 two more pages say that it is **one church** ([Arab Architecture](https://arab-architecture.org/db/building/saint-maskinta-church-expansion), [German encyclopedia](https://dewiki.de/Lexikon/Miskinta-Kirche)). Treat it as one place, way 860339409, without a founder or a year. Still ask somebody local.
 - **37, مار كوركيس:** several churches have this name. The [2022 photo][p-geo] shows one with two square pale towers. I could not match it to way 829068006.
-- **40 and 41:** two of the four السفراء. The [2025 photo][p-naw] of النوبختي shows a fine turquoise dome over yellow brick in الشورجة. It may be the 10.8 m dome at (-1243, 1300) [?]. الخلاني is the third, place 13.
+- **40, 41 and 47:** three of the four السفراء, see the next section. الخلاني is the fourth, place 13, and already built.
 - **48, القمرية:** on the river in الكرخ, 13th century [1]. The [2021 photo][p-qam] shows a thick brick minaret with dark blue crossing lines and a short ribbed cap. It would show well from the other bank.
 - **42:** being restored in 2025 by Iraq's Jewish community ([Annahar][annahar]).
 - **43, مئير طويق:** built 1942. Keep it as an ordinary building without a name until the owner decides, for the safety of a closed place.
 - **44 to 47:** no reliable place or look.
+
+## The four السفراء (asked for by the owner)
+
+Searched on 2027-01-02. All pages were opened on that day, unless a line says "search text". Research only, nothing is built. The names and order are the usual ones, as in [Arabic Wikipedia](https://ar.wikipedia.org/wiki/علي_بن_محمد_السمري).
+
+| | Shrine | Place | State in the game |
+|---|---|---|---|
+| 1 | عثمان بن سعيد العمري | beside جامع الأحمدية, ساحة الميدان | not built |
+| 2 | محمد بن عثمان العمري | جامع الخلاني | **built**, the card names nobody, because it is disputed |
+| 3 | الحسين بن روح النوبختي | الشورجة | **built** on 2027-01-02 |
+| 4 | علي بن محمد السمري | inside a roofed market near المدرسة المستنصرية | not built |
+
+### عثمان بن سعيد العمري
+
+- **Place: confirmed by the owner on 2027-01-02.** At about (-2130, 1724), just south of جامع الأحمدية, between it, التكية البكداشية and حمام الباشا. A [photo of May 2025](https://non14.net/177368) agrees: the domes of الأحمدية stand right behind the new walls, as seen from the south. Sources name the same area: near ساحة الميدان, behind the old سوق الهرج ([الزمان](https://www.azzaman.com/مراقد-السفراء-الأربعة-في-بغداد-1-4/), [almerja](https://almerja.com/more.php?idm=270500)).
+- **Outline: unverified.** OpenStreetMap has no outline with this name. Several small houses are drawn there (ways 928718073, 928718071 and 1264330310), probably from before the rebuilding. Work out the size from photos, and don't trace it from Google Maps.
+- **Street:** the nearest road for vehicles is 114-28, about 23 m away. The other ways around it are alleys for walkers, so check first how much a rider can see.
+- **Being rebuilt and made larger** since about the beginning of 2025, led by العتبة العباسية ([نون, May 2025](https://non14.net/177368), [ShiaWaves, May 2025](https://shiawaves.com/arabic/news/175466-%D9%85%D8%B1%D8%A7%D8%AD%D9%84-%D9%85%D8%AA%D9%82%D8%AF%D9%85%D8%A9-%D8%A8%D8%A5%D8%B9%D9%85%D8%A7%D8%B1-%D9%85%D8%B1%D9%82%D8%AF-%D8%A7%D9%84%D8%B3%D9%81%D9%8A%D8%B1-%D8%A7%D9%84%D8%A3%D9%88%D9%84/)). Work went on in [May 2026](https://imamhussain-fm.com/news/87383) and [November 2026](http://www.imamhussain-fm.com/news/89636). No report says that it is finished.
+- **Look [photos of May 2026]:** walls of yellow brick. Along the top a band of dark blue tiles with white writing. A tall pointed gate with a half dome of brick lattice. Pointed windows filled with blue flower tiles. Two minarets of the same brick with a blue band, still in scaffolding.
+- **Unknown:** the new dome, the top of the minarets, all sizes. An older account speaks of a small dome.
+- **History:** الطوسي saw the grave in the 11th century and wrote "on the western side", in شارع الميدان. Today's shrine is on the eastern side, so a card should say «المرقد المنسوب إلى».
+- **Care:** it was attacked in 2009. Don't mention or show that.
+
+### الحسين بن روح النوبختي
+
+- **Place: confirmed by the owner on 2027-01-02.** Ways 1259770735 to 1259770745 on OpenStreetMap, with a dome 10.8 m across at (-1243, 1300), 33.33946, 44.39526. Which of these outlines belong to the shrine is not checked. The [open photo of 2025][p-naw] (Ayham4002, CC0) agrees: the long brick building with a deep flat roof beside it fits السوق العربي next to it on our map. الشورجة as the area: [الكفيل](https://forums.alkafeel.net/node/1034604) and [الكفيل, 2013](https://forums.alkafeel.net/node/64582), one forum.
+- **Look [photo]:** a pointed turquoise dome, plain, on a ring with two bands: yellow and blue flowers above, white writing on dark blue below. Walls of yellow brick with one wide round arch between two narrow ones.
+- **Work:** small to medium. The dome, the bands and the brick are in our kit. The best one of the three to build.
+
+### علي بن محمد السمري
+
+- **Place:** in a roofed market near المدرسة المستنصرية. [Arabic Wikipedia](https://ar.wikipedia.org/wiki/علي_بن_محمد_السمري) says in جامع القبلانية, [نون](https://non14.net/177368) says سوق التجار. Neither name is on our map.
+- **Look [open photos of September 2026](https://commons.wikimedia.org/wiki/File:Shrine_of_Abu_al-Hasan_al-Samarri1.jpg)** (Ayham4002, CC0, five pictures): one tiled wall with a wooden door, under the market roof. The photographer calls it one of the smallest mosques of Iraq.
+- **Recommended:** don't build it. No motorcycle gets there and nothing can be seen from a street. It can come back with the idea "Walk" in `PROGRESS.md`.
+- **Not read:** a study of جامعة بغداد about this building ([issue 95, 2025](https://jcoart.uobaghdad.edu.iq/index.php/2075-3047/article/download/1161/779/987)). The site refused our request. The owner could open it in a browser.
 
 ## The wider question: a typical look for all other mosques
 

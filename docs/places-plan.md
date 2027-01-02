@@ -66,6 +66,10 @@ Alone, because it is large and the strongest ride of all: you drive inside the s
 ### 7. الحضرة القادرية (finished on 2027-01-02)
 Large, very holy, and the owner should check it closely. جامع ومرقد الخلاني was added to this step by the owner.
 
+**Step 7b, مرقد الحسين بن روح النوبختي** (finished on 2027-01-02), in الشورجة, asked for by the owner. Report: [places-7b.md](phases/places-7b.md).
+
+**Step 7c, مرقد عثمان بن سعيد العمري**, decided by the owner on 2027-01-02. Planned only: it waits for a photo of today that shows the dome and both minarets, because the shrine is being rebuilt. It stands just south of جامع الأحمدية. Yellow brick, a band of dark blue tiles, a tall pointed gate. First check how much of it a rider can see: the nearest road for vehicles is about 23 m away. Place, look and sources: "The four السفراء" in [holy-places.md](research/places/holy-places.md).
+
 ### 8. Karkh
 المحطة العالمية, المتحف العراقي with its gate, towers of شارع حيفا, برج الزوراء and the wheel, الجندي المجهول and سيوف القادسية. The last two have ready 3D parts in the map data.
 
@@ -129,4 +133,4 @@ In `PROGRESS.md`, "New places, decided on 2027-01-01".
 | The former name of جامعة النهرين | leave out |
 
 ## Photos that only the owner can get
-Most useful first: جسر الأئمة from the side, for its colour, the back gate of الجامعة التكنولوجية with the gear clock, seen from سريع محمد القاسم, أمانة بغداد from شارع الخلفاء, ساحة الخلاني today, قبر الست زبيدة today, a lane with شناشيل houses, عبد الكريم قاسم on شارع الرشيد, المطعم التركي today, a لبلبي cart, a street name sign, الفانوس السحري, الجسر ذو الطابقين from the side, فندق بابل, مول العراق, شارع الصناعة by day, the gate of النهرين today, مسجد المصطفى today.
+Most useful first: مرقد عثمان بن سعيد with its new dome and minarets, جسر الأئمة from the side, for its colour, the back gate of الجامعة التكنولوجية with the gear clock, seen from سريع محمد القاسم, أمانة بغداد from شارع الخلفاء, ساحة الخلاني today, قبر الست زبيدة today, a lane with شناشيل houses, عبد الكريم قاسم on شارع الرشيد, المطعم التركي today, a لبلبي cart, a street name sign, الفانوس السحري, الجسر ذو الطابقين from the side, فندق بابل, مول العراق, شارع الصناعة by day, the gate of النهرين today, مسجد المصطفى today.

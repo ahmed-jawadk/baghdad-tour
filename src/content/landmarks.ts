@@ -380,6 +380,14 @@ export const LANDMARK_TEXTS: Readonly<Record<string, LandmarkText>> = {
       en: 'An old mosque with a shrine. Al-Khilani Square is named after it.',
     },
   },
+  // Sources agree on the Islamic year, but turn it into 937 or 938.
+  nawbakhti: {
+    name: { ar: 'مرقد الحسين بن روح النوبختي', en: 'Al-Nawbakhti Shrine' },
+    about: {
+      ar: 'مرقد ثالث السفراء الأربعة، المتوفى سنة 326 للهجرة، في سوق الشورجة.',
+      en: 'The shrine of Husayn ibn Ruh, third of the Four Deputies, in the Shorja market. He died in the Islamic year 326.',
+    },
+  },
   qadiriya: {
     name: { ar: 'الحضرة القادرية', en: 'Al-Qadiriya Shrine' },
     about: {

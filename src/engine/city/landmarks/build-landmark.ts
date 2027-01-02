@@ -28,6 +28,7 @@ import { buildMuradiya } from './models/muradiya.ts'
 import { buildMustansiriya } from './models/mustansiriya.ts'
 import { buildMutanabbi } from './models/mutanabbi.ts'
 import { buildMutanabbiLanding } from './models/mutanabbi-landing.ts'
+import { buildNawbakhti } from './models/nawbakhti.ts'
 import { buildQadiriya } from './models/qadiriya.ts'
 import { buildQishla } from './models/qishla.ts'
 import { buildQishlaClock } from './models/qishla-clock.ts'
@@ -110,6 +111,7 @@ export const MODELS: Readonly<Record<string, ModelBuilder>> = {
   palestine: buildPalestine,
   'national-theatre': buildNationalTheatre,
   'khilani-mosque': buildKhilaniMosque,
+  nawbakhti: buildNawbakhti,
   qadiriya: buildQadiriya,
   zahawi: buildZahawi,
   abboud: buildAbboud,
