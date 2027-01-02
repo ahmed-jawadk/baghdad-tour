@@ -155,8 +155,6 @@ export class LandmarkLayer {
   private show(id: string, data: LandmarkMeshes): void {
     if (this.loaded.has(id)) return
     const main = this.add(data, data.main, LAYER.allShadows)
-    // The piers of a bridge stand in the river, which lies below the ground.
-    main.renderOrder = DRAW_ORDER.below
     this.loaded.set(id, {
       ...{ data, main, fine: false },
       near: data.near && this.add(data, data.near, LAYER.nearShadow),
@@ -182,6 +180,8 @@ export class LandmarkLayer {
     object.position.set(x, 0, -y)
     object.updateMatrixWorld()
     object.matrixAutoUpdate = false
+    // The piers of a bridge and the landings stand in the river, which lies below the ground.
+    object.renderOrder = DRAW_ORDER.below
     object.castShadow = true
     object.receiveShadow = true
     onLayers(object, LAYER.picture, ...layers)
@@ -193,6 +193,7 @@ export class LandmarkLayer {
   private addLattice(place: LandmarkMeshes, mesh: MeshData): Mesh {
     const object = this.add(place, mesh, LAYER.picture)
     object.material = this.materials.lattice
+    object.renderOrder = 0
     object.castShadow = false
     return object
   }

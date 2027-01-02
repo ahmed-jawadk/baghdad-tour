@@ -292,3 +292,49 @@ export function crumple(clay: Clay, { region, way, every, long, deep }: Crumple)
     return d - deep * soft(inside) * (1 - Math.abs(hill) * 2.4)
   })
 }
+
+/** One height of a hanging piece of cloth: its middle, and how wide and how deep it is there. */
+export type Ring = readonly [up: number, x: number, z: number, wide: number, deep: number]
+
+export interface Pleats {
+  readonly count: number
+  /** How deep they are, as a share of the width: at the top ring and at the bottom ring. */
+  readonly deep: readonly [top: number, bottom: number]
+  /** How far they turn around the body on their way down, in radians. */
+  readonly turn?: number
+}
+
+/**
+ * Cloth that hangs free, as a soft shape through a few rings from top to bottom. Its pleats get deeper on the way
+ * down, and no two are alike. It ends flat at the first and the last ring.
+ */
+export function gown(rings: readonly Ring[], { count, deep, turn = 0 }: Pleats): Region {
+  const [first, last] = [rings[0], rings.at(-1)]
+  if (!first || !last) throw new Error('A gown needs at least one ring')
+  const lines = [1, 2, 3, 4].map((k) =>
+    curve(
+      rings.map((ring): Vec => [ring[0], ring[k as 1 | 2 | 3 | 4], 0]),
+      12,
+    ),
+  )
+  const samples = (lines[0] ?? []).map((point, i): Ring => {
+    const [x = 0, z = 0, wide = 0, depth = 0] = lines.map((line) => line[i]?.[1])
+    return [point[0], x, z, wide, depth]
+  })
+  return (x, y, z) => {
+    const here = Math.max(last[0], Math.min(first[0], y))
+    let i = 1
+    while (i < samples.length - 1 && (samples[i]?.[0] ?? 0) > here) i++
+    const [a, b] = [samples[i - 1] ?? first, samples[i] ?? last]
+    const t = Math.max(0, Math.min(1, (a[0] - here) / (a[0] - b[0] || 1e-9)))
+    const at = (k: 1 | 2 | 3 | 4): number => a[k] + (b[k] - a[k]) * t
+    const [u, v] = [(x - at(1)) / at(3), (z - at(2)) / at(4)]
+    const down = (first[0] - here) / (first[0] - last[0] || 1e-9)
+    const angle = Math.atan2(v, u) + turn * down
+    const wave =
+      Math.cos(angle * count + 1.7 * Math.sin(angle * 2 + down)) * 0.65 +
+      Math.cos(angle * (count * 0.6 + 1) + 2.1) * 0.35
+    const round = Math.sqrt(u * u + v * v) - 1 - wave * (deep[0] + (deep[1] - deep[0]) * down)
+    return Math.max(round * Math.min(at(3), at(4)), y - first[0], last[0] - y)
+  }
+}

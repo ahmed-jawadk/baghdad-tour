@@ -3,8 +3,9 @@ import { gunzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import type { Person } from '../../data-pipeline/statues/body.ts'
 import { Clay } from '../../data-pipeline/statues/clay.ts'
-import { ball, drape } from '../../data-pipeline/statues/cloth.ts'
+import { ball, drape, gown } from '../../data-pipeline/statues/cloth.ts'
 import { Pose } from '../../data-pipeline/statues/pose.ts'
+import { reliefOf } from '../../data-pipeline/statues/relief.ts'
 import type { Vec } from '../../data-pipeline/statues/vector.ts'
 import { statueFiles } from '../../src/engine/city/landmarks/statues.ts'
 import { decodeStatue, encodeStatue } from '../../src/shared/statue.ts'
@@ -42,7 +43,7 @@ describe('a statue as a file', () => {
 describe('the statues of the game', () => {
   it.each(files)('%s is complete and light enough for a phone', (file) => {
     const packed = readFileSync(new URL(file, FOLDER))
-    expect(packed.length).toBeLessThan(file.includes('-far') ? 30_000 : 450_000)
+    expect(packed.length).toBeLessThan(file.endsWith('-far.bin') ? 30_000 : 450_000)
     const { position, normal, index } = decodeStatue(gunzipSync(packed))
     const values = Array.from(position)
     expect(values.every(Number.isFinite)).toBe(true)
@@ -54,12 +55,12 @@ describe('the statues of the game', () => {
   })
 
   it('have a simple version for people far away, and only that one is loaded from there', () => {
-    for (const place of ['rusafi', 'saving-culture', 'shahrazad']) {
+    for (const place of ['kahramana', 'mutanabbi', 'rusafi', 'saving-culture', 'shahrazad']) {
       const [near, far] = [statueFiles(place, true), statueFiles(place, false)]
       expect(near).toHaveLength(far.length * 2)
       expect(far.every(([name]) => name.endsWith('-far'))).toBe(true)
     }
-    expect(statueFiles('kahramana', true)).toHaveLength(0)
+    expect(statueFiles('shaheed', true)).toHaveLength(0)
   })
 })
 
@@ -85,6 +86,30 @@ describe('the workshop', () => {
     // Past 90 degrees it used to bend the other way, and then the tip pointed away from the hand.
     expect(tip[1]).toBeGreaterThan(-0.06)
     expect(straight[1]).toBeCloseTo(-0.19)
+  })
+
+  it('hangs a gown between its rings, and no lower', () => {
+    const cloth = gown(
+      [
+        [1, 0, 0, 0.2, 0.15],
+        [0, 0, 0, 0.4, 0.3],
+      ],
+      { count: 8, deep: [0, 0] },
+    )
+    expect(cloth(0.3, 0.1, 0)).toBeLessThan(0)
+    expect(cloth(0.3, 0.95, 0)).toBeGreaterThan(0)
+    expect(cloth(0, 1.1, 0)).toBeGreaterThan(0)
+    expect(cloth(0, -0.1, 0)).toBeGreaterThan(0)
+  })
+
+  it('reads the verse of المتنبي from the right: its first letter is a tall alif', () => {
+    const ink = reliefOf(0)
+    const column = (from: number, to: number): number =>
+      Array.from({ length: 400 }, (_, i) =>
+        ink(from + ((to - from) * (i % 20)) / 20, 0.15 + (0.5 * Math.floor(i / 20)) / 20),
+      ).reduce((sum, v) => sum + v, 0)
+    expect(column(0.97, 1)).toBeGreaterThan(100)
+    expect(ink(-0.1, 0.5)).toBe(0)
   })
 
   it('lets cloth fall straight down from the widest place', () => {

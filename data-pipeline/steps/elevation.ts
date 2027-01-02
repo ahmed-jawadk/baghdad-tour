@@ -19,11 +19,17 @@ interface RaisedRow {
   readonly length: number
   readonly traffic: boolean
   readonly river: boolean
+  /** One of its ends is in the river. */
+  readonly ends: boolean
   readonly water: boolean
 }
 
-function targetHeight({ level, length, traffic, river, water }: RaisedRow, foot: boolean): number {
+function targetHeight(row: RaisedRow, foot: boolean): number {
+  const { level, length, traffic, river, ends, water } = row
   if (level < 0) return foot ? FOOT_TUNNEL : BELOW_STREET * -level
+  // A short footbridge that ends in the river leads to boats, not to the other bank. Without a model of its landing
+  // it stays flat, and the path ends at the water.
+  if (foot && ends && !traffic && length < LONG) return 0
   if (traffic || river) return ABOVE_TRAFFIC * level
   return water || length < LONG ? ABOVE_CANAL : ABOVE_TRAFFIC * level
 }
@@ -78,7 +84,8 @@ export async function readRaisedRoads(db: Database): Promise<Map<string, RaisedL
   const raised =
     await db.all<RaisedRow>(`SELECT r.id::VARCHAR AS id, r.level, ST_Length(r.g) AS length,
       coalesce(bool_or(what = 'rail' OR what = 'road' AND t.level < r.level), false) AS traffic,
-      coalesce(bool_or(what = 'river'), false) AS river, coalesce(bool_or(what = 'water'), false) AS water
+      coalesce(bool_or(what = 'river'), false) AS river, coalesce(bool_or(what = 'water'), false) AS water,
+      coalesce(bool_or(what = 'river' AND (ST_Within(ST_StartPoint(a), b) OR ST_Within(ST_EndPoint(a), b))), false) AS ends
     FROM raised r LEFT JOIN (SELECT * FROM touching WHERE ST_Crosses(a, b)) t USING (id) GROUP BY ALL`)
   const facts = new Map(raised.map((row) => [row.id, row]))
   const rows = await db.all<{ id: string; kind: string; refs: string[]; line: string }>(

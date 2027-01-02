@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { MeshWriter } from '../../src/engine/city/build/mesh-writer.ts'
+import { RIVER } from '../../src/config/city.ts'
 import { LANDMARKS } from '../../src/config/landmarks.ts'
 import { LANDMARK_TEXTS } from '../../src/content/landmarks.ts'
 import { buildLandmark, MODELS } from '../../src/engine/city/landmarks/build-landmark.ts'
@@ -11,6 +12,7 @@ import { smooth } from '../../src/engine/city/landmarks/kit/stuff.ts'
 import { withoutSpareCorners } from '../../src/engine/city/landmarks/model.ts'
 import { egg, limb, robe, sheet } from '../../src/engine/city/landmarks/sculpt/shapes.ts'
 import { skinOf } from '../../src/engine/city/landmarks/sculpt/skin.ts'
+import { WALL_STRIDE } from '../../src/engine/ride/ride-data.ts'
 import { nearestLandmark } from '../../src/engine/world/nearest-landmark.ts'
 import type { LandmarkSite } from '../../src/shared/landmarks.ts'
 import type { Skin } from '../../src/shared/statue.ts'
@@ -154,6 +156,38 @@ describe.skipIf(sites.length === 0)('models of famous places', () => {
   )
 })
 
+describe('مرسى المتنبي', () => {
+  // A platform of 60 × 6 m whose long side looks at the river in the south-west.
+  const [cos, sin] = [0.779, -0.626]
+  const at = (along: number, out: number): number[] => [
+    along * cos + out * sin,
+    along * sin - out * cos,
+  ]
+  const ring = [...at(0, 0), ...at(0, 6), ...at(60, 6), ...at(60, 0)]
+  const landing: LandmarkSite = {
+    ...{ id: 'mutanabbi-landing', x: 20, y: -20, up: 0, clear: 0, rounds: [], shapes: [[ring]] },
+  }
+  const { main, ride, x, y } = buildLandmark(landing, true)
+  const places = Array.from({ length: main.position.length / 3 }, (_, i) => {
+    const [east = 0, up = 0, south = 0] = corner(main.position, i)
+    const [dx, dy] = [east + x, -south + y]
+    return { out: dx * sin - dy * cos, up }
+  })
+
+  it('floats on the river and never rises above the street like a bridge', () => {
+    const river = places.filter(({ out }) => out > 6)
+    expect(river.length).toBeGreaterThan(1000)
+    expect(Math.min(...river.map(({ up }) => up))).toBeLessThan(RIVER.level)
+    expect(Math.max(...river.map(({ up }) => up))).toBeLessThan(0.1)
+  })
+
+  it('keeps the motorcycle on the bank, with a gate in front of every gangway', () => {
+    // Three gates and the board of the river taxi, with four sides each.
+    expect(ride.walls.items.length / WALL_STRIDE).toBe(16)
+    expect(wrongTriangles(main)).toBe(0)
+  })
+})
+
 describe('the place you stand in front of', () => {
   const site = (id: string, x: number, y: number, ring: number[] = []): LandmarkSite => ({
     ...{ id, x, y, up: 0, clear: 0, rounds: [], shapes: ring.length ? [[ring]] : [] },
@@ -169,6 +203,14 @@ describe('the place you stand in front of', () => {
   it('chooses the closest one', () => {
     expect(nearestLandmark([wall, statue], 50, 30, 60)).toBe('long wall')
     expect(nearestLandmark([wall, statue], 50, 60, 60)).toBe('statue')
+  })
+
+  it('prefers a statue that you stand in front of to the long wall beside you', () => {
+    const poet = { ...site('poet', 50, 12), clear: 4 }
+    expect(nearestLandmark([wall, poet], 50, 3, 60)).toBe('poet')
+    expect(nearestLandmark([wall, poet], 10, 3, 60)).toBe('long wall')
+    // It does not greet you from further away than other places.
+    expect(nearestLandmark([poet], 50, 75, 60)).toBeNull()
   })
 
   it('appears from further away when no street comes close to it', () => {
@@ -199,5 +241,14 @@ describe('what the game says about them', () => {
     const works = ['freedom', 'kahramana', 'mutanabbi', 'rusafi', 'shaheed']
     for (const id of [...works, 'saving-culture', 'shahrazad', 'sadoun'])
       expect(LANDMARK_TEXTS[id]?.by?.ar).toMatch(/النحات/)
+    // The one at دار الكتب والوثائق is by محمد غني حكمت. This one is not.
+    expect(LANDMARK_TEXTS['mutanabbi']?.by?.ar).toContain('سعد الربيعي')
+  })
+
+  it('gives both names of a disputed grave, and does not decide whose it is', () => {
+    const { name, about } = LANDMARK_TEXTS['asifiya'] ?? {}
+    expect(name?.ar).toContain('الكليني')
+    expect(about?.ar).toMatch(/الآصفية.*المنسوب إلى/)
+    expect(about?.en).toMatch(/Al-Asifiya.*attributed to/)
   })
 })

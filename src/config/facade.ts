@@ -85,7 +85,7 @@ export const BALCONY = { depth: 1, rail: 0.95, slab: 0.14 } as const
 export const SIGN = {
   height: 0.78,
   /** Width compared to height, as on the sign sheet. */
-  shape: 5.12,
+  shape: 512 / 96,
   bottom: 2.78,
   depth: 0.12,
   /** Share of shops with a small sign, its size and the height of its lower edge. */

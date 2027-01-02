@@ -81,10 +81,17 @@ export const LANDMARK_TEXTS: Readonly<Record<string, LandmarkText>> = {
   },
   mutanabbi: {
     name: { ar: 'تمثال المتنبي', en: 'Statue of Al-Mutanabbi' },
-    by: { ar: 'النحات محمد غني حكمت', en: 'Sculptor Mohammed Ghani Hikmat' },
+    by: { ar: 'النحات سعد الربيعي', en: 'Sculptor Saad Al-Rubaie' },
     about: {
-      ar: 'الشاعر أبو الطيب المتنبي عند نهاية شارعه، على ضفة دجلة.',
-      en: 'The poet at the end of his street, on the bank of the Tigris.',
+      ar: 'يقف على كتاب مفتوح نُقش عليه بيته: أنا الذي نظر الأعمى إلى أدبي.',
+      en: 'He stands on an open book that carries his own verse: I am he whose words even the blind could see.',
+    },
+  },
+  'mutanabbi-landing': {
+    name: { ar: 'مرسى المتنبي', en: 'Al-Mutanabbi Landing' },
+    about: {
+      ar: 'من هذا المرسى العائم يركب الناس الزوارق في دجلة.',
+      en: 'People board boats on the Tigris from this floating landing.',
     },
   },
   rusafi: {

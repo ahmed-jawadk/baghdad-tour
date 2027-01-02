@@ -92,11 +92,12 @@ export interface Lettering {
   readonly hand: SignHand
 }
 
-/** Metal letters on the plinth of a monument, without a frame. Read from photos, see docs/research/landmark-models.md. */
+/** Writing without a frame: metal letters on a plinth, and the board of the river taxi. Read from photos, see docs/research/landmark-models.md. */
 export const LETTERING: readonly Lettering[] = [
   { text: 'الرصافي', hand: 'ruqaa' },
   { text: 'معروف بن عبد الغني', hand: 'ruqaa' },
   { text: 'الرصافي البغدادي', hand: 'ruqaa' },
+  { text: 'التاكسي النهري', hand: 'bold' },
 ]
 
 /** One or two short words for small square signs. */
@@ -123,6 +124,8 @@ export const BADGES: readonly string[] = [...MIXED_BADGES, ...BOOK_BADGES, ...CO
 export const SHABANDAR_SIGN = MIXED.length + BOOKS.length + COPPER.length
 /** Number of the first of the three lines on the plinth of الرصافي. */
 export const RUSAFI_LETTERS = SIGNS.length
+/** Number of the line on the board of مرسى المتنبي. */
+export const RIVER_TAXI_SIGN = RUSAFI_LETTERS + 3
 
 type Range = readonly [first: number, count: number]
 /** Where the pictures for each kind of street are in a list. */

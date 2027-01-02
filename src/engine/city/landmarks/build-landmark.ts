@@ -23,9 +23,11 @@ import { buildMaruf } from './models/maruf.ts'
 import { buildMurjan } from './models/murjan.ts'
 import { buildMuradiya } from './models/muradiya.ts'
 import { buildMustansiriya } from './models/mustansiriya.ts'
-import { buildMutanabbi, buildRusafi } from './models/poets.ts'
+import { buildMutanabbi } from './models/mutanabbi.ts'
+import { buildMutanabbiLanding } from './models/mutanabbi-landing.ts'
 import { buildQishla } from './models/qishla.ts'
 import { buildQishlaClock } from './models/qishla-clock.ts'
+import { buildRusafi } from './models/rusafi.ts'
 import { buildSadoun } from './models/sadoun.ts'
 import { buildSarai } from './models/sarai.ts'
 import { buildSavingCulture } from './models/saving-culture.ts'
@@ -61,6 +63,7 @@ export const MODELS: Readonly<Record<string, ModelBuilder>> = {
   qishla: buildQishla,
   'qishla-clock': buildQishlaClock,
   mutanabbi: buildMutanabbi,
+  'mutanabbi-landing': buildMutanabbiLanding,
   rusafi: buildRusafi,
   'abbasid-palace': buildAbbasidPalace,
   'jumhuriya-arch': buildJumhuriyaArch,

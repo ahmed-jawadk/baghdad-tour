@@ -46,9 +46,9 @@ function paintSign(brush: Brush, { name, line, hand }: Sign, left: number, top: 
   brush.strokeStyle = AROUND
   brush.lineWidth = 3
   brush.strokeRect(left + 9, top + 8, width - 18, height - 16)
-  write(brush, line, 'plain', { x: middle, y: top + 78, size: 22, most: width * 0.7 })
+  write(brush, line, 'plain', { x: middle, y: top + 75, size: 22, most: width * 0.7 })
   brush.fillStyle = WRITING
-  const wide = write(brush, name, hand, { x: middle, y: top + 41, size: 58, most: width * 0.76 })
+  const wide = write(brush, name, hand, { x: middle, y: top + 39, size: 57, most: width * 0.76 })
   brush.fillStyle = AROUND
   for (const side of [-1, 1]) {
     const x = middle + side * (wide / 2 + 28)
@@ -60,7 +60,7 @@ function paintSign(brush: Brush, { name, line, hand }: Sign, left: number, top: 
       [0, 9],
       [-7, 0],
     ] as const)
-      brush.lineTo(x + dx, top + 43 + dy)
+      brush.lineTo(x + dx, top + 41 + dy)
     brush.fill()
   }
 }

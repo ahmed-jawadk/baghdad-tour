@@ -1,4 +1,7 @@
 import type { Box, Clay } from '../clay.ts'
+import { KAHRAMANA_BODY, kahramana } from './kahramana.ts'
+import { MUTANABBI_BODY, mutanabbi } from './mutanabbi.ts'
+import { BOOK_BODY, mutanabbiBook } from './mutanabbi-book.ts'
 import { RUSAFI_BODY, rusafi } from './rusafi.ts'
 import { SAVING_BODY, savingCulture } from './saving-culture.ts'
 import { SEAL_BODY, seal } from './seal.ts'
@@ -44,4 +47,25 @@ export const FIGURES: Readonly<Record<string, Figure>> = {
   },
   seal: { body: SEAL_BODY, sculpt: seal, cell: 0.014, scale: 1, triangles: 30000 },
   rusafi: { body: RUSAFI_BODY, sculpt: rusafi, cell: 0.0045, scale: 1.9, triangles: 44000 },
+  mutanabbi: {
+    body: MUTANABBI_BODY,
+    sculpt: mutanabbi,
+    cell: 0.005,
+    scale: 1.75,
+    triangles: 50000,
+  },
+  'mutanabbi-book': {
+    body: BOOK_BODY,
+    sculpt: mutanabbiBook,
+    cell: 0.013,
+    scale: 1,
+    triangles: 44000,
+  },
+  kahramana: {
+    body: KAHRAMANA_BODY,
+    sculpt: kahramana,
+    cell: 0.0045,
+    scale: 1.88,
+    triangles: 50000,
+  },
 }

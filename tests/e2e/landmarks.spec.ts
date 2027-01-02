@@ -57,6 +57,24 @@ test.describe('famous places', () => {
       expect(errors).toEqual([])
     })
 
+  for (const renderer of ['webgpu', 'webgl'])
+    test(`shows المتنبي with his sculptor, and the landing behind him, with ${renderer}`, async ({
+      page,
+    }) => {
+      const errors: string[] = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+      await page.goto(`/?measure&renderer=${renderer}`)
+      await arrived(page)
+      const card = page.getByTestId('landmark')
+      await show(page, -1967, 1335, 30)
+      await expect(card).toContainText('سعد الربيعي', { timeout: 10_000 })
+      await show(page, -1970, 1284, 40)
+      await expect(card).toContainText('مرسى المتنبي', { timeout: 10_000 })
+      await expect.poll(() => complete(page), { timeout: 15_000 }).toBe(true)
+      expect(errors).toEqual([])
+    })
+
   for (const { bridge, x, y, renderer } of [
     { bridge: 'جسر الأحرار', x: -1262, y: 463.5, renderer: 'webgpu' },
     { bridge: 'جسر الأحرار', x: -1262, y: 463.5, renderer: 'webgl' },
