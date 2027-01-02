@@ -4,5 +4,7 @@ export const LATTICES = [
   'bars',
   /** One thin bar that runs to and fro between the two edges of a steel beam. */
   'lacing',
+  /** Drops of a fountain that run along their jet. See landmarks/kit/water-jets.ts. */
+  'spray',
 ] as const
 export type Lattice = (typeof LATTICES)[number]

@@ -92,12 +92,15 @@ export interface Lettering {
   readonly hand: SignHand
 }
 
-/** Writing without a frame: metal letters on a plinth, and the board of the river taxi. Read from photos, see docs/research/landmark-models.md. */
+/** Writing without a frame: metal letters on a plinth or a building, the board of the river taxi, and the words on the flag. Read from photos, see docs/research/landmark-models.md. */
 export const LETTERING: readonly Lettering[] = [
   { text: 'الرصافي', hand: 'ruqaa' },
   { text: 'معروف بن عبد الغني', hand: 'ruqaa' },
   { text: 'الرصافي البغدادي', hand: 'ruqaa' },
   { text: 'التاكسي النهري', hand: 'bold' },
+  { text: 'الله أكبر', hand: 'kufi' },
+  { text: 'فندق عشتار', hand: 'ruqaa' },
+  { text: 'اتحاد الصناعات العراقي', hand: 'kufi' },
 ]
 
 /** One or two short words for small square signs. */
@@ -126,6 +129,11 @@ export const SHABANDAR_SIGN = MIXED.length + BOOKS.length + COPPER.length
 export const RUSAFI_LETTERS = SIGNS.length
 /** Number of the line on the board of مرسى المتنبي. */
 export const RIVER_TAXI_SIGN = RUSAFI_LETTERS + 3
+/** Number of the words on the flag of Iraq. */
+export const FLAG_LETTERS = RUSAFI_LETTERS + 4
+/** Numbers of the names on two large buildings. */
+export const ISHTAR_LETTERS = RUSAFI_LETTERS + 5
+export const INDUSTRIES_LETTERS = RUSAFI_LETTERS + 6
 
 type Range = readonly [first: number, count: number]
 /** Where the pictures for each kind of street are in a list. */

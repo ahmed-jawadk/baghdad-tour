@@ -32,8 +32,14 @@ interface LandmarkInput {
   readonly hangs?: HangingInput
   /** Metres around its middle without trees, where photos show an open square. */
   readonly open?: number
+  /** Palms that photos show there and nobody has mapped. */
+  readonly palms?: readonly (readonly [lon: number, lat: number])[]
   /** That square is paved. */
   readonly paved?: boolean
+  /** Grass on the map that stays grass in a paved square. */
+  readonly lawns?: readonly number[]
+  /** The wall around its site on the map. We don't invent houses inside it. */
+  readonly yard?: number
   /** See LandmarkSite. */
   readonly greet?: number
 }
@@ -84,10 +90,36 @@ const readInputs = (): readonly LandmarkInput[] =>
   (JSON.parse(readFileSync(FILES.landmarks, 'utf8')) as { landmarks: readonly LandmarkInput[] })
     .landmarks
 
+/** The palms that belong to famous places, in world metres. */
+export const readPalms = (): { x: number; y: number }[] =>
+  readInputs()
+    .flatMap(({ palms = [] }) => palms)
+    .map(([lon, lat]) => lonLatToWorld({ lon, lat }))
+
 /** Takes away the roads that are part of a model. Call it before anything else reads the roads. */
 export async function leaveOutRoads(db: Database): Promise<void> {
   const ways = readInputs().flatMap(({ without = [] }) => without)
   if (ways.length > 0) await db.run(`DELETE FROM roads WHERE id IN (${ways.join(', ')})`)
+}
+
+/** Metres. A lawn and its square are never drawn on exactly the same line. Thinner pieces between them are left out. */
+const SLIVER = 0.8
+
+/** Metres from the edge of a square on the map to our kerb. Pavement and road lie on top, so more is no harm. */
+const TO_KERB = 4
+
+/** A paved square without its lawns. */
+const withoutLawns = (square: string, ways: readonly number[]): string =>
+  `ST_Buffer(ST_Buffer(ST_Difference(${square}, (SELECT ST_Union_Agg(ST_MakePolygon(g)) FROM ways WHERE id IN (${ways.join(', ')}))), -${SLIVER / 2}), ${SLIVER / 2})`
+
+/** The map often draws a square as one paved shape, and its lawns on top. Our paving would hide them. */
+export async function keepLawns(db: Database): Promise<void> {
+  for (const { lawns } of readInputs())
+    if (lawns)
+      await db.run(
+        `UPDATE areas SET g = ${withoutLawns('g', lawns)} WHERE kind = 'plaza'
+          AND ST_Intersects(g, (SELECT ST_Union_Agg(ST_MakePolygon(g)) FROM ways WHERE id IN (${lawns.join(', ')})))`,
+      )
 }
 
 /**
@@ -161,12 +193,20 @@ export async function readLandmarks(
     JOIN landmark_shapes s ON ST_GeometryType(s.g) = 'POLYGON' AND ST_NumInteriorRings(s.g) > 0
       AND ST_Contains(ST_MakePolygon(ST_ExteriorRing(s.g)), ST_Centroid(b.g))
     WHERE b.source <> 'traced'`)
+  for (const { yard } of landmarks)
+    if (yard)
+      await db.run(`INSERT INTO landmark_courts SELECT id FROM buildings WHERE source = 'plot'
+        AND ST_Intersects(g, (SELECT ST_MakePolygon(g) FROM ways WHERE id = ${yard}))`)
   const paved = landmarks.filter((l) => l.pavedCourts).map((l) => quote(l.id))
   await db.run(`CREATE OR REPLACE TABLE landmark_squares AS
     SELECT ST_MakePolygon(ST_ExteriorRing(g)) AS g FROM landmark_shapes
     WHERE landmark IN (${paved.join(', ')}) AND ST_NumInteriorRings(g) > 0`)
-  for (const { id, open, paved: isPaved } of landmarks)
-    if (open && isPaved)
+  for (const { id, open, paved: isPaved, lawns } of landmarks)
+    if (isPaved && lawns)
+      await db.run(
+        `INSERT INTO landmark_squares SELECT ${withoutLawns(`ST_Buffer(g, ${TO_KERB})`, lawns)} FROM landmark_shapes WHERE landmark = ${quote(id)} ORDER BY ST_Area(g) DESC LIMIT 1`,
+      )
+    else if (open && isPaved)
       await db.run(
         `INSERT INTO landmark_squares SELECT ST_Buffer(ST_Centroid(g), ${open}, 6) FROM landmark_shapes WHERE landmark = ${quote(id)} LIMIT 1`,
       )

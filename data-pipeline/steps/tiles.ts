@@ -6,6 +6,7 @@ import {
   NOTHING_PLANTED,
   TILE_FORMAT_VERSION,
   TILE_SIZE,
+  tileIndex,
   tileKey,
   type AreaKind,
   type AreaPiece,
@@ -44,7 +45,7 @@ import { seededRandom, seedFromPosition } from '../../src/shared/random.ts'
 import { readRaisedRoads } from './elevation.ts'
 import { fitBridges, shapeBridgeRoads } from './bridges.ts'
 import { readCemeteries, TOMB_HOUSE } from './cemeteries.ts'
-import { leaveOutRoads, readLandmarks, type Clearing } from './landmarks.ts'
+import { keepLawns, leaveOutRoads, readLandmarks, readPalms, type Clearing } from './landmarks.ts'
 import { readCorridors } from './passages.ts'
 import { readPavements } from './pavements.ts'
 import { readDistricts, readStartingPlaces } from './places.ts'
@@ -274,6 +275,7 @@ export async function tiles(db: Database): Promise<void> {
   )
   await shapeBridgeRoads(db)
   await leaveOutRoads(db)
+  await keepLawns(db)
   await leaveOutBuildings(db)
   await readCemeteries(db)
   const raised = await readRaisedRoads(db)
@@ -293,6 +295,9 @@ export async function tiles(db: Database): Promise<void> {
       return [key, { tx, ty, roads, areas, buildings, ...ground, trees, lamps, beyond, tracks }]
     }),
   )
+
+  for (const { x, y } of readPalms())
+    city.get(tileKey(tileIndex(x), tileIndex(y)))?.trees.palms.push(x, y)
 
   const roadRows = await db.all<RoadRow>(
     `SELECT ${ROAD_COLUMNS}, ST_AsGeoJSON(r.g) AS line FROM roads r JOIN city c ON ST_DWithin(c.g, r.g, ${TILE_SIZE}) ${WITH_SHOPS} ORDER BY r.id`,

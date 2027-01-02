@@ -45,6 +45,15 @@ import { buildSuhrawardi } from './models/suhrawardi.ts'
 import { buildSuspensionBridge } from './models/suspension-bridge.ts'
 import { buildWazir } from './models/wazir.ts'
 import { buildZubayda } from './models/zubayda.ts'
+import { buildArmenianChurch } from './models/armenian-church.ts'
+import { buildFirdos } from './models/firdos.ts'
+import { buildIndustries } from './models/industries.ts'
+import { buildIshtar } from './models/ishtar.ts'
+import { buildKhilani } from './models/khilani.ts'
+import { buildLatinChurch } from './models/latin-church.ts'
+import { buildNationalTheatre } from './models/national-theatre.ts'
+import { buildPalestine } from './models/palestine.ts'
+import { buildRamadanMosque } from './models/ramadan-mosque.ts'
 
 /** Every place in data/reference/landmarks.json has its model here. */
 export const MODELS: Readonly<Record<string, ModelBuilder>> = {
@@ -86,6 +95,15 @@ export const MODELS: Readonly<Record<string, ModelBuilder>> = {
   ahmadiya: buildAhmadiya,
   muradiya: buildMuradiya,
   azbak: buildAzbak,
+  'armenian-church': buildArmenianChurch,
+  'latin-church': buildLatinChurch,
+  industries: buildIndustries,
+  khilani: buildKhilani,
+  firdos: buildFirdos,
+  'ramadan-mosque': buildRamadanMosque,
+  ishtar: buildIshtar,
+  palestine: buildPalestine,
+  'national-theatre': buildNationalTheatre,
 }
 
 /** One famous place, ready for the graphics card. */

@@ -1,7 +1,7 @@
 import { DoubleSide, MeshLambertNodeMaterial, type Node } from 'three/webgpu'
 import { float, Fn, fwidth, mix, select, smoothstep } from 'three/tsl'
 import { LATTICES, type Lattice } from '../build/lattices.ts'
-import { detail, lines, surfaceColour, type Float } from './parts.ts'
+import { chance, detail, lines, surfaceColour, time, type Float } from './parts.ts'
 
 /** Metres between two bars, and half of the width of one. */
 const DIAMONDS = { every: 0.2, half: 0.021 } as const
@@ -10,6 +10,8 @@ const BARS = { every: 0.15, half: 0.016 } as const
 const LACING = { run: 0.75, half: 0.028 } as const
 /** How much of the light a railing stops when its bars are too fine to see. */
 const SHARE = 0.34
+/** Drops in a fountain: how wide and how long one is in metres, and how many of them pass in a second. */
+const SPRAY = { wide: 0.09, long: 0.34, pace: 11 } as const
 
 /**
  * The open railings of the bridges, and the laced beams of جسر الصرافية. Nearby you look through the holes. Further away the pattern turns into an even
@@ -47,7 +49,18 @@ export function createLatticeMaterial(): MeshLambertNodeMaterial {
     const every = pick(run, float(BARS.every), float(DIAMONDS.every))
     // The same distance at which `lines` fades out.
     const clear = smoothstep(every.mul(0.5), every.mul(0.12), fwidth(along).max(fwidth(up)))
-    return mix(float(SHARE), pick(lacing, bars, diamonds), clear)
+    const open = mix(float(SHARE), pick(lacing, bars, diamonds), clear)
+    // Every thread of the water has its own rhythm. It is dense where it leaves the pipe and turns into mist at its end.
+    const thread = detail.x.add(50).div(SPRAY.wide).floor()
+    const own = chance(thread, float(3), float(1))
+    const drop = detail.y.div(SPRAY.long).sub(time.mul(SPRAY.pace)).add(own.mul(9)).floor()
+    const wet = chance(thread, drop.mod(64).abs(), float(2))
+    const share = detail.w.clamp(0, 1)
+    const spray = wet
+      .mul(0.55)
+      .add(0.35)
+      .mul(mix(float(0.95), float(0.4), share))
+    return select(is('spray'), spray, open)
   })()
   return material
 }

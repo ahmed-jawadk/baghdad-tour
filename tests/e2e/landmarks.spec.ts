@@ -58,6 +58,33 @@ test.describe('famous places', () => {
     })
 
   for (const renderer of ['webgpu', 'webgl'])
+    test(`shows the places from الخلاني to الفردوس, with ${renderer}`, async ({ page }) => {
+      // Nine places in different parts of the city have to be loaded one after the other.
+      test.setTimeout(60_000)
+      const errors: string[] = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+      await page.goto(`/?measure&renderer=${renderer}`)
+      await arrived(page)
+      for (const [name, x, y] of [
+        ['كريكور المنور', 527, 257],
+        ['كنيسة اللاتين', -1126, 1234],
+        ['رفعة الجادرجي', -270, 502],
+        ['نصب الشناشيل', -322, 537],
+        ['ساحة الفردوس', 1120, -1460],
+        ['جامع 17 رمضان', 1224, -1465],
+        ['فندق عشتار', 943, -1538],
+        ['فندق فلسطين', 907, -1400],
+        ['راسم عمر أحمد', 2196, -2685],
+      ] as const) {
+        await show(page, x, y, 90)
+        await expect(page.getByTestId('landmark')).toContainText(name, { timeout: 10_000 })
+        await expect.poll(() => complete(page), { timeout: 15_000 }).toBe(true)
+      }
+      expect(errors).toEqual([])
+    })
+
+  for (const renderer of ['webgpu', 'webgl'])
     test(`shows المتنبي with his sculptor, and the landing behind him, with ${renderer}`, async ({
       page,
     }) => {
@@ -162,8 +189,11 @@ test.describe('famous places', () => {
     ['الشيخ معروف', 'معروف الكرخي'],
     // This ride begins between two mosques, on the ramp that leads onto the bridge.
     ['جسر الشهداء', 'مرقد الشيخ الكليني'],
+    ['ساحة الخلاني', 'نصب الشناشيل'],
+    ['ساحة الفردوس', 'دجلة والفرات'],
+    ['المسرح الوطني', 'راسم عمر أحمد'],
   ] as const)
-    test(`begins a ride in front of an old place: ${place}`, async ({ page }) => {
+    test(`begins a ride in front of a famous place: ${place}`, async ({ page }) => {
       const errors: string[] = []
       page.on('pageerror', (error) => errors.push(error.message))
       await page.goto('/?measure')

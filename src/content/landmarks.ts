@@ -304,4 +304,71 @@ export const LANDMARK_TEXTS: Readonly<Record<string, LandmarkText>> = {
       en: 'Built in the 1600s by Abd al-Aziz Khan, emir of the Uzbeks in Bukhara, and later renewed by the governor Dawud Pasha.',
     },
   },
+  'armenian-church': {
+    name: { ar: 'كنيسة القديس كريكور المنور', en: 'Church of St Gregory the Illuminator' },
+    about: {
+      ar: 'كنيسة الأرمن الأرثوذكس، بُنيت بين عامي 1954 و1957، وأُعيد افتتاحها بعد ترميمها في كانون الأول 2025.',
+      en: 'The Armenian Orthodox church, built from 1954 to 1957 and reopened after its restoration in December 2025.',
+    },
+  },
+  'latin-church': {
+    name: { ar: 'كنيسة اللاتين', en: 'The Latin Church' },
+    about: {
+      ar: 'افتُتحت سنة 1871. في فنائها قبر الأب أنستاس ماري الكرملي، عالم اللغة العربية.',
+      en: 'Opened in 1871. In its yard lies Father Anastas Mari al-Karmali, a scholar of the Arabic language.',
+    },
+  },
+  industries: {
+    name: { ar: 'اتحاد الصناعات العراقي', en: 'Iraqi Federation of Industries' },
+    by: { ar: 'المعمار رفعة الجادرجي، 1966', en: 'Architect Rifat Chadirji, 1966' },
+    about: {
+      ar: 'واجهة من طبقات فوق بعضها، تبرز منها شرفات بأقواس.',
+      en: 'A front in layers, one over the other, with balconies and arches that stand out of it.',
+    },
+  },
+  // Nobody knows who made it, so the card only says what everybody sees.
+  khilani: {
+    name: { ar: 'نصب الشناشيل', en: 'Shanasheel Monument' },
+    about: {
+      ar: 'بيت بغدادي صغير وسط ساحة الخلاني، بشناشيل وزجاج ملوّن.',
+      en: 'A small Baghdadi house in the middle of Al-Khilani Square, with a shanasheel and coloured glass.',
+    },
+  },
+  firdos: {
+    name: { ar: 'ساحة الفردوس', en: 'Al-Firdos Square' },
+    about: {
+      ar: 'جُددت سنة 2020. ماؤها يمثل التقاء دجلة والفرات، ونخيلها محافظات العراق.',
+      en: 'Renewed in 2020. Its water stands for the meeting of the Tigris and the Euphrates, its palms for the governorates of Iraq.',
+    },
+  },
+  // Sources disagree about its years, so the card leaves them out. What its name means is written on its front.
+  'ramadan-mosque': {
+    name: { ar: 'جامع 17 رمضان', en: '17th of Ramadan Mosque' },
+    about: {
+      ar: 'جامع على ساحة الفردوس، اسمه ذكرى غزوة بدر الكبرى.',
+      en: 'A mosque on Al-Firdos Square. Its name remembers the day of the Battle of Badr.',
+    },
+  },
+  ishtar: {
+    name: { ar: 'فندق عشتار', en: 'Ishtar Hotel' },
+    about: {
+      ar: 'فندق ارتفاعه 99 متراً على ساحة الفردوس، افتُتح سنة 1982.',
+      en: 'A hotel of 99 metres on Al-Firdos Square, opened in 1982.',
+    },
+  },
+  palestine: {
+    name: { ar: 'فندق فلسطين', en: 'Palestine Hotel' },
+    about: {
+      ar: 'فندق قرب ساحة الفردوس، افتُتح سنة 1982.',
+      en: 'A hotel near Al-Firdos Square, opened in 1982.',
+    },
+  },
+  'national-theatre': {
+    name: { ar: 'المسرح الوطني', en: 'National Theatre' },
+    by: { ar: 'المعمار راسم عمر أحمد', en: 'Architect Rasim Omar Ahmed' },
+    about: {
+      ar: 'سقفه يشبه الخيمة، وفي واجهته أربعة أقواس.',
+      en: 'Its roof looks like a tent, and its front has four arches.',
+    },
+  },
 }
