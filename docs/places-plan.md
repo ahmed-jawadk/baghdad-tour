@@ -1,6 +1,6 @@
 # Plan: more real places
 
-Written on 2027-01-01. **Each step needs its own "go" from the owner.** Steps 1 to 5a are finished: see the reports for [step 1](phases/places-1.md), [step 2](phases/places-2.md), [step 3](phases/places-3.md), [step 4](phases/places-4.md) and [step 5a](phases/places-5a.md).
+Written on 2027-01-01. **Each step needs its own "go" from the owner.** Steps 1 to 5b are finished: see the reports for [step 1](phases/places-1.md), [step 2](phases/places-2.md), [step 3](phases/places-3.md), [step 4](phases/places-4.md), [step 5a](phases/places-5a.md) and [step 5b](phases/places-5b.md).
 
 It brings together five researches with about 200 entries (some places are in two of them): [old Baghdad and bridges](research/places/old-baghdad.md), [holy places](research/places/holy-places.md), [modern Baghdad](research/places/modern-baghdad.md), [monuments and street life](research/places/monuments-and-street-life.md), [universities](research/places/universities.md) (asked for later the same day). Also [المتحف العراقي](research/places/iraq-museum.md) and [what videos show](research/places/videos.md). Look, sizes, photos, sources and map ids of every place are there, not here.
 
@@ -11,7 +11,7 @@ It brings together five researches with about 200 entries (some places are in tw
 4. Only places with a good photo. Without one they wait for the owner's photos.
 5. Old Baghdad first, then modern, then statues, as the owner asked. Bridges belong to the first steps, because four of them are in the old centre.
 
-Statues come last for one more reason: on 2027-01-01 the owner said that the statues in the game look unreal. A better method is being worked on. **No new statue of a person before the owner likes the first improved one.**
+Statues come last for one more reason: on 2027-01-01 the owner said that the statues in the game look unreal. A better method is being worked on, and المتنبي, كهرمانة, السعدون and نصب الحرية were made again with it on 2027-01-02, so no statue is left in the old way. **No new statue of a person before the owner likes the first improved one.**
 
 ## Shared parts
 Built once, in the step where they are first needed.
@@ -24,7 +24,9 @@ Built once, in the step where they are first needed.
 | Old graves, small domed houses, low walls and walls with teeth. Built, in `landmarks/kit/graves.ts` and `rampart.ts` | the three places of step 4 | المقبرة الملكية, other cemeteries |
 | Graves for a whole cemetery. Built, in `city/build/graves.ts`, one line for each in `data/reference/cemeteries.json` | مقبرة الشيخ معروف | مقبرة الشيخ جنيد, الشيخ عمر and the other large ones |
 | Curved surfaces (shells). Built, in `landmarks/kit/shell.ts` | جامع الشيخ معروف | modern roofs, such as the arch of جامعة بغداد |
-| Old Baghdadi minaret and dome. The minaret of السهروردي is a first version, still inside its own model | الوزير, الآصفية | about ten old mosques, and later the unnamed ones |
+| Old Baghdadi minaret. Built, in `landmarks/kit/minaret.ts`, with the brick halls in `hall.ts` and the colours in `old-brick.ts` | the six mosques of step 5b and السهروردي | الخلاني, الخفافين, العاقولي, and later the unnamed ones |
+| Boats, from بلم to ferry. Built, in `landmarks/kit/boat.ts` | مرسى المتنبي | أبو نواس, the other landings, boats that move |
+| Fence with brick posts and iron bars. Built, in `landmarks/kit/fence.ts` | جامع الأزبك | the rest of ساحة الميدان, other government buildings |
 | Round tower, one outline turned around its middle | برج الزوراء | برج جزيرة بغداد |
 | Tower walls with balconies or sun blades | فندق فلسطين, فندق عشتار | شارع حيفا, مدينة الطب, برج جامعة بغداد |
 | Pool with fountain jets | ساحة الفردوس | قوس جامعة بغداد |
@@ -49,10 +51,10 @@ Alone, because it is large and the strongest ride of all: you drive inside the s
 ### 4. The two cones and the old gate (finished on 2027-01-01)
 قبر الست زبيدة, الشيخ عمر السهروردي, الباب الوسطاني. Our map draws the first one about 1.5 times too wide.
 
-### 5. Old centre, and الشيخ معروف الكرخي (5a finished on 2027-01-01)
+### 5. Old centre, and الشيخ معروف الكرخي (5a and 5b finished, 5c open)
 الوزير and الآصفية at جسر الشهداء, جامع السراي, الأحمدية, المرادية, الأزبك, مقهى الزهاوي, عمارة عبود, عمارة مرجان (after a photo).
 
-**الشيخ معروف الكرخي**, added by the owner on 2027-01-01, because everybody knows it. It is in Karkh, in the cemetery where قبر الست زبيدة stands. Built first and alone, as step 5a, because it shares nothing with the old mosques. It is a modern building in the shape of an eye, with two wings of blue tiles, a blue dome, a pointed gable and a raised driveway with lanterns. The photos from the air show graves on all sides, so مقبرة الشيخ معروف got its graves in the same step, and with them قبر الست زبيدة. Look, place and sources: place 26 in [holy-places.md](research/places/holy-places.md). The old mosques follow as step 5b.
+**الشيخ معروف الكرخي**, added by the owner on 2027-01-01, because everybody knows it. It is in Karkh, in the cemetery where قبر الست زبيدة stands. Built first and alone, as step 5a, because it shares nothing with the old mosques. It is a modern building in the shape of an eye, with two wings of blue tiles, a blue dome, a pointed gable and a raised driveway with lanterns. The photos from the air show graves on all sides, so مقبرة الشيخ معروف got its graves in the same step, and with them قبر الست زبيدة. Look, place and sources: place 26 in [holy-places.md](research/places/holy-places.md). The six old mosques followed as step 5b on 2027-01-02. What is left is step 5c: مقهى الزهاوي, عمارة عبود, and عمارة مرجان after a photo.
 
 ### 6. From الخلاني to الفردوس
 كنيسة كريكور المنور للأرمن, كنيسة اللاتين, اتحاد الصناعات, نصب الشناشيل, ساحة الفردوس with عشتار, فلسطين and جامع 17 رمضان, المسرح الوطني.

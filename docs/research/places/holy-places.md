@@ -154,6 +154,11 @@ They stand left and right of the road when you come from الكرخ over جسر 
 
 - **الوزير** (way 928718449, 29 x 28 m). Yellow-brown brick. Round minaret with slanting red-brown and turquoise patterns, yellow band, green niches, turquoise ribbed cap. Small brick dome with a fine net pattern (6 m [map]). Founded by the governor Hasan Pasha around 1600 [2]; the hall was rebuilt in the 20th century [1].
 - **الآصفية** (way 928718453, 45 x 52 m, called المدرسة الآصفية). Yellow brick box with pointed windows, **two equal low turquoise domes** (10.2 m [map]) and a tall minaret with two galleries. In 2016 the domes had blue and white zigzags. In 2023 they were plain turquoise with yellow writing. Build 2023, without the writing. Today's form by داود باشا in the 1820s [2].
+- **Whose tomb is in الآصفية?** Looked up on 2027-01-02, because the owner said that this is مرقد الشيخ الكليني.
+  - **Its name today: yes.** The sign above its door says مزار ثقة الإسلام والمسلمين الشيخ محمد بن يعقوب بن إسحاق الكليني, in the photos of [واع, 2021](https://ina.iq/142046--.html) and [نون, 2022](https://non14.net/152544). Both call the whole place مرقد الشيخ الكليني.
+  - **Who lies there: disputed.** النجاشي and الطوسي write that he was buried at باب الكوفة. محمود شكري الآلوسي thought of المستنصر بالله, others of الحارث المحاسبي. مصطفى جواد first said an unknown sheikh of the Mevlevi order, and later عز الدين النيلي, a teacher of المستنصرية. An author born in 1746 already writes that people visit الكليني here, in the lodge beside the bridge. All of this is collected in [الزمان](https://azzaman-iraq.com/content2024.php?id=87536) and [Arabic Wikipedia](https://ar.wikipedia.org/wiki/%D9%85%D8%AF%D8%B1%D8%B3%D8%A9_%D8%A7%D9%84%D8%A2%D8%B5%D9%81%D9%8A%D8%A9).
+  - **So the card** is called مرقد الشيخ الكليني, names جامع الآصفية as well, and says القبر المنسوب إلى. It takes no side and does not speak of sects.
+  - **The model fits.** The three domes were tiled again before November 2021 (واع), and we built the look of 2023. New in these photos: a courtyard with pointed arches, white marble and one palm, and white and orange writing on the domes. None of it is built.
 
 ### 7. جامع الأحمدية, also جامع الميدان
 

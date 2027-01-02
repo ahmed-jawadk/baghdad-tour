@@ -1,9 +1,9 @@
 # Progress
 
-**Current phase:** 6a, Traffic and tram. Finished on 2026-12-28, on the branch `phase-6`. The owner reviewed it: less traffic and no glitching (both done on 2026-12-29), and a Kia like in the owner's photos (waiting for the photos).
+**Current phase:** 6a, Traffic and tram. Finished on 2026-12-28, on the branch `phase-6`. The owner reviewed it: less traffic and no glitching (both done on 2026-12-29), and minibuses like in the owner's photos (done on 2027-01-02, waiting for the owner's review).
 **Done:** Phase 0 (tag `phase-0`), then Phase 1, 2, 3, 4a, 4b and 5 (tags `phase-1-approved` to `phase-3-approved`, `phase-4a-approved` and `phase-4b-approved`). The tags have a longer name because branches are called `phase-1` and so on. Phase 5 was merged by the owner in pull request 2 and has no tag yet.
-**Places plan:** step 1, the city itself, step 2, the bridges of the old centre, step 3, جسر الصرافية, step 4, the two cone tombs and الباب الوسطاني, and step 5a, جامع الشيخ معروف الكرخي with its cemetery, finished on 2027-01-01 (`docs/phases/places-1.md` to `places-5a.md`). Step 5a was committed on 2027-01-02, as the owner asked.
-**Next:** step 5b of `docs/places-plan.md`, the old mosques of the centre, or Phase 6b, People. Don't start without approval.
+**Places plan:** step 1, the city itself, step 2, the bridges of the old centre, step 3, جسر الصرافية, step 4, the two cone tombs and الباب الوسطاني, and step 5a, جامع الشيخ معروف الكرخي with its cemetery, finished on 2027-01-01 (`docs/phases/places-1.md` to `places-5a.md`). Step 5a was committed on 2027-01-02, as the owner asked. Step 5b, the six old mosques of the centre, finished on 2027-01-02 (`docs/phases/places-5b.md`). Also finished that day: المتنبي and كهرمانة made again, and مرسى المتنبي (`docs/phases/statues-and-landing.md`), then السعدون and نصب الحرية made again, and the card of مرقد الشيخ الكليني (`docs/phases/statues-sadoun-and-freedom.md`). All of it was committed on 2027-01-02, as the owner asked. The open questions in these reports still wait for an answer.
+**Next:** step 5c of `docs/places-plan.md`, مقهى الزهاوي, عمارة عبود and عمارة مرجان, or step 6, or Phase 6b, People. Don't start without approval.
 
 ## Decisions by the owner
 - Start at ساحة التحرير (Tahrir Square).
@@ -31,6 +31,7 @@
   - الشيخ معروف الكرخي is added to step 5 of the plan. The owner sent two links with photos on the same day. Its place follows from them and from the driveway on the map.
   - Universities: the player may ride into جامعة بغداد, but only in a fixed area. The gate of النهرين is the one in the photo of 2016, at جسر الجادرية. The gear clock of التكنولوجية is on its back gate, on سريع محمد القاسم.
   - The street along التكنولوجية is called شارع الصناعة in the game, not شارع التضامن.
+- **Radio with real Iraqi stations, decided on 2027-01-02**, from the directory [Radio Browser](https://api.radio-browser.info/howto). It plays only while riding. The Quran is part of it (two stations of أوّاب). The stations are in `src/content/radio-stations.ts`, and why each one was chosen or left out is in `docs/research/radio.md`.
 - Shop names are invented. Street names are real. Famous places have their real name, such as مقهى الشابندر.
 - Some houses in البتاوين have a shanasheel. The game keeps the official name السعدون there.
 - The game calls the Tahrir area الباب الشرقي, not حي الكيلاني.
@@ -45,12 +46,19 @@
 - Browser tests can fail with "The AudioContext encountered an error from the audio device" when several run at once. Seen twice on 2027-01-01 on شارع الرشيد, and both passed when repeated.
 - Only مقبرة الشيخ معروف has graves. All other cemeteries are bare ground, except next to السهروردي and الباب الوسطاني, and small buildings in them look like two-storey houses. One line in `data/reference/cemeteries.json` changes that for each one: the owner decides which.
 - جامع الشيخ معروف: sizes and place were measured in two photos, right to about 10% and 3 m. The owner has to judge them, the blue of the wings, and the walls below them, which no photo shows.
+- The six old mosques: the owner has to judge the places of the minarets of الآصفية (right to about 4 m) and السراي (about 3 m), all heights, and the walls that no photo shows. Is the fallen dome of الأحمدية rebuilt? We show it standing, as photos of 2023 and 2025 do.
+- From the small streets, houses hide الأحمدية almost completely. In photos it is the same in the alleys, but in the east there seems to be an open place from where you see all of it.
 - The owner has to judge the green strips and painted kerbs on streets that they know, and the estimated heights in `data/reference/building-heights.json`.
 - ساحة الرصافي is bare earth in the game, but paved with pale stone since its restoration.
 - On a phone, the hint about the controls covers the top of the place card when a ride starts next to a famous place.
-- The owner has to judge the three new statues. If he likes them, المتنبي, السعدون and كهرمانة can be made the same way, and then the new statues of `docs/places-plan.md`.
+- The owner has to judge all statues that were made in the workshop: المتنبي, كهرمانة, الرصافي, شهريار وشهرزاد, إنقاذ الثقافة, and since 2027-01-02 السعدون and نصب الحرية. None is left in the old way. If they are good, the new statues of `docs/places-plan.md` can follow.
+- السعدون: only two photos show him, and the one of today shows only his side. His front is the first statue of the 1950s. Taha Wahib made the statue of 2003 and led its replacement with a copper one in 2013, but no source says outright that he sculpted that one too. The owner decides whether the card stays as it is.
+- مرقد الشيخ الكليني (جامع الآصفية): the card has both names and says القبر المنسوب إلى, because historians don't agree. The owner has to read it, and decide whether the model gets its courtyard with arches and the writing on the domes. Recommended: leave it for now, because neither can be seen well from the street.
+- A palm stands in front of نصب الحرية when the first ride begins, and photos show an open square. If it is one of ours and not from the map (not checked), `open` in `data/reference/landmarks.json` takes it away. The owner decides.
+- مرسى المتنبي: the owner has to judge the roofs, the boats and the board. The boats don't move yet. Landing places without a model, such as محطة F at الجادرية, have only a path that ends at the water.
+- The sign sheet has 4 of 60 places left for writing (`look/sign-layout.ts`). After that, it needs a second sheet.
 - The owner accepted on 2027-01-01 that these statues look closer to the originals, so the copyright risk is higher than with simple shapes.
-- The Kia has to look like the owner's photos. They were sent in a chat on another computer, so they are needed again.
+- The owner has to judge the three minibuses, how many of each there are (half HiAce, half Kia is our guess), and the blue and white ones, which are not in the owner's photos.
 - The owner has to judge the traffic: the signs on the buses, horns and bell. See `docs/phases/phase-6a.md`.
 - 61% of streets inside the neighbourhoods have no name or code. There we show the neighbourhood.
 - One street, "كورنيش الصدامية", keeps its name hidden until somebody knows today's name.
@@ -69,7 +77,7 @@
 - In WebGL 2, the first start takes about 10 s on the strong chip. When other programs use the graphics card, browser tests can run out of time. Then run them with `--workers=2`.
 - Draw calls reach 497 of 500 in single pictures, whenever the city draws its shadows again (measured in every picture on جسر الصرافية, 491 before that bridge was built). New things need to share the existing materials.
 - Which house has a shanasheel, a balcony or a garden is our guess, and so are the borders of the old quarters.
-- The owner has to read the 31 place cards in `src/content/landmarks.ts` and check the estimates in `docs/research/landmark-models.md`: the gate of جامع الخلفاء, the western small dome of أبو حنيفة, the heights of القصر العباسي, the places of the clock tower and western gates of العتبة الكاظمية, where the statues look, the direction of نصب الشهيد, the height of the towers of الجسر المعلق, and which way إنقاذ الثقافة and شهريار وشهرزاد look.
+- The owner has to read the 38 place cards in `src/content/landmarks.ts` and check the estimates in `docs/research/landmark-models.md`: the gate of جامع الخلفاء, the western small dome of أبو حنيفة, the heights of القصر العباسي, the places of the clock tower and western gates of العتبة الكاظمية, where the statues look, the direction of نصب الشهيد, the height of the towers of الجسر المعلق, and which way إنقاذ الثقافة and شهريار وشهرزاد look.
 - All other mosques are plain buildings, because we don't know their domes. The owner decides whether they may get simple ones.
 - Second step of the new famous places, after the owner has seen the first four: برج البنك المركزي, المتحف العراقي, ساحة الفردوس.
 - تمثال السعدون shows a prime minister of the 1920s. Our rules say "no politicians' portraits". We read that as today's politics and party material, because he is a public monument and the owner chose it. The owner may decide otherwise.
@@ -81,11 +89,12 @@
 - 13 of 2,664 pieces of ramp are difficult to ride, and five places on ramps are closed, none of them on a bridge. `npm run test:roads` lists them.
 - Who designed the arch of جسر الجمهورية, and when? We found no source, so its card names nobody. Its height is measured in one photo.
 
+- Radio: the owner has to judge the nine stations, their order, the crackle between them, and how quiet the street is during the Quran. The gamepad was only tested with a pretended one. Live stations can say anything, also about politics. Nobody has asked them for permission yet: do that before the launch. Not tested on an iPhone or the S25 Ultra.
+
 ## Ideas of the owner for later
 Written down on 2026-12-31. None of them is planned or approved yet.
 
 - **Walk:** get off the motorcycle and go on foot. Until then the ride button keeps starting on the nearest street for vehicles, also at العتبة الكاظمية, where the streets at the gates are for walkers.
-- **Radio:** music while riding, with stations to choose from. Every song needs a licence that allows it in the game, and an entry in `CREDITS.md`. Names of real stations need their permission.
 - **Search:** type the name of a street, neighbourhood or famous place and go there. The names are already in our map data, but the game has no list of all streets to search in yet.
 
 ## Log
@@ -116,3 +125,10 @@ Written down on 2026-12-31. None of them is planned or approved yet.
 - 2027-01-01: Places plan, step 3. جسر الصرافية: you ride inside its steel. The order of its spans, which no source gives, was worked out from photos. The road is cut in three, so that the bridge is narrower than its ramps. That makes 27 famous places, and it is in the list of places. Run `npm run data:build -- --from tiles` once more.
 - 2027-01-01: Places plan, step 4. قبر الست زبيدة and الشيخ عمر السهروردي with their cones of niches, and الباب الوسطاني with its two bridges and 100 m of city wall. Old graves beside them. That makes 30 famous places, and all three are in the list of places. Run `npm run data:build -- --from tiles` once more.
 - 2027-01-01: Places plan, step 5a. جامع الشيخ معروف الكرخي, measured in two photos because the map has no outline of it, with its raised driveway to ride on. مقبرة الشيخ معروف has about 15,000 graves now, and real small tombs instead of our houses. That makes 31 famous places. Tile format 9: run `npm run data:build -- --from tiles` once more.
+- 2027-01-02: Radio on the motorcycle, asked for by the owner. Seven Iraqi stations and two with the Quran, beside the speed display: F turns it on, Q and E change the station. Z and X change the volume, and a gamepad works too. It skips stations that are off the air, brings all of them to the same loudness, crackles between two stations, and makes the street quieter during the Quran.
+- 2027-01-02: Places plan, step 5b. الوزير, الآصفية, السراي, الأحمدية, المرادية and الأزبك, with one shared minaret that السهروردي uses too. That makes 37 famous places. جسر الشهداء is in the list of places: the ride begins between two of the mosques. A car shelter and an open fence replace a house and a wall that hid them, and trees no longer grow inside famous places. Run `npm run data:build -- --from tiles` once more.
+- 2027-01-02: Three houses on the right lane of شارع الخلفاء taken away, found by the owner. Somebody drew them on OpenStreetMap, but nothing stands there. Such outlines go into the list `gone` in `data/reference/building-heights.json`. Run `npm run data:build -- --from tiles` once more.
+- 2027-01-02: Volume of the motorcycle and the street, asked for by the owner. The sound button opens a small menu with a slider and a switch for all sound, and M silences everything. After a click on a round button, Space brakes again instead of pressing the button once more.
+- 2027-01-02: Minibuses like in the owner's four photos: an old dark red Kia, a rounder green one, and the long white HiAce with its high roof. They share one drawing, so there are no more draw calls than before. Fixed: the rims of minibuses and buses were hidden behind their tyres since Phase 6a. What was read from the photos is in `docs/research/traffic.md`.
+- 2027-01-02: المتنبي and كهرمانة made again in the workshop for statues, after the owner's criticism, with the verse in raised letters on his book. The card of المتنبي names the right sculptor now, سعد الربيعي. مرسى المتنبي is a floating platform with a roof, gangways and boats, as the owner described it, instead of concrete walls. That makes 38 famous places. Run `npm run data:build -- --from tiles` once more.
+- 2027-01-02: السعدون and نصب الحرية made again in the workshop for statues, asked for by the owner. All 14 groups of the monument were measured in a straightened photo, with real bodies below the figures. The old way of making statues is deleted. The card of جامع الآصفية is now called مرقد الشيخ الكليني, with sources.

@@ -89,7 +89,7 @@ People join the traffic ring in Phase 6b.
 | `street-picker.ts` | Finds the street under a click: follows the line of sight until it meets a bridge, the ground or a house in between |
 | `motorcycle.ts` | The physics. Only numbers, no Three.js, so it is tested without a graphics card |
 | `chase-camera.ts` | Rolls behind the bike on the same road: tilts with ramps, swallows bumps and sudden stops, steps aside from walls |
-| `engine-sound.ts` | Calculates the sound of a one-cylinder engine, wind and knocks |
+| `engine-sound.ts` | Calculates the sound of a one-cylinder engine, wind and knocks. Its loudspeaker also carries the traffic, so the street volume is set here |
 | `model/` | Motorcycle and rider, built from curves, and one shader for paint, chrome, rubber and cloth |
 
 - **The ground is exactly the drawn road.** Pieces of a road meet at the same slanted lines in `ribbon.ts` and in `terrain.ts`. When every piece also counted as ground a few metres before its beginning, the rider jumped 30 cm every 8 m on each ramp, and nothing of it was visible.
@@ -104,6 +104,25 @@ People join the traffic ring in Phase 6b.
 - **The bike's shadow** has its own small shadow picture, drawn every time. All other shadows stand still.
 - **The bike is drawn before the lids** above underpasses, otherwise its lower half disappears behind them.
 - **The sound device is opened while the city loads.** It stops the picture for 0.2 s.
+
+## How the radio works (`src/engine/radio/`)
+
+| File | Job |
+|---|---|
+| `content/radio-stations.ts` | The stations on the dial, chosen by hand, and which of them play the Quran |
+| `radio-browser.ts` | Asks the directory where each station sends from today, and tries the next server when one is down |
+| `radio.ts` | The logic: on, off, next, and skipping stations that are off the air. It knows nothing about the browser, so it is tested with a pretended loudspeaker |
+| `speaker.ts` | Plays the stream and holds back sudden loud moments. The sound goes through: ear (measures), level, limiter, volume |
+| `leveller.ts` | Finds out how loud a station is while it plays, and brings all of them to the same loudness |
+| `crackle.ts` | The noise between two stations, calculated like the engine |
+
+- **The only part of the game that needs other servers while you play.** Nothing is asked before somebody turns it on, and without a connection only the radio is missing.
+- **`mayPlay`** in `city-view.ts` is the one place that decides whether it may be heard: riding, sound on, tab visible. Otherwise the download stops too, because a live stream never ends.
+- **The volume comes after the limiter.** In front of it, the limiter evens out every change, and the slider seems broken.
+- **During the Quran the whole street is quieter** (`HUSH` in `config/ride.ts`). Engine, wind, horns and tram share one loudspeaker, so one number is enough.
+- **Two volumes and one switch.** The sound button sets the motorcycle and the street, the radio has its own slider, and the switch or **M** silences both.
+- **Keys and gamepad** are in `rider-input.ts`, with everything else that hands do while riding.
+- **Streams must allow other websites (CORS).** Without that, the browser doesn't let us change their loudness, and the station counts as off the air.
 
 ## How the traffic works (`src/engine/traffic/`)
 
@@ -124,10 +143,13 @@ Everybody drives along their own line, as if on rails, and only decides how fast
 | `tram.ts` | ترام الرشيد. It has a cab at both ends and never turns around |
 | `fleet.ts`, `fleet-look.ts` | Draws everybody with one material |
 | `models/` | One function for each vehicle, and `person.ts` for the people in them |
+| `models/minibus/` | The three minibuses. Each has its silhouette in its own file, and `parts.ts` puts lamps, racks and wheels on it |
+| `models/drawn-as.ts` | Which drawing shows which vehicle, and in which variants |
 | `traffic-sound.ts` | The four closest engines, horns and the bell of the tram |
 
 - **Numbers to play with** are in `src/config/traffic.ts`: who drives on which street, how many, how fast, how patient. Colours are in `src/config/vehicle-colours.ts`.
 - **Instancing:** the graphics card gets one tuk-tuk and a list of 40 places, and draws all of them in one go. It also turns the wheels and moves the legs. So 160 vehicles cost about 30 draw calls.
+- **Variants:** several vehicles can share one drawing, which saves draw calls. `only()` in `vehicle-writer.ts` marks what belongs to one variant, and the graphics card hides the rest. `maybe()` is for things that only some have, such as a roof rack.
 - **Two versions of each model.** Beside you the fine one, further away one with a tenth of the triangles. Both come from the same function.
 - **Legs** are drawn in four moments of one step. From these the graphics card works out every moment between them.
 - **Moving shadows** have their own shadow picture, drawn every time. All other shadows stand still. Never use `standsStill()` for something that moves: its shadow stays where it was first.
@@ -202,18 +224,18 @@ All round things of a tile are one mesh with the material of the houses, so a fi
 | `src/engine/city/landmark-layer.ts` | Loads and shows them. They stay on screen up to 7 km, when the houses around them are only boxes |
 | `src/engine/city/landmarks/models/` | One file for each place |
 | `landmarks/kit/` | `Shaper` builds in simple directions (right, front, up). `Facade` cuts real openings into a wall. `parts.ts` has domes, minarets and honeycombs, and `slab.ts` upright slabs of any outline, such as an arch or the tower of a bridge |
-| `landmarks/sculpt/` | Simple statues. `shapes.ts` describes soft shapes that melt into each other, and `skin.ts` puts a surface around them |
 | `landmarks/statues.ts`, `src/assets/statues/` | Fine statues as finished files, and which place needs which |
-| `data-pipeline/statues/` | The workshop that makes those files, one file per statue in `figures/` |
+| `data-pipeline/statues/` | The workshop that makes those files, one file per statue in `figures/`. `wall.ts` is for reliefs such as نصب الحرية: it puts drawn plates, limbs and finished people onto a wall. `suit.ts` has trousers and sleeves |
 | `look/ornament.ts` | Glazed tiles, carved brick, bronze and the face of a clock |
 
 - **Almost no model files.** Models are code and are built by the workers in 2 to 170 ms, so they cost almost no download. Blender is not needed. Only the fine statues are files.
-- **The workshop for statues** works like a sculptor. `npm run statues` makes all of them in about four minutes, and `npm run statues -- rusafi` only one. It is only needed after a change there, because the finished files are in git. `npm run statues:download` gets the body first.
+- **The workshop for statues** works like a sculptor. `npm run statues` makes all of them in about six minutes, and `npm run statues -- rusafi` only one. It is only needed after a change there, because the finished files are in git. `npm run statues:download` gets the body first.
   1. `body.ts` takes a human body and mixes its shapes: age, weight, nose, hands.
   2. `pose.ts` moves its skeleton, and `mush.ts` keeps elbows and knees round.
   3. `clay.ts` fills a block of tiny cubes with that body. Every cube knows how far it is from the surface. Now clay can be added, cut and smoothed.
   4. `cloth.ts`, `head.ts` and `hair.ts` dress it: cloth of a certain thickness, seams, folds, cloth that hangs straight down, eyes and hair.
-  5. `build.ts` puts a surface around the clay, keeps about 50,000 triangles where faces and hands need them, and saves it with a simple version of 2,400 triangles for people far away.
+  5. `letters.ts` draws writing once with Chrome, which joins Arabic letters correctly, and saves it as a small picture. `relief.ts` lets the clay read it, so the verse on the book of المتنبي is really raised.
+  6. `build.ts` puts a surface around the clay, keeps about 50,000 triangles where faces and hands need them, and saves it with a simple version of 2,400 triangles for people far away.
 - **Dark folds cost nothing.** Every corner also stores how deep it lies in a fold. The bronze shader keeps folds dark and ridges bright.
 - **Fine sculptures wait.** They take up to 0.7 s, so they are only made when you come close. Until then a simple version stands there.
 - **A flag in the tile** (`landmark`) says that a building has its own model. The detailed city leaves it out, but its neighbours still know that something stands there. The far city leaves it out as well.
@@ -221,6 +243,7 @@ All round things of a tile are one mesh with the material of the houses, so a fi
 - **Bridges.** `bridge` in the list says where the first abutment stands, how long every span is and how much the middle rises. `data-pipeline/steps/bridges.ts` lifts the road, corrects its width and writes the line of the deck into `landmarks.json`. The streets keep drawing the road, and leave out piers, railings and sides wherever a famous bridge stands (`besideModels` in `railings.ts`), so its model must bring its own railing for the motorcycle. Everything else is in `landmarks/kit/bridge/`, and one bridge is only a list of sizes and colours in `models/river-bridges.ts`. Footpaths are ground that you can ride on.
 - **Places without a drawn outline.** `found` in the list takes shapes that a computer found in pictures from space, and `walls` takes city walls that the map draws as a line. Nothing of ours grows on such a wall. `niche-cone.ts` builds both cone tombs from a list of rows, `graves.ts` lays old graves on any ground, all in the right direction, and `rampart.ts` has low walls and walls with teeth. `measured` takes outlines that we worked out from photos, and `without` beside it leaves out roads that the model brings itself.
 - **Cemeteries** are a kind of ground in the tiles (`cemetery`), not part of a model. `data/reference/cemeteries.json` lists which ones. `build/graves.ts` fills them with rows of graves, the same for the picture and for the motorcycle. They go into the box lists that every tile draws anyway: one box for each grave in the near city, lid and headstone only close to you. So thousands of graves cost no draw calls of their own. One more cemetery is one more line in the list.
+- **Boats and landings.** `kit/boat.ts` builds every boat from one hull and a list of sizes and colours. مرسى المتنبي (`models/mutanabbi-landing.ts`) is the first landing that floats. A short footbridge that ends in the river leads to boats, so `elevation.ts` no longer lifts it to 6 m like a bridge to the other bank. Without a model of its landing, such a path ends at the water.
 - **Open railings** (`look/lattice.ts`) are one sheet for a whole bridge. The shader cuts the holes, and turns the pattern into an even veil before its bars get thinner than a pixel.
 - **Solids** are what the motorcycle and the camera can't pass. Each model returns its own, and `npm run test:roads` checks that none of them stands in a street.
 - **A new place** needs four things: an entry in the list, a model, a text, and `npm run data:build -- --from tiles`. A test fails when one is missing.

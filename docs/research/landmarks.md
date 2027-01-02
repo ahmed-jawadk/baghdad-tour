@@ -12,7 +12,7 @@ Iraq has **no freedom of panorama** ([Commons: copyright rules for Iraq](https:/
 | Artist | Died | Protected until about | Works on our list |
 |---|---|---|---|
 | Jawad Saleem | 1961 | 2011 | Freedom Monument. Others helped complete it, so "free to use" is likely but not certain. |
-| Mohammed Ghani Hikmat | [2011](https://en.wikipedia.org/wiki/Mohammed_Ghani_Hikmat) | 2061 | Kahramana, Shahryar and Scheherazade, Al-Mutanabbi statue, Saving Iraqi Culture |
+| Mohammed Ghani Hikmat | [2011](https://en.wikipedia.org/wiki/Mohammed_Ghani_Hikmat) | 2061 | Kahramana, Shahryar and Scheherazade, Saving Iraqi Culture. His Al-Mutanabbi stands at the National Library, not on the street |
 | Ismail Fatah Al-Turk | [2004](https://en.wikipedia.org/wiki/Ismail_Fatah_Al_Turk) | 2054 | Al-Shaheed Monument |
 | Taha Wahib | Unverified | At least 50 years after his death | Statue of عبد المحسن السعدون |
 | Zaha Hadid | 2016 (unverified here) | 2066 | Central Bank tower |
