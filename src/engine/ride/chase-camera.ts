@@ -1,5 +1,6 @@
 import { Vector3, type PerspectiveCamera } from 'three/webgpu'
 import { CHASE } from '@/config/ride.ts'
+import { turnBetween } from '@/engine/city/city-camera.ts'
 import type { BikeState } from './motorcycle.ts'
 import type { Terrain } from './terrain.ts'
 
@@ -45,12 +46,21 @@ export class ChaseCamera {
     return this.look
   }
 
-  /** Starts behind the bike. With `from`, the camera first flies there from where it is. */
-  begin(state: BikeState, from: { eye: Vector3; look: Vector3 } | null): void {
+  /**
+   * Starts behind the bike. With `from`, the camera first flies there from where it is. With `facing`, in radians
+   * clockwise from north, it looks that way until the bike rides off.
+   */
+  begin(
+    state: BikeState,
+    from: { eye: Vector3; look: Vector3 } | null,
+    facing = state.heading,
+  ): void {
     this.heading = state.heading
     this.distance = CHASE.behind[0]
     this.base = state.up
-    this.yaw = this.tilt = this.shake = this.climb = this.slope = 0
+    this.yaw = turnBetween(state.heading, facing)
+    this.tilt = this.yaw === 0 ? 0 : CHASE.asideTilt
+    this.shake = this.climb = this.slope = 0
     this.fast = this.asideX = this.asideY = 0
     this.landing = from && { from: from.eye.clone(), look: from.look.clone(), passed: 0 }
   }

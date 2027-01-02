@@ -1,4 +1,4 @@
-import { PerspectiveCamera } from 'three/webgpu'
+import { PerspectiveCamera, Vector3 } from 'three/webgpu'
 import { describe, expect, it } from 'vitest'
 import { BIKE, STEP } from '../../src/config/ride.ts'
 import { LAYERS } from '../../src/config/city.ts'
@@ -113,6 +113,23 @@ describe('the camera behind the bike', () => {
     }
     return { lowest: Math.min(...heights), highest: Math.max(...heights), turn }
   }
+
+  it('looks aside to a famous place until the bike rides off, and then forward again', () => {
+    const camera = new PerspectiveCamera(52, 16 / 9)
+    const chase = new ChaseCamera()
+    const bike = at(0, 0, -0.5)
+    chase.begin(bike.state, null, 0.5)
+    const facing = (seconds: number, controls: Partial<Controls>): number => {
+      for (let t = 0; t < seconds; t += STEP) {
+        ride(bike, STEP / 2, controls)
+        chase.update(bike.state, plain, camera, STEP)
+      }
+      const { x, z } = camera.getWorldDirection(new Vector3())
+      return Math.atan2(x, -z)
+    }
+    expect(facing(3, {})).toBeGreaterThan(0.3)
+    expect(facing(4, { throttle: 1 })).toBeCloseTo(-0.5, 2)
+  })
 
   it('keeps its height above the road on a bridge and in an underpass', () => {
     for (const top of [6, -5.5]) {

@@ -74,6 +74,8 @@ export const CHASE = {
   lookBackAfter: 1.4,
   lookSpeed: 0.0045,
   closest: 1.2,
+  /** When a ride begins beside a famous place, the camera turns to it from lower down, so that it looks up at it. */
+  asideTilt: -0.22,
   /** Seconds from the sky down to the bike. */
   landing: 2.1,
 } as const

@@ -559,15 +559,20 @@ export class CityView {
       !near.hasAround(x, y, READY_AROUND) ||
       !landmarks.hasAround(x, y, READY_AROUND)
     if (waiting) return
+    const start = chosen ? null : this.exactStart(x, y)
     const spot =
       (chosen?.exact ? chosen : chosen && terrain.streetAt(chosen, CLICK.farError, heading)) ??
-      (this.isExactStart(x, y) ? terrain.streetAt({ x, y, up: 0 }, EXACT_START, heading) : null) ??
+      (start ? terrain.streetAt({ x, y, up: 0 }, EXACT_START, heading) : null) ??
       terrain.nearestRoad(x, y, heading)
     this.chosen = null
     if (spot) {
       const look = new Vector3(pose.x, 0, -pose.y)
       this.parts.traffic.makeRoom(spot.x, spot.y)
-      ride.begin(spot, this.options.calm ? null : { eye: stage.camera.position, look })
+      ride.begin(
+        spot,
+        this.options.calm ? null : { eye: stage.camera.position, look },
+        start?.aside ? (start.heading * Math.PI) / 180 : undefined,
+      )
       return
     }
     // In the river or in open fields there is no street, so go to the nearest starting place.
@@ -578,10 +583,10 @@ export class CityView {
     else this.setMode('fly')
   }
 
-  /** True when somebody came here from the list of places, and the ride has to begin right there. */
-  private isExactStart(x: number, y: number): boolean {
+  /** The place from the list where somebody is now, if the ride has to begin right there. */
+  private exactStart(x: number, y: number): StartingPlace | undefined {
     const places = this.index?.places ?? []
-    return places.some((p) => p.exact && Math.hypot(p.x - x, p.y - y) < EXACT_START)
+    return places.find((p) => p.exact && Math.hypot(p.x - x, p.y - y) < EXACT_START)
   }
 
   private followRide(seconds: number): void {

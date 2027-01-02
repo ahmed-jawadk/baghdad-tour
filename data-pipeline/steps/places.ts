@@ -20,6 +20,8 @@ interface PlaceInput {
   readonly exact?: boolean
   /** Its road belongs to the model of a famous place and is not on the map, so the position stays as it is written. */
   readonly onModel?: boolean
+  /** See StartingPlace. Only a few metres of the street have this view, so the position stays as it is written. */
+  readonly aside?: boolean
   readonly default?: boolean
 }
 
@@ -131,7 +133,7 @@ export async function readStartingPlaces(db: Database): Promise<StartingPlace[]>
       distance(n) + (n.main || place.exact ? 0 : SIDE_STREET_PENALTY)
     const choices = place.exact ? spots : place.heading === undefined ? junctions : named
     const closest = choices.reduce((a, b) => (score(b) < score(a) ? b : a))
-    const best = place.onModel ? { ...closest, x, y } : closest
+    const best = place.onModel || place.aside ? { ...closest, x, y } : closest
     // Face the neighbour that is furthest away: usually the longest clear view.
     const ahead = [...best.next]
       .flatMap((id) => graph.get(id) ?? [])
@@ -155,6 +157,7 @@ export async function readStartingPlaces(db: Database): Promise<StartingPlace[]>
         Math.round((Math.atan2(ahead.x - best.x, ahead.y - best.y) * 180) / Math.PI + 360) % 360,
       municipality: home?.municipality ?? '',
       ...(place.exact && { exact: true }),
+      ...(place.aside && { aside: true }),
     })
   }
   return result

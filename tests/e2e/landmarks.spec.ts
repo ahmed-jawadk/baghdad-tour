@@ -190,6 +190,8 @@ test.describe('famous places', () => {
     // This ride begins between two mosques, on the ramp that leads onto the bridge.
     ['جسر الشهداء', 'مرقد الشيخ الكليني'],
     ['ساحة الخلاني', 'نصب الشناشيل'],
+    // Only a few metres of its street see this front, and the rider looks aside to it.
+    ['اتحاد الصناعات', 'رفعة الجادرجي'],
     ['ساحة الفردوس', 'دجلة والفرات'],
     ['المسرح الوطني', 'راسم عمر أحمد'],
   ] as const)

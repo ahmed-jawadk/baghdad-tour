@@ -111,9 +111,14 @@ export class Ride {
     this.sound.wake()
   }
 
-  begin(spot: RoadSpot, from: { eye: Vector3; look: Vector3 } | null): void {
+  /** `facing` is where the rider looks first, in radians clockwise from north. Without it, along the street. */
+  begin(
+    spot: RoadSpot,
+    from: { eye: Vector3; look: Vector3 } | null,
+    facing: number = spot.heading,
+  ): void {
     this.place(spot)
-    this.chase.begin(this.shown, from)
+    this.chase.begin(this.shown, from, facing)
     this.model.root.visible = true
     this.input.active = true
     this.sound.start()

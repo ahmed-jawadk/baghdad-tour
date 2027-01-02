@@ -76,6 +76,8 @@ export interface StartingPlace extends PlaceName {
   readonly municipality: string
   /** The ride begins right here, even on a small road where no other ride begins. Only from there you see the place. */
   readonly exact?: true
+  /** The place stands beside the street, so the rider looks along `heading` first, and forward after riding off. */
+  readonly aside?: true
 }
 
 /** A real traffic light, for the traffic that comes from one direction. */

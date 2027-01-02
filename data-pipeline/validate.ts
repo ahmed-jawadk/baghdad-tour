@@ -128,14 +128,7 @@ const nearbyRoads = (x: number, y: number, radius: number): RoadPiece[] => {
   for (let tx = tileIndex(x - radius); tx <= tileIndex(x + radius); tx++) {
     for (let ty = tileIndex(y - radius); ty <= tileIndex(y + radius); ty++) {
       for (const road of tiles.get(tileKey(tx, ty))?.roads ?? []) {
-        for (let i = 0; i < road.points.length; i += 2) {
-          if (
-            Math.hypot((road.points[i] as number) - x, (road.points[i + 1] as number) - y) <= radius
-          ) {
-            found.push(road)
-            break
-          }
-        }
+        if (distanceToLine(x, y, road.points) <= radius) found.push(road)
       }
     }
   }
