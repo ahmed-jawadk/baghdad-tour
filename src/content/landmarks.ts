@@ -351,6 +351,7 @@ export const LANDMARK_TEXTS: Readonly<Record<string, LandmarkText>> = {
   },
   ishtar: {
     name: { ar: 'فندق عشتار', en: 'Ishtar Hotel' },
+    by: { ar: 'مكتب TAC مع المعماري هشام منير', en: 'Architects TAC with Hisham Munir' },
     about: {
       ar: 'فندق ارتفاعه 99 متراً على ساحة الفردوس، افتُتح سنة 1982.',
       en: 'A hotel of 99 metres on Al-Firdos Square, opened in 1982.',

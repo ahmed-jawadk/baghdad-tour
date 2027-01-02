@@ -199,7 +199,7 @@ They stand left and right of the road when you come from الكرخ over جسر 
 
 **15. جامع أم الطبول.** Way 82992750, 55 x 83 m, on the airport road. [photo, 2017] Pink-beige stone, Cairo style, two slim three-part minarets (40 m [1]), ribbed dome and small domes. Built 1964 to 1968. Its history is political: no dates of the coup on the card.
 
-**16. جامع ابن بنية.** Way 1259482517, 42 x 42 m, opposite المحطة العالمية. [photo, 2025] Unlike any other: egg-shaped green-blue dome held by white ribs like a hand, slim blue and white minaret, 55 m [1], white arches. Dome 25 m across in [Wikipedia][en-bun], 16 m on the map. The 2014 photo fits **16 m**. Top of the dome about 36 m [1]. Opened 1973 or 1974. Architect not found. Could move up to A when the station is built.
+**16. جامع ابن بنية.** Way 1259482517, 42 x 42 m, opposite المحطة العالمية. [photo, 2025] Unlike any other: egg-shaped green-blue dome held by white ribs like a hand, slim blue and white minaret, 55 m [1], white arches. Dome 25 m across in [Wikipedia][en-bun], 16 m on the map. The 2014 photo fits **16 m**. Top of the dome about 36 m [1]. Opened 1973, 1974 or 1975: no year on a card. Architect: **قحطان المدفعي** ([Arab Architecture](https://arab-architecture.org/db/building/bani-mosque), [Tamayouz award](https://tamayouz-award.com/iraqi-architect-dr-kahtan-al-madfai-receives-the-tamayouz-lifetime-achievement-award-for-architecture-2016/), [Wikipedia][en-bun], opened on 2027-01-02). In step 8 of `docs/places-plan.md` since 2027-01-02, decided by the owner.
 
 **17. جامع أم القرى.** Wall 644 x 441 m, far in the west. [photo, 2024] Beige stone, dark blue dome with golden lines, blue-striped minarets. Dome 32 m wide, 37 m high, towers 42 m, opened 2001 [1]. Its old name and its shapes speak about war. If it is built: plain minaret tops, no explanation.
 
@@ -235,7 +235,7 @@ They stand left and right of the road when you come from الكرخ over جسر 
 - **30, النداء:** way 980364455, 64 x 83 m, dome 16 m and white [map]. Built in the 1990s.
 - **31, عادلة خاتون:** yellow brick, tiled dome, minaret 20 m [1].
 - **32 to 34:** الفضل, سيد سلطان علي (on the map جامع سلطان باشا) and العادلية الكبير can use the kit once the owner confirms colours.
-- **35 and 36:** one English page treats مسكنتة and the Armenian church as the same. Our map shows two places 75 m apart. Ask somebody local.
+- **35 and 36:** one English page treats مسكنتة and the Armenian church as the same. Our map shows two places 75 m apart. Since 2027-01-02 two more pages say that it is **one church** ([Arab Architecture](https://arab-architecture.org/db/building/saint-maskinta-church-expansion), [German encyclopedia](https://dewiki.de/Lexikon/Miskinta-Kirche)). Treat it as one place, way 860339409, without a founder or a year. Still ask somebody local.
 - **37, مار كوركيس:** several churches have this name. The [2022 photo][p-geo] shows one with two square pale towers. I could not match it to way 829068006.
 - **40 and 41:** two of the four السفراء. The [2025 photo][p-naw] of النوبختي shows a fine turquoise dome over yellow brick in الشورجة. It may be the 10.8 m dome at (-1243, 1300) [?]. الخلاني is the third, place 13.
 - **48, القمرية:** on the river in الكرخ, 13th century [1]. The [2021 photo][p-qam] shows a thick brick minaret with dark blue crossing lines and a short ribbed cap. It would show well from the other bank.

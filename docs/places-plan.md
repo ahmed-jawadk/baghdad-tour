@@ -61,16 +61,22 @@ Alone, because it is large and the strongest ride of all: you drive inside the s
 ### 6. From الخلاني to الفردوس (finished on 2027-01-02)
 كنيسة كريكور المنور للأرمن, كنيسة اللاتين, اتحاد الصناعات, نصب الشناشيل, ساحة الفردوس with عشتار, فلسطين and جامع 17 رمضان, المسرح الوطني.
 
+**Step 6b, أمانة بغداد**, decided by the owner on 2027-01-02. Planned only: building starts when the owner says so. The city hall by هشام منير, about 900 m from the start, seen from شارع الخلفاء. It gets its pointed arches, its upright screens like شناشيل, its tall gate and its crown of high arches, but no fences or guards. First check in the game how much of it you see from the street. A photo of today is still missing. Place and sources: number 2 of the new places in [arab-architecture-database.md](research/arab-architecture-database.md).
+
 ### 7. الحضرة القادرية (finished on 2027-01-02)
 Large, very holy, and the owner should check it closely. جامع ومرقد الخلاني was added to this step by the owner.
 
 ### 8. Karkh
 المحطة العالمية, المتحف العراقي with its gate, towers of شارع حيفا, برج الزوراء and the wheel, الجندي المجهول and سيوف القادسية. The last two have ready 3D parts in the map data.
 
+**جامع ابن بنية**, decided by the owner on 2027-01-02. Planned only: building starts when the owner says so. It stands opposite المحطة العالمية, so build both together. Egg-shaped dome with white ribs, one slim minaret and white arches, by قحطان المدفعي. Outside only. Look, size and sources: place 16 in [holy-places.md](research/places/holy-places.md).
+
 **ساحة النسور**, added by the owner on 2027-01-02. Planned only: building starts when the owner says so. نصب النسور, about 8 m high, on its lawn, made in the workshop for statues, with open ground around it. Then مجسر النسور and the portals of the tunnels like in photos. Roads, flyover and tunnels already exist in their plain form. برج بغداد, about 290 m behind the monument, is finished since Phase 5 but missing in the list of places. One new entry begins the ride here, so that monument, flyover and tower are in one picture. Place and look: M12 in [monuments-and-street-life.md](research/places/monuments-and-street-life.md).
 
 ### 9. Modern Baghdad
-First the entrance of جامعة بغداد as one piece: the arch that you ride through, its two pools, the palm avenue, the tower and مسجد المصطفى. The player rides only in a fixed area: through the arch, along the palm avenue and around the ring road شارع الحرم. Side roads out of it are closed in a way that looks natural, such as a gate or a hedge. Then the gate of جامعة النهرين at جسر الجادرية, about 900 m away, black and gold as in the photo and closed. Then برج البنك المركزي, بغداد مول with the Rotana tower, then بابلون, مول المنصور, تاون سنتر and شارع 14 رمضان, and كايرو مول near حي القاهرة.
+First the entrance of جامعة بغداد as one piece: the arch that you ride through, its two pools, the palm avenue, the tower and مسجد المصطفى. The player rides only in a fixed area: through the arch, along the palm avenue and around the ring road شارع الحرم. Side roads out of it are closed in a way that looks natural, such as a gate or a hedge. Then the gate of جامعة النهرين at جسر الجادرية, about 900 m away, black and gold as in the photo and closed. Then برج البنك المركزي, فندق بابل 600 m from it on the river, بغداد مول with the Rotana tower, then بابلون, مول المنصور, تاون سنتر and شارع 14 رمضان, and كايرو مول near حي القاهرة.
+
+**فندق بابل** (Babylon Rotana) and **مول العراق** in الدورة, added by the owner on 2027-01-02. Planned only: building starts when the owner says so. مول العراق comes last in this step, because it is large and far from the centre. Both wait for photos: we could not open one of the hotel, and of the mall we only have a designer's picture. Places 19 and 39 in [modern-baghdad.md](research/places/modern-baghdad.md).
 
 ### 9b. Student streets
 شارع الصناعة with its computer shops, شارع المكتبات, and the coloured buildings of الجامعة التكنولوجية between them. The gate with the clock in the shape of a gear is the back gate, on the motorway سريع محمد القاسم. It comes after a photo from the street.
@@ -108,6 +114,7 @@ In `PROGRESS.md`, "New places, decided on 2027-01-01".
 ## Still open for the owner
 | Question | Recommended |
 |---|---|
+| برج البنك المركزي by زها حديد, asked about on 2027-01-02: build it alone and earlier, before the rest of step 9? | yes |
 | What do people call the bridge with one tower and cables near الأعظمية? | owner decides |
 | جسر الأئمة without cables? Built like this on 2027-01-01 | yes |
 | What colour is جسر الأئمة today? It is plain grey until somebody knows | owner decides |
@@ -122,4 +129,4 @@ In `PROGRESS.md`, "New places, decided on 2027-01-01".
 | The former name of جامعة النهرين | leave out |
 
 ## Photos that only the owner can get
-Most useful first: جسر الأئمة from the side, for its colour, the back gate of الجامعة التكنولوجية with the gear clock, seen from سريع محمد القاسم, ساحة الخلاني today, قبر الست زبيدة today, a lane with شناشيل houses, عبد الكريم قاسم on شارع الرشيد, المطعم التركي today, a لبلبي cart, a street name sign, الفانوس السحري, الجسر ذو الطابقين from the side, فندق بابل, مول العراق, شارع الصناعة by day, the gate of النهرين today, مسجد المصطفى today.
+Most useful first: جسر الأئمة from the side, for its colour, the back gate of الجامعة التكنولوجية with the gear clock, seen from سريع محمد القاسم, أمانة بغداد from شارع الخلفاء, ساحة الخلاني today, قبر الست زبيدة today, a lane with شناشيل houses, عبد الكريم قاسم on شارع الرشيد, المطعم التركي today, a لبلبي cart, a street name sign, الفانوس السحري, الجسر ذو الطابقين from the side, فندق بابل, مول العراق, شارع الصناعة by day, the gate of النهرين today, مسجد المصطفى today.

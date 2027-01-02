@@ -262,11 +262,11 @@ In علاوي الحلة, Karkh. Map: relation 16327620, outline yes, about 12,6
 - **In front:** an old **green steam engine** on a piece of track, palms, flags, and a fence with brick posts and white globe lamps.
 - **Sizes [est]:** wings 10 m high, towers about 33 m, dome about 21 m wide.
 
-**Facts:** architect J. M. Wilson [2] ([Wikipedia](https://en.wikipedia.org/wiki/Baghdad_Central_Station), [Al-Zawraa](https://alzawraapaper.com/content.php?id=375451) [search]). Begun in 1948, opened in 1953 (also 1952 or 1955). Renewed in 2004 to 2006, and [again in August 2025](https://shafaq.com/en/society/Iraq-completes-modernization-of-Baghdad-s-central-train-station) [search].
+**Facts:** architect J. M. Wilson [2] ([Wikipedia](https://en.wikipedia.org/wiki/Baghdad_Central_Station), [Al-Zawraa](https://alzawraapaper.com/content.php?id=375451) [search]). Sources disagree about the years: 1947 to 1951 ([Arab Architecture](https://arab-architecture.org/db/building/baghdad-international-railway-station), opened on 2027-01-02), 1948 to 1953, 1952 or 1955. So there is no year on the card. Renewed in 2004 to 2006, and [again in August 2025](https://shafaq.com/en/society/Iraq-completes-modernization-of-Baghdad-s-central-train-station) [search].
 
 **Card**
-- AR: «محطة قطار بغداد المركزية، من تصميم المعماري ج. م. ولسن. بدأ بناؤها سنة 1948.»
-- EN: "Baghdad's main railway station, designed by J. M. Wilson. Work began in 1948."
+- AR: «محطة قطار بغداد المركزية، من تصميم المعماري ج. م. ولسن.»
+- EN: "Baghdad's main railway station, designed by J. M. Wilson."
 
 **Work:** large. **Reuse:** dome, and clock faces from ساعة القشلة.
 **Photos:** [front, 2017](https://commons.wikimedia.org/wiki/File:Baghdad_Central_Station_2.jpg) (MohammadHuzam), [hall and engine, 2012](https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D9%85%D8%A8%D9%86%D9%89_%D8%A7%D9%84%D8%AE%D8%A7%D8%B1%D8%AC%D9%8A_%D9%84%D9%85%D8%AD%D8%B7%D8%A9_%D8%A7%D9%84%D9%82%D8%B7%D8%A7%D8%B1_%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85%D9%8A%D8%A9.jpg) and [side](https://commons.wikimedia.org/wiki/File:%D8%B5%D9%88%D8%B1%D8%A9_%D8%AC%D8%A7%D9%86%D8%A8%D9%8A%D8%A9_%D9%84%D9%85%D8%AD%D8%B7%D8%A9_%D8%A7%D9%84%D9%82%D8%B7%D8%A7%D8%B1_%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85%D9%8A%D8%A9.jpg) (Mondalawy), all CC BY-SA 4.0.
@@ -286,7 +286,7 @@ In الأعظمية, at ساحة المقبرة الملكية (way 276027696). 
 - White lines along every edge. Green metal fence.
 - **Sizes:** dome 14 m wide, 25 m to the top [map]. From the photo I get 28 to 30 m with the spike [est].
 
-**Facts:** built 1934 to 1936, architect J. B. Cooper (also written John Paul Cooper, or J. P. Cooper) [2] ([Wikipedia](https://en.wikipedia.org/wiki/Iraqi_Royal_Cemetery), [lecture, University of Al-Muthanna](https://engineering.mu.edu.iq/wp-content/uploads/2022/05/1-1.pdf)). Restored and opened again on 27 March 2021 [1].
+**Facts:** built 1934 to 1936, architect **John Bryan Cooper** [2] (some pages write John Paul or J. P. Cooper, which is wrong) ([Arab Architecture](https://arab-architecture.org/db/architect/john-bryan-cooper), opened on 2027-01-02, [Wikipedia](https://en.wikipedia.org/wiki/Iraqi_Royal_Cemetery), [lecture, University of Al-Muthanna](https://engineering.mu.edu.iq/wp-content/uploads/2022/05/1-1.pdf)). Restored and opened again on 27 March 2021 [1].
 
 **Card**
 - AR: «مدفن ملوك العراق في الأعظمية. بني بين سنتي 1934 و1936.»

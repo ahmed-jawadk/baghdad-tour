@@ -255,22 +255,22 @@ Unlike the other two, this campus is **dense, colourful and close to the street*
 - **Colours:** blues `#1E2F8C`, `#2F5FC4`, `#3E8FE0`, white `#EEF2F5`, brick `#C9AE7C`.
 - **Size [estimate]:** beam 1.8 m high, lower edge at 4.5 m, 22 m long.
 - **Where:** the site is 83069915. I don't know which side. **Please confirm the street.**
-- **Card:** «تأسست الجامعة المستنصرية سنة 1963، وصمم مبانيها المعماري قحطان عوني.» / "Founded in 1963, with buildings by the architect Qahtan Awni." Year **confirmed** ([Wikipedia][mustw], and 1383 on the gate itself). Architect: [Arab Architecture][mustaa], and Archnet and a study as search text. The maker of the tile band is unknown: don't say that it is his.
+- **Card:** «تأسست الجامعة المستنصرية سنة 1963، وصمم مبانيها المعماري قحطان عوني.» / "Founded in 1963, with buildings by the architect Qahtan Awni." Year **confirmed** ([Wikipedia][mustw], and 1383 on the gate itself). Architect **confirmed**: [Arab Architecture][mustaa] and the [Ibrahimi Collection](https://ibrahimicollection.com/node/2320) (opened on 2027-01-02). The maker of the tile band is unknown: don't say that it is his.
 - **Care:** leave out the banner on the gate and the black flag. Awni died in 1972 (search text), so his protection ended about 2022.
 - **Work:** small. The letters are squares: easy to draw exactly with small boxes or one picture. Glazed brick exists in the game.
 
 ### U12. المستنصرية, the buildings
 
 - **Look [photo]:** yellow brick, pale concrete frames around **tall round arches**, closed brick boxes that hang over the ground floor with slots like arrow slits and rows of **small turquoise tiles**. The library is all narrow vertical brick folds. A sharp sloping brick wall behind palms.
-- **Facts:** built 1963 to 1966, local brick and exposed concrete ([Arab Architecture][mustaa], one source).
+- **Facts:** built 1963 to 1966, local brick and exposed concrete ([Arab Architecture][mustaa]). The years are also in the [Ibrahimi Collection](https://ibrahimicollection.com/node/2320).
 - **Work:** medium. As a wall style it would also fit other buildings of the 1960s. From the street you see only the top.
 
 ### U13. متحف التاريخ الطبيعي, in the collection of colleges at باب المعظم
 
 - **Where:** way 868476261, x -1460, y 2997, 119 x 85 m.
 - **Look [photo]:** a low building in beige stone slabs. Over its courtyard floats a **giant concrete wheel**: three rings and about 24 spokes, open to the sky. Over the entrance a flat round arch with the name. Behind it five halls with **folded, tent-like roofs**. A stone lion at the door.
-- **Facts:** by the architect قحطان المدفعي, built 1971 to 1976 ([Arab Architecture][nhmaa], one source). The museum was founded in 1946 ([Al Jazeera, 2025][nhmaj], one source). Active in 2026 ([its site][nhm]).
-- **Card:** «متحف التاريخ الطبيعي، من تصميم المعماري قحطان المدفعي.» / "The Natural History Museum, designed by the architect Qahtan Madfai." Needs a second source.
+- **Facts:** by the architect قحطان المدفعي, built 1971 to 1976 ([Arab Architecture][nhmaa], one source for the years). Second source for the architect: [Tamayouz award](https://tamayouz-award.com/iraqi-architect-dr-kahtan-al-madfai-receives-the-tamayouz-lifetime-achievement-award-for-architecture-2016/), opened on 2027-01-02. The museum was founded in 1946 ([Al Jazeera, 2025][nhmaj], one source). Active in 2026 ([its site][nhm]).
+- **Card:** «متحف التاريخ الطبيعي، من تصميم المعماري قحطان المدفعي.» / "The Natural History Museum, designed by the architect Qahtan Madfai." **Confirmed.**
 - **Care:** the building is protected by copyright. **Work:** medium. Nobody else has shown this building in a game: a real discovery for riders.
 
 ### U14. كلية الطب

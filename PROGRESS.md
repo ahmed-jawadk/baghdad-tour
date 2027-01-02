@@ -30,6 +30,8 @@
   - جامع الرحمن waits for later.
   - الشيخ معروف الكرخي is added to step 5 of the plan. The owner sent two links with photos on the same day. Its place follows from them and from the driveway on the map.
   - ساحة النسور with نصب النسور (about 8 m, the owner's estimate) is added to step 8 of the plan, decided on 2027-01-02. برج بغداد joins the list of places in the same step. The owner says that the tower is 210 m high, sources say 204 or 205 m: decide then whether the model grows.
+  - جامع ابن بنية is added to step 8 of the plan, and أمانة بغداد with its arches is step 6b, both decided on 2027-01-02.
+  - فندق بابل and مول العراق are added to step 9 of the plan, decided on 2027-01-02. Both wait for photos.
   - Universities: the player may ride into جامعة بغداد, but only in a fixed area. The gate of النهرين is the one in the photo of 2016, at جسر الجادرية. The gear clock of التكنولوجية is on its back gate, on سريع محمد القاسم.
   - The street along التكنولوجية is called شارع الصناعة in the game, not شارع التضامن.
 - **Radio with real Iraqi stations, decided on 2027-01-02**, from the directory [Radio Browser](https://api.radio-browser.info/howto). It plays only while riding. The Quran is part of it (two stations of أوّاب). The stations are in `src/content/radio-stations.ts`, and why each one was chosen or left out is in `docs/research/radio.md`.
@@ -104,6 +106,7 @@ Written down on 2026-12-31. None of them is planned or approved yet.
 
 - **Walk:** get off the motorcycle and go on foot. Until then the ride button keeps starting on the nearest street for vehicles, also at العتبة الكاظمية, where the streets at the gates are for walkers.
 - **Search:** type the name of a street, neighbourhood or famous place and go there. The names are already in our map data, but the game has no list of all streets to search in yet.
+- **Arab Center for Architecture, checked against our places** (researched on 2027-01-02): the report is `docs/research/arab-architecture-database.md`. No mistake found on a card, but the site covers only 8 of our 52. Decided by the owner on the same day: فندق عشتار names its creators, جامع ابن بنية joins step 8 and أمانة بغداد becomes step 6b of `docs/places-plan.md`. The eight corrections are in `docs/research/places/` now. Still open: which bank owns the red and grey-blue tower behind المستنصرية, and the other new places in the report. Use the site for facts only: its text, photos and drawings are all rights reserved.
 
 ## Log
 - 2026-12-26: Phase 0. Reference played, data compared, research written.

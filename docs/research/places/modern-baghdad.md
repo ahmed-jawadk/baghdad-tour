@@ -135,7 +135,7 @@ Good already: فندق عشتار (99 m), برج البنك المركزي (170 
 - **Colours:** white `#D8D5CC`, concrete `#B7A78E`, shutters `#5B3F2E`, columns `#6E665A`.
 - **Size:** 99 m, 21 floors. **Confirmed:** [Skyscraper Center][ishtars], [Wikipedia][ishtarw].
 - **State:** closed (Wikipedia). In October 2023 the tourism board said it would close for two years to be renewed ([Economy News][ishtare]). No news of a reopening found.
-- **Card:** «فندق من 99 متراً، افتُتح سنة 1982.» / "A hotel of 99 metres, opened in 1982." **Confirmed**, same two sources. Architect TAC, the office of Gropius: one source (Wikipedia).
+- **Card:** «فندق من 99 متراً، افتُتح سنة 1982.» / "A hotel of 99 metres, opened in 1982." **Confirmed**, same two sources. Architects: TAC, the office of Gropius, with هشام منير. Three sources since 2027-01-02, listed in [landmark-models.md](../landmark-models.md).
 - **Care:** use the name فندق عشتار, not the hotel brand. No damage.
 - **Work:** medium. New: a wall pattern "grid of shutters". Reuse `slab.ts`.
 - **Photos:** [both hotels from the garden](https://commons.wikimedia.org/wiki/File:Palestine_Meridian_hotel_and_Ishtar_Sheraton_hotel.jpg) (Marduksumer, CC BY-SA 3.0, 2013: best for the whole shape), [river side close](https://commons.wikimedia.org/wiki/File:The_Sheraton_Ishtar_Hotel_-_Flickr_-_Al_Jazeera_English.jpg) (Omar Chatriwala, CC BY-SA 2.0, 2010: shutters, drum, arches), [both at night from the river garden](https://commons.wikimedia.org/wiki/File:%D9%85%D9%86_%D8%AD%D8%AF%D8%A7%D8%A6%D9%82_%D9%83%D9%88%D8%B1%D9%86%D9%8A%D8%B4_%D8%A7%D8%A8%D9%88_%D9%86%D9%88%D8%A7%D8%B3_....jpg) (Nawar GJ, CC BY-SA 3.0, 2014).
@@ -195,7 +195,7 @@ Good already: فندق عشتار (99 m), برج البنك المركزي (170 
   In front: brick buildings of two or three floors with a covered walk and arches.
 - **The street:** very wide, with a green strip in the middle, tall old date palms and round cut bushes. Blue and white Kia buses.
 - **Colours:** white `#D9D6CF`, concrete `#8C7A68`, lines `#B5472F`, brick `#C8A878`.
-- **Card:** «بُنيت مجمعات شارع حيفا السكنية بين 1981 و1985.» / "The housing of Haifa Street was built between 1981 and 1985." The years: one source ([Designed in Iraq][haifad]). [Wikipedia][haifaw] says "in the 1980s", so "in the 1980s" is **confirmed** and the safer text. Architects: several. معاذ الآلوسي is named most often.
+- **Card:** «بُنيت مجمعات شارع حيفا السكنية بين 1981 و1985.» / "The housing of Haifa Street was built between 1981 and 1985." The years: one source ([Designed in Iraq][haifad]). [Wikipedia][haifaw] says "in the 1980s", so "in the 1980s" is **confirmed** and the safer text. Architects: several. معاذ الآلوسي made [one part](https://arab-architecture.org/db/building/haifa-street-housing-development-part-6) of it (1983, opened on 2027-01-02), so name him only for "a part of the street".
 - **Care:** there was fighting here in 2007. Show nothing of it. Religious and political posters in the photos: leave them out.
 - **Work:** medium. It is a wall style for existing boxes, not a landmark. One tower design and one block design cover more than 20 buildings. This changes the Karkh skyline more than any single model.
 - **Photos:** [street with towers](https://commons.wikimedia.org/wiki/File:Haifa_street_2017.jpg) (MohammadHuzam, CC BY-SA 4.0, 2017), [towers from below](https://commons.wikimedia.org/wiki/File:Haifa-Street-Baghdad-%D8%B4%D8%A7%D8%B1%D8%B9-%D8%AD%D9%8A%D9%81%D8%A7-%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF.jpg) (Abdullah alanizy, CC BY-SA 3.0, 2016), [the whole street from across the river](https://commons.wikimedia.org/wiki/File:A_view_of_Baghdad_from_the_Medical_City_building.jpg) (Mohammed Qays, CC BY-SA 4.0, **May 2026**: the newest skyline photo that I found).
@@ -332,7 +332,7 @@ Good already: فندق عشتار (99 m), برج البنك المركزي (170 
 
 - **Where:** x -598, y -600, tower 222247157. You look straight at it when you ride over جسر الجمهورية to الكرخ.
 - **Look [photo, 2005]:** two slabs of different height, side by side: about 11 and 6 floors. The short ends are not flat but **bent, like the bow of a ship**, and the thin roof plate follows them. Rows of narrow windows with sunshades. Both stand on a wide, low deck.
-- **Colour:** the photo shows **dark red-brown**. The architect's archive says grey-blue tiles. They may have been replaced. **Unverified.**
+- **Colour:** the photo shows **dark red-brown**. The architect's archive says grey-blue tiles, but Ponti himself wrote of bright reddish tiles and blinds of silver aluminium (Domus, 1960, quoted by [Arab Architecture](https://arab-architecture.org/db/building/ministry-of-planning-iraq), opened on 2027-01-02). **Build it red-brown with silver blinds.**
 - **Card:** «صممه المعماري الإيطالي جيو بونتي في خمسينيات القرن الماضي.» / "Designed by the Italian architect Gio Ponti in the 1950s." **Confirmed:** [Ponti archive][ponti], [Wikipedia][pontiw].
 - **Care:** government: simple shape, no guards, no walls. Ponti died in 1979, so about 2029.
 - **Work:** small.
@@ -480,10 +480,9 @@ Only شارع 14 رمضان has an open photo. What makes each one different com
 
 ## What I could not confirm
 
-- **Opening of برج البنك المركزي.** Nothing found until today.
+- **Opening of برج البنك المركزي.** Nothing found until today, searched again on 2027-01-02. Some people call it المصرف الأهلي العراقي, but that is another bank, and we found no building of زها حديد for it.
 - **State of ساحة الفردوس and أبو نواس in 2026.** The newest photos are from 2023 and 2014.
 - **Real heights** of برج الزوراء (40 or 50 m), عين بغداد (55 or 60 m), برج جامعة بغداد, فندق فلسطين, قوس الجامعة (two sources, both only as search text).
-- **Colour of وزارة التخطيط:** red-brown in a photo of 2005, grey-blue in the archive.
 - **The building of اتحاد الصناعات on our map,** and its state today.
 - **The maker of نصب الشناشيل, of the blue spire of the fair,** and the architects of فندق فلسطين, فندق المنصور, مدينة الطب and all malls except بغداد مول (Dore Architects, one source).
 - **Is فندق عشتار still closed?**
