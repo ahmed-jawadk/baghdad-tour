@@ -17,7 +17,8 @@ import {
 import { addHair, closeMouth, drawEyes, Head } from '../head.ts'
 import { reshaped } from '../parts.ts'
 import { Pose } from '../pose.ts'
-import { add, mix, scale, sub, type Vec } from '../vector.ts'
+import { addTrousers, sleeve } from '../suit.ts'
+import { add, mix, sub, type Vec } from '../vector.ts'
 
 export const RUSAFI_BODY = {
   'macrodetails/caucasian-male-young': 0.55,
@@ -57,7 +58,7 @@ export function rusafi(cell: number, box: Box = WHOLE): Clay {
   const at = (bone: string): Vec => pose.at(bone)
   const soft = clay.under(0.03)
   const throat = at('neck02')
-  addTrousers(clay, pose)
+  addTrousers(clay, pose, { R: [-0.27, 0, 0.96], L: [0.29, 0, 0.96] })
 
   const cuff = (side: 'L' | 'R'): Region => {
     const [elbow, wrist] = [at(`lowerarm01.${side}`), at(`wrist.${side}`)]
@@ -173,64 +174,6 @@ function standing(): Pose {
     .aim(['finger1-1.R'], [0.4, -0.85, 0.3])
     .aim(['finger1-2.R', 'finger1-3.R'], [0.42, -1, -0.12])
   return pose.finger('L', 1, [20, 24, 18])
-}
-
-function addTrousers(clay: Clay, pose: Pose): void {
-  const leg = (side: 'L' | 'R'): Region => {
-    const [hip, knee, foot] = (['upperleg01', 'lowerleg01', 'foot'] as const).map((bone) =>
-      pose.at(`${bone}.${side}`),
-    ) as [Vec, Vec, Vec]
-    return bar(
-      // A soft curve, because wide cloth does not show where the knee is.
-      curve([
-        [hip[0] * 0.8, hip[1] + 0.06, hip[2] + 0.01],
-        [hip[0] * 0.92, hip[1] - 0.14, hip[2] + 0.01],
-        [knee[0], knee[1], (knee[2] + foot[2]) / 2],
-        [foot[0], 0.2, foot[2] + 0.005],
-        [foot[0], 0.095, foot[2] + 0.015],
-      ]).map((p) => [...p, 0.092 + 0.034 * Math.min(1, Math.max(0, (p[1] - 0.25) / 0.6))] as const),
-    )
-  }
-  const shoe = (side: 'L' | 'R', way: Vec): Region => {
-    const foot = pose.at(`foot.${side}`)
-    const toe = add(foot, scale(way, 0.18))
-    return bar([
-      [foot[0], 0.05, foot[2] - 0.01, 0.05],
-      [(foot[0] + toe[0]) / 2, 0.046, (foot[2] + toe[2]) / 2, 0.052],
-      [toe[0], 0.036, toe[2], 0.04],
-    ])
-  }
-  // His feet are in his shoes, so nothing of the skin is left below the ankles.
-  clay.work((d, _, y) => Math.max(d, 0.12 - y))
-  const cloth = either(leg('R'), leg('L'))
-  const shoes = either(shoe('R', [-0.27, 0, 0.96]), shoe('L', [0.29, 0, 0.96]))
-  const above = (high: number): Region => beyond([0, high, 0], [0, 1, 0])
-  clay.join(
-    clay.empty().work((_, x, y, z) => both(cloth, above(0.03))(x, y, z)),
-    0.012,
-  )
-  clay.join(
-    clay.empty().work((_, x, y, z) => both(shoes, above(0))(x, y, z)),
-    0.006,
-  )
-  // Cloth goes straight across from his belly to both legs, and does not follow the body below it.
-  clay.soften(0.045, (x, y, z) => {
-    const away = Math.max(Math.abs(x) - 0.13, Math.abs(y - 0.88) - 0.09, 0.02 - z)
-    return Math.min(1, Math.max(0, 1 - away / 0.05))
-  })
-}
-
-function sleeve(pose: Pose, side: 'L' | 'R'): Region {
-  const [shoulder, elbow, wrist] = (['upperarm01', 'lowerarm01', 'wrist'] as const).map((bone) =>
-    pose.at(`${bone}.${side}`),
-  ) as [Vec, Vec, Vec]
-  return bar([
-    [...shoulder, 0.066],
-    [...mix(shoulder, elbow, 0.5), 0.064],
-    [...elbow, 0.06],
-    [...mix(elbow, wrist, 0.5), 0.052],
-    [...wrist, 0.035],
-  ])
 }
 
 /** Half of the open front: narrow at his chest, and cut away in a curve below his belly. */

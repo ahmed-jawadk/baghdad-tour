@@ -7,11 +7,33 @@ import { ball, drape, gown } from '../../data-pipeline/statues/cloth.ts'
 import { Pose } from '../../data-pipeline/statues/pose.ts'
 import { reliefOf } from '../../data-pipeline/statues/relief.ts'
 import type { Vec } from '../../data-pipeline/statues/vector.ts'
+import { Wall } from '../../data-pipeline/statues/wall.ts'
 import { statueFiles } from '../../src/engine/city/landmarks/statues.ts'
-import { decodeStatue, encodeStatue } from '../../src/shared/statue.ts'
+import { decodeStatue, encodeStatue, type Skin } from '../../src/shared/statue.ts'
 
 const FOLDER = new URL('../../src/assets/statues/', import.meta.url)
 const files = readdirSync(FOLDER)
+
+const corner = (list: ArrayLike<number>, i: number): number[] =>
+  [0, 1, 2].map((axis) => list[i * 3 + axis] ?? 0)
+
+/** Triangles whose front looks into the figure, compared with the light on their first corner. */
+function insideOut({ position, normal, index }: Skin): number {
+  let wrong = 0
+  for (let i = 0; i < index.length; i += 3) {
+    const [a = [], b = [], c = []] = [0, 1, 2].map((k) => corner(position, index[i + k] ?? 0))
+    const u = b.map((v, axis) => v - (a[axis] ?? 0))
+    const v = c.map((w, axis) => w - (a[axis] ?? 0))
+    const front = [0, 1, 2].map(
+      (axis) =>
+        (u[(axis + 1) % 3] ?? 0) * (v[(axis + 2) % 3] ?? 0) -
+        (u[(axis + 2) % 3] ?? 0) * (v[(axis + 1) % 3] ?? 0),
+    )
+    const out = corner(normal, index[i] ?? 0)
+    if (front.reduce((sum, n, axis) => sum + n * (out[axis] ?? 0), 0) < -1e-9) wrong++
+  }
+  return wrong
+}
 
 describe('a statue as a file', () => {
   const skin = {
@@ -52,10 +74,13 @@ describe('the statues of the game', () => {
       Math.hypot(normal[i * 3] ?? 0, normal[i * 3 + 1] ?? 0, normal[i * 3 + 2] ?? 0),
     )
     expect(lengths.filter((length) => length < 0.9)).toHaveLength(0)
+    // Thin edges of a simplified statue may bend over. A statue that is inside out would have nearly all of them.
+    expect(insideOut({ position, normal, index }) / (index.length / 3)).toBeLessThan(0.1)
   })
 
   it('have a simple version for people far away, and only that one is loaded from there', () => {
-    for (const place of ['kahramana', 'mutanabbi', 'rusafi', 'saving-culture', 'shahrazad']) {
+    const places = ['freedom', 'kahramana', 'mutanabbi', 'rusafi', 'sadoun', 'saving-culture']
+    for (const place of [...places, 'shahrazad']) {
       const [near, far] = [statueFiles(place, true), statueFiles(place, false)]
       expect(near).toHaveLength(far.length * 2)
       expect(far.every(([name]) => name.endsWith('-far'))).toBe(true)
@@ -110,6 +135,37 @@ describe('the workshop', () => {
       ).reduce((sum, v) => sum + v, 0)
     expect(column(0.97, 1)).toBeGreaterThan(100)
     expect(ink(-0.1, 0.5)).toBe(0)
+  })
+
+  it('cuts metal for a relief from a drawn outline, with a hole down to the stone', () => {
+    const wall = new Wall(0.02, [0, 0], [2, 2])
+    const square = [
+      [0.4, 0.4],
+      [1.6, 0.4],
+      [1.6, 1.6],
+      [0.4, 1.6],
+    ] as const
+    wall.plate(square, { out: 0.3, round: 0.05, sharp: true })
+    expect(wall.clay.at(1, 1, 0.3)).toBeCloseTo(0, 2)
+    expect(wall.clay.at(1, 1, 0.2)).toBeLessThan(0)
+    expect(wall.clay.at(1.75, 1, 0.1)).toBeGreaterThan(0)
+    wall.hole([1, 1], [0.2, 0.3])
+    expect(wall.clay.at(1, 1, 0.1)).toBeGreaterThan(0)
+    expect(wall.clay.at(1.3, 1, 0.1)).toBeLessThan(0)
+  })
+
+  it('puts a finished piece on the wall, larger, flatter and mirrored', () => {
+    const piece = new Clay([-0.2, -0.2, -0.2], [0.4, 0.2, 0.2], 0.01)
+    const shape = ball([0.15, 0, 0], [0.1, 0.1, 0.1])
+    piece.work((_, x, y, z) => shape(x, y, z))
+    const wall = new Wall(0.02, [0, 0], [3, 3])
+    const put = { at: [1.5, 1.5, 0.3], size: 2, melt: 0 } as const
+    wall.put({ clay: piece, origin: [0, 0, 0] }, { ...put, mirrored: true })
+    expect(wall.clay.at(1.2, 1.5, 0.3)).toBeLessThan(0)
+    expect(wall.clay.at(1.8, 1.5, 0.3)).toBeGreaterThan(0)
+    // Twice as large, but less deep than that.
+    expect(wall.clay.at(1.2, 1.68, 0.3)).toBeLessThan(0)
+    expect(wall.clay.at(1.2, 1.5, 0.48)).toBeGreaterThan(0)
   })
 
   it('lets cloth fall straight down from the widest place', () => {

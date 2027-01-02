@@ -1,8 +1,15 @@
 import type { Box, Clay } from '../clay.ts'
+import { farmersGroup } from './freedom/farmers.ts'
+import { mothersGroup } from './freedom/mothers.ts'
+import { PEOPLE } from './freedom/people.ts'
+import { risingGroup } from './freedom/rising.ts'
+import { riversGroup } from './freedom/rivers.ts'
+import { soldierGroup } from './freedom/soldier.ts'
 import { KAHRAMANA_BODY, kahramana } from './kahramana.ts'
 import { MUTANABBI_BODY, mutanabbi } from './mutanabbi.ts'
 import { BOOK_BODY, mutanabbiBook } from './mutanabbi-book.ts'
 import { RUSAFI_BODY, rusafi } from './rusafi.ts'
+import { SADOUN_BODY, sadoun } from './sadoun.ts'
 import { SAVING_BODY, savingCulture } from './saving-culture.ts'
 import { SEAL_BODY, seal } from './seal.ts'
 import { SHAHRAZAD_BODY, shahrazad } from './shahrazad.ts'
@@ -22,8 +29,15 @@ export interface Figure {
 
 /** She is 4.25 m high, see docs/research/landmark-models.md, and he is as large as she is. */
 const TELLERS = 2.2
+/** نصب الحرية is a relief in five parts. Its figures are about three times as large as a living person. */
+const FREEDOM = { body: PEOPLE, cell: 0.019, scale: 1, triangles: 18000 } as const
 
 export const FIGURES: Readonly<Record<string, Figure>> = {
+  'freedom-farmers': { ...FREEDOM, sculpt: farmersGroup },
+  'freedom-rivers': { ...FREEDOM, sculpt: riversGroup },
+  'freedom-soldier': { ...FREEDOM, sculpt: soldierGroup },
+  'freedom-mothers': { ...FREEDOM, sculpt: mothersGroup },
+  'freedom-rising': { ...FREEDOM, sculpt: risingGroup },
   shahrazad: {
     body: SHAHRAZAD_BODY,
     sculpt: shahrazad,
@@ -47,6 +61,7 @@ export const FIGURES: Readonly<Record<string, Figure>> = {
   },
   seal: { body: SEAL_BODY, sculpt: seal, cell: 0.014, scale: 1, triangles: 30000 },
   rusafi: { body: RUSAFI_BODY, sculpt: rusafi, cell: 0.0045, scale: 1.9, triangles: 44000 },
+  sadoun: { body: SADOUN_BODY, sculpt: sadoun, cell: 0.0045, scale: 1.41, triangles: 46000 },
   mutanabbi: {
     body: MUTANABBI_BODY,
     sculpt: mutanabbi,

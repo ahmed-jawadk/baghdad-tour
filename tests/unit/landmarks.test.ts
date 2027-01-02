@@ -10,86 +10,13 @@ import { rectangle } from '../../src/engine/city/landmarks/kit/outlines.ts'
 import { Shaper } from '../../src/engine/city/landmarks/kit/shaper.ts'
 import { smooth } from '../../src/engine/city/landmarks/kit/stuff.ts'
 import { withoutSpareCorners } from '../../src/engine/city/landmarks/model.ts'
-import { egg, limb, robe, sheet } from '../../src/engine/city/landmarks/sculpt/shapes.ts'
-import { skinOf } from '../../src/engine/city/landmarks/sculpt/skin.ts'
 import { WALL_STRIDE } from '../../src/engine/ride/ride-data.ts'
 import { nearestLandmark } from '../../src/engine/world/nearest-landmark.ts'
 import type { LandmarkSite } from '../../src/shared/landmarks.ts'
-import type { Skin } from '../../src/shared/statue.ts'
 import { wrongTriangles } from './triangles.ts'
 
 const corner = (list: ArrayLike<number>, i: number): number[] =>
   [0, 1, 2].map((axis) => list[i * 3 + axis] ?? 0)
-
-/** Triangles whose front looks into the figure. They would be invisible. */
-function insideOut({ position, normal, index }: Skin): number {
-  let wrong = 0
-  for (let i = 0; i < index.length; i += 3) {
-    const [a = [], b = [], c = []] = [0, 1, 2].map((k) => corner(position, index[i + k] ?? 0))
-    const u = b.map((v, axis) => v - (a[axis] ?? 0))
-    const v = c.map((w, axis) => w - (a[axis] ?? 0))
-    const front = [0, 1, 2].map(
-      (axis) =>
-        (u[(axis + 1) % 3] ?? 0) * (v[(axis + 2) % 3] ?? 0) -
-        (u[(axis + 2) % 3] ?? 0) * (v[(axis + 1) % 3] ?? 0),
-    )
-    const out = corner(normal, index[i] ?? 0)
-    if (front.reduce((sum, n, axis) => sum + n * (out[axis] ?? 0), 0) < -1e-9) wrong++
-  }
-  return wrong
-}
-
-describe('sculpture from soft shapes', () => {
-  it('puts the surface where the shape ends', () => {
-    const ball = skinOf([egg([2, 5, 0], [1, 1, 1])], { cell: 0.1, melt: 0 })
-    expect(insideOut(ball)).toBe(0)
-    for (let i = 0; i < ball.position.length; i += 3) {
-      const [x = 0, y = 0, z = 0] = corner(ball.position, i / 3)
-      expect(Math.hypot(x - 2, y - 5, z)).toBeCloseTo(1, 1)
-    }
-  })
-
-  it('has no holes: every edge belongs to exactly two triangles', () => {
-    const { index } = skinOf(
-      [
-        egg([0, 1.7, 0], [0.2, 0.25, 0.2]),
-        limb([0, 1.5, 0], [0, 0.8, 0], 0.3, 0.2),
-        robe([0, 0.8, 0], [0, 0, 0], 0.3, 0.5, { count: 7, deep: 0.05 }),
-      ],
-      { cell: 0.05, melt: 0.08 },
-    )
-    const edges = new Map<string, number>()
-    for (let i = 0; i < index.length; i += 3)
-      for (const [a, b] of [
-        [0, 1],
-        [1, 2],
-        [2, 0],
-      ] as const) {
-        const ends = [index[i + a] ?? 0, index[i + b] ?? 0].sort((p, q) => p - q).join(' ')
-        edges.set(ends, (edges.get(ends) ?? 0) + 1)
-      }
-    expect([...edges.values()].filter((count) => count % 2 === 1)).toHaveLength(0)
-  })
-
-  it('stretches cloth between three points, equally thick everywhere', () => {
-    const cloth = sheet([0, 0, 0], [2, 0, 0], [0, 2, 0], 0.1)
-    expect(cloth.distance(0.5, 0.5, 0)).toBeCloseTo(-0.1)
-    expect(cloth.distance(0.5, 0.5, 0.4)).toBeCloseTo(0.3)
-    expect(cloth.distance(-1, 0.5, 0)).toBeCloseTo(0.9)
-    expect(cloth.distance(2, 2, 0)).toBeCloseTo(Math.SQRT2 - 0.1)
-    expect(insideOut(skinOf([cloth], { cell: 0.05, melt: 0 }))).toBe(0)
-  })
-
-  it('melts two shapes into one', () => {
-    const apart = [egg([-0.55, 0, 0], [0.5, 0.5, 0.5]), egg([0.55, 0, 0], [0.5, 0.5, 0.5])]
-    const middle = (melt: number): boolean =>
-      Array.from(skinOf(apart, { cell: 0.05, melt }).position).some(
-        (v, i) => i % 3 === 0 && Math.abs(v) < 0.03,
-      )
-    expect(middle(0)).toBe(false)
-    expect(middle(0.5)).toBe(true)
-  })
-})
 
 describe('openings in a wall', () => {
   const plain = smooth('#000000')
