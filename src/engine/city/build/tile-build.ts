@@ -23,6 +23,8 @@ import { buildProps, bushesOf } from './props/build-props.ts'
 import { addCableLamps } from './props/cable-lamps.ts'
 import { layOutProps } from './props/lay-out-props.ts'
 import { modelledBridges } from './railings.ts'
+import { isBelowMiddle } from './new-concrete.ts'
+import { addParkFences, isOnFence } from './park-fence.ts'
 import { addBridges, addSunken } from './structures.ts'
 import { buildWater, type WaterMeshes } from './water.ts'
 import { buildRideData, type RideData } from '@/engine/ride/ride-data.ts'
@@ -96,7 +98,7 @@ function plan(mapped: Tile) {
     ...plantTrees(mapped),
     ...plantStreetTrees(mapped),
     ...lots.flatMap(({ yard }) => yard?.tree ?? []),
-  ]
+  ].filter(({ x, y }) => !isBelowMiddle(x, y, around) && !isOnFence(x, y, mapped.fences))
   const graves = layOutGraves(mapped, around, trees)
   const promenades = layOutPromenades(tile)
   const dresser = new Dresser(tile, whole)
@@ -126,6 +128,7 @@ export function buildTile(mapped: Tile): TileMeshes {
   ]
   new BuildingBuilder(lots, dresser, buildings, { boxes, fine, railings }).buildAll()
   addLampPosts(boxes, tile.lamps)
+  addParkFences({ boxes, fine, railings }, tile.fences)
   addGraves(boxes, fine, planned.graves)
   const props = writer()
   buildProps(planned.props, { mesh: props, boxes: fine })

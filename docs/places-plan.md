@@ -1,6 +1,6 @@
 # Plan: more real places
 
-Written on 2027-01-01. **Each step needs its own "go" from the owner.** Steps 1 to 7 and 8a are finished: see the reports for [step 1](phases/places-1.md), [step 2](phases/places-2.md), [step 3](phases/places-3.md), [step 4](phases/places-4.md), [step 5a](phases/places-5a.md), [step 5b](phases/places-5b.md), [step 6](phases/places-6.md), and [steps 5c and 7](phases/places-7.md), with مرقد الخلاني.
+Written on 2027-01-01. **Each step needs its own "go" from the owner.** Steps 1 to 7, 8a and 8b are finished: see the reports for [step 1](phases/places-1.md), [step 2](phases/places-2.md), [step 3](phases/places-3.md), [step 4](phases/places-4.md), [step 5a](phases/places-5a.md), [step 5b](phases/places-5b.md), [step 6](phases/places-6.md), and [steps 5c and 7](phases/places-7.md), with مرقد الخلاني.
 
 It brings together five researches with about 200 entries (some places are in two of them): [old Baghdad and bridges](research/places/old-baghdad.md), [holy places](research/places/holy-places.md), [modern Baghdad](research/places/modern-baghdad.md), [monuments and street life](research/places/monuments-and-street-life.md), [universities](research/places/universities.md) (asked for later the same day). Also [المتحف العراقي](research/places/iraq-museum.md) and [what videos show](research/places/videos.md). Look, sizes, photos, sources and map ids of every place are there, not here.
 
@@ -32,6 +32,9 @@ Built once, in the step where they are first needed.
 | Round tower, one outline turned around its middle | برج الزوراء | برج جزيرة بغداد |
 | Walls with shutters, white floors or balconies. Built, inside `models/ishtar.ts` and `palestine.ts`. Move them to the kit when a third tower needs them | فندق فلسطين, فندق عشتار | شارع حيفا, مدينة الطب, برج جامعة بغداد |
 | Fountain jets with running water. Built, in `landmarks/kit/water-jets.ts` | ساحة الفردوس | قوس جامعة بغداد |
+| New concrete: flyovers with piers like a Y, painted kerbs, lamps in the middle, painted walls. Built, in `city/build/new-concrete.ts`, one line for each in `data/reference/road-finishes.json` | مجسر النسور and its underpasses | other new flyovers, after a photo |
+| Fence around a whole park. Built, in `city/build/park-fence.ts`, one line for each in `data/reference/park-fences.json` | متنزه الزوراء | other parks, after a photo |
+| Shapes of welded metal for statues. Built, in `data-pipeline/statues/solids.ts` | نصب النسور | الفانوس السحري, other modern monuments |
 | Round arch, one outline pulled along a line | قوس جامعة بغداد | gates of النهرين and التكنولوجية |
 | Blue glazed brick with square letters | بوابة المستنصرية | only there |
 
@@ -71,13 +74,13 @@ Large, very holy, and the owner should check it closely. جامع ومرقد ا�
 **Step 7c, مرقد عثمان بن سعيد العمري**, decided by the owner on 2027-01-02. Planned only: it waits for a photo of today that shows the dome and both minarets, because the shrine is being rebuilt. It stands just south of جامع الأحمدية. Yellow brick, a band of dark blue tiles, a tall pointed gate. First check how much of it a rider can see: the nearest road for vehicles is about 23 m away. Place, look and sources: "The four السفراء" in [holy-places.md](research/places/holy-places.md).
 
 ### 8. Karkh
-**Step 8a, علاوي الحلة** (finished on 2027-01-02): المحطة العالمية, جامع ابن بنية, المتحف العراقي with its gate, and نصب الجرار. Report: [places-8a.md](phases/places-8a.md). Left for the next parts: **8b** ساحة النسور with نصب النسور, مجسر النسور and the tunnels. **8c** برج الزوراء, the wheel and the towers of شارع حيفا. **8d** الجندي المجهول and سيوف القادسية.
+**Step 8a, علاوي الحلة** (finished on 2027-01-02): المحطة العالمية, جامع ابن بنية, المتحف العراقي with its gate, and نصب الجرار. Report: [places-8a.md](phases/places-8a.md). **Step 8b, ساحة النسور** (finished on 2027-01-02): نصب النسور, مجسر النسور and its underpasses, and the fence and main gate of متنزه الزوراء, added by the owner. Report: [places-8b.md](phases/places-8b.md). Left for the next parts: **8c** برج الزوراء, the wheel and the towers of شارع حيفا. **8d** الجندي المجهول and سيوف القادسية.
 
 المحطة العالمية, المتحف العراقي with its gate, towers of شارع حيفا, برج الزوراء and the wheel, الجندي المجهول and سيوف القادسية. The last two have ready 3D parts in the map data.
 
 **جامع ابن بنية**, decided by the owner and built on 2027-01-02, opposite المحطة العالمية. Egg-shaped dome with white ribs, one slim minaret and white arches, by قحطان المدفعي. Outside only. Look, size and sources: place 16 in [holy-places.md](research/places/holy-places.md).
 
-**ساحة النسور**, added by the owner on 2027-01-02. Planned only: building starts when the owner says so. نصب النسور, about 8 m high, on its lawn, made in the workshop for statues, with open ground around it. Then مجسر النسور and the portals of the tunnels like in photos. Roads, flyover and tunnels already exist in their plain form. برج بغداد, about 290 m behind the monument, is finished since Phase 5 but missing in the list of places. One new entry begins the ride here, so that monument, flyover and tower are in one picture. Place and look: M12 in [monuments-and-street-life.md](research/places/monuments-and-street-life.md).
+**ساحة النسور**, added by the owner and built on 2027-01-02. This was the plan: نصب النسور, about 8 m high, on its lawn, made in the workshop for statues, with open ground around it. Then مجسر النسور and the portals of the tunnels like in photos. Roads, flyover and tunnels already exist in their plain form. برج بغداد, about 290 m behind the monument, is finished since Phase 5 but missing in the list of places. One new entry begins the ride here, so that monument, flyover and tower are in one picture. Place and look: M12 in [monuments-and-street-life.md](research/places/monuments-and-street-life.md).
 
 ### 9. Modern Baghdad
 First the entrance of جامعة بغداد as one piece: the arch that you ride through, its two pools, the palm avenue, the tower and مسجد المصطفى. The player rides only in a fixed area: through the arch, along the palm avenue and around the ring road شارع الحرم. Side roads out of it are closed in a way that looks natural, such as a gate or a hedge. Then the gate of جامعة النهرين at جسر الجادرية, about 900 m away, black and gold as in the photo and closed. برج البنك المركزي is built already, see below. Then فندق بابل, 600 m from it on the river, بغداد مول with the Rotana tower, then بابلون, مول المنصور, تاون سنتر and شارع 14 رمضان, and كايرو مول near حي القاهرة.

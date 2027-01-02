@@ -1,0 +1,19 @@
+{
+  "about": "Flyovers and underpasses that look different from the plain concrete of all others, because photos show it. 'ways' are ids on OpenStreetMap. 'pale' is new pale concrete with kerbs in black and yellow, and piers like a Y. 'waves' adds the painted waves on the walls of an open ramp.",
+  "accessed": "2027-01-02",
+  "source": "https://www.openstreetmap.org/way/ + id",
+  "roads": [
+    {
+      "name": "ساحة النسور, the flyover and the underpasses of 2023 to 2025",
+      "finish": "pale",
+      "ways": [1151183122, 1151183123, 1327910668, 1327910669, 1327910670, 1327910671, 1327910673, 1327910711, 1327910715, 1327910717, 1327910724, 1327910725, 1327910726, 1327910727, 1327910728, 1327910729, 1327914791, 1151183112, 1151183114, 248127258, 248127274],
+      "source": "Opening of the flyover, July 2024: https://ina.iq/212294--.html. Opening of the whole project, September 2025: https://non14.net/180786. See docs/research/places/monuments-and-street-life.md, M12."
+    },
+    {
+      "name": "نفق النسور, the open ramps",
+      "finish": "waves",
+      "ways": [1327910735, 1327910736, 1073588191],
+      "source": "A photo of the opening shows the waves on one ramp, with برج بغداد ahead: https://non14.net/180786. That the two others have them too is our guess."
+    }
+  ]
+}

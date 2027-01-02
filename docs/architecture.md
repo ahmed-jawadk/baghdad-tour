@@ -214,6 +214,22 @@ A street gets this when the map says that people walk there and a tram runs on i
 
 All round things of a tile are one mesh with the material of the houses, so a finished street costs one or two more draw calls for each tile.
 
+### New concrete
+
+| File | Job |
+|---|---|
+| `data/reference/road-finishes.json` | Which flyovers and underpasses look different from plain concrete, and the photo that shows it |
+| `src/config/new-concrete.ts` | Colours and sizes: kerbs, piers, lamps, waves |
+| `build/new-concrete.ts` | Builds them: a slab on girders, piers like a Y, painted kerbs, the middle with its lamps, painted walls |
+
+- **A road carries its finish** (`finish` in `tile.ts`), from the map to the worker. So ramps, openings and piers that stay out of streets work by themselves, and everything goes into the meshes that a tile draws anyway: no draw calls of its own. One more flyover is one more line in the list.
+- **Two directions, one deck.** The map draws two bridges with air between them. Each side looks for the other one and brings half of the middle. For that, tiles also know such bridges up to 24 m beyond their border.
+- **Piers and lamps are counted on the map**, not from the start of a road (`placesAlong`). Otherwise both directions and both sides of a tile border would put them in different places.
+
+### The fence of a park
+
+`data/reference/park-fences.json` names the edge of a park on the map. `data-pipeline/steps/park-fences.ts` opens it at streets, paths, drawn buildings and the `gaps` of a gate that brings its own walls, and the tiles keep the pieces as `fences`. `build/park-fence.ts` draws posts and panels into the box lists that a tile draws anyway, `ride-data.ts` makes them solid, and no tree of ours grows through them. The panels are one flat box each: the shader of the railings cuts the squares (`squares`), and further away it leaves every second pixel open, because thin bars would flicker.
+
 ### The famous places
 
 | File | Job |
@@ -225,7 +241,7 @@ All round things of a tile are one mesh with the material of the houses, so a fi
 | `src/engine/city/landmarks/models/` | One file for each place |
 | `landmarks/kit/` | `Shaper` builds in simple directions (right, front, up). `Facade` cuts real openings into a wall. `parts.ts` has domes, minarets and honeycombs, and `slab.ts` upright slabs of any outline, such as an arch or the tower of a bridge |
 | `landmarks/statues.ts`, `src/assets/statues/` | Fine statues as finished files, and which place needs which |
-| `data-pipeline/statues/` | The workshop that makes those files, one file per statue in `figures/`. `wall.ts` is for reliefs such as نصب الحرية: it puts drawn plates, limbs and finished people onto a wall. `suit.ts` has trousers and sleeves |
+| `data-pipeline/statues/` | The workshop that makes those files, one file per statue in `figures/`. `wall.ts` is for reliefs such as نصب الحرية: it puts drawn plates, limbs and finished people onto a wall. `suit.ts` has trousers and sleeves, and `solids.ts` shapes of welded metal with sharp edges, for نصب النسور |
 | `look/ornament.ts` | Glazed tiles, carved brick, bronze and the face of a clock |
 
 - **Almost no model files.** Models are code and are built by the workers in 2 to 170 ms, so they cost almost no download. Blender is not needed. Only the fine statues are files.

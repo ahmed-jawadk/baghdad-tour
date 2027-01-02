@@ -22,7 +22,11 @@ export const FINISHES = [
   'book',
   /** Narrow upright slats of wood. */
   'slats',
+  /** A metal panel of small squares that you can look through. Only for railings. */
+  'squares',
 ] as const
+/** Masonry with this `picture` is thin brick. Walls of gardens have any number below 1, and large blocks. */
+export const THIN_BRICKS = 2
 export type Finish = (typeof FINISHES)[number]
 
 export interface Box {

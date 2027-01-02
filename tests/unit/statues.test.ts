@@ -6,6 +6,7 @@ import { Clay } from '../../data-pipeline/statues/clay.ts'
 import { ball, drape, gown } from '../../data-pipeline/statues/cloth.ts'
 import { Pose } from '../../data-pipeline/statues/pose.ts'
 import { reliefOf } from '../../data-pipeline/statues/relief.ts'
+import { hull, limb, sheet } from '../../data-pipeline/statues/solids.ts'
 import type { Vec } from '../../data-pipeline/statues/vector.ts'
 import { Wall } from '../../data-pipeline/statues/wall.ts'
 import { statueFiles } from '../../src/engine/city/landmarks/statues.ts'
@@ -62,6 +63,35 @@ describe('a statue as a file', () => {
   })
 })
 
+describe('shapes of welded metal', () => {
+  const corners = [0, 1].flatMap((x) => [0, 1].flatMap((y) => [0, 1].map((z): Vec => [x, y, z])))
+
+  it('wraps a skin around corners, without the ones inside', () => {
+    const box = hull([...corners, [0.5, 0.5, 0.5]])
+    expect(box.away([0.5, 0.5, 0.5])).toBeCloseTo(-0.5)
+    expect(box.away([1.25, 0.5, 0.5])).toBeCloseTo(0.25)
+    expect([box.low, box.high]).toEqual([
+      [0, 0, 0],
+      [1, 1, 1],
+    ])
+  })
+
+  it('makes sheets as thick as asked, and limbs that get thinner', () => {
+    const plate = sheet(
+      [
+        [0, 0, 0],
+        [2, 0, 0],
+        [0, 2, 0],
+      ],
+      0.1,
+    )
+    expect(plate.away([0.4, 0.4, 0])).toBeCloseTo(-0.05)
+    const arm = limb([0, 0, 0], 0.2, [1, 0, 0], 0.1)
+    expect(arm.away([0, 0.3, 0])).toBeCloseTo(0.1)
+    expect(arm.away([1, 0.3, 0])).toBeCloseTo(0.2)
+  })
+})
+
 describe('the statues of the game', () => {
   it.each(files)('%s is complete and light enough for a phone', (file) => {
     const packed = readFileSync(new URL(file, FOLDER))
@@ -79,7 +109,15 @@ describe('the statues of the game', () => {
   })
 
   it('have a simple version for people far away, and only that one is loaded from there', () => {
-    const places = ['freedom', 'kahramana', 'mutanabbi', 'rusafi', 'sadoun', 'saving-culture']
+    const places = [
+      'eagles',
+      'freedom',
+      'kahramana',
+      'mutanabbi',
+      'rusafi',
+      'sadoun',
+      'saving-culture',
+    ]
     for (const place of [...places, 'shahrazad']) {
       const [near, far] = [statueFiles(place, true), statueFiles(place, false)]
       expect(near).toHaveLength(far.length * 2)

@@ -16,6 +16,7 @@ import { buildBaghdadTower } from './models/baghdad-tower.ts'
 import { buildBabWastani } from './models/bab-wastani.ts'
 import { buildBunnieh } from './models/bunnieh.ts'
 import { buildCentralBank } from './models/central-bank.ts'
+import { buildEagles } from './models/eagles.ts'
 import { buildFreedom } from './models/freedom.ts'
 import { buildHaydarKhana } from './models/haydar-khana.ts'
 import { buildIraqMuseum } from './models/iraq-museum.ts'
@@ -55,6 +56,7 @@ import { buildSuhrawardi } from './models/suhrawardi.ts'
 import { buildSuspensionBridge } from './models/suspension-bridge.ts'
 import { buildWazir } from './models/wazir.ts'
 import { buildZahawi } from './models/zahawi.ts'
+import { buildZawraaGate } from './models/zawraa-gate.ts'
 import { buildZubayda } from './models/zubayda.ts'
 import { buildArmenianChurch } from './models/armenian-church.ts'
 import { buildFirdos } from './models/firdos.ts'
@@ -126,6 +128,8 @@ export const MODELS: Readonly<Record<string, ModelBuilder>> = {
   bunnieh: buildBunnieh,
   'iraq-museum': buildIraqMuseum,
   jars: buildJars,
+  eagles: buildEagles,
+  'zawraa-gate': buildZawraaGate,
 }
 
 /** One famous place, ready for the graphics card. */

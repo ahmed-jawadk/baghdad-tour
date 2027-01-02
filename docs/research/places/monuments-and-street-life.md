@@ -34,7 +34,7 @@ Work: small = under half a day, medium = about one to two days, large = more. "S
 | M9 | نصب الجرار | ساحة المتحف (-2273, -74) | 15 m | **A**, with المتحف العراقي | small | yes, 2018 | year differs: 1962 or 1969 |
 | M10 | The monument beside it, on the old base of نصب المسيرة | (-2289, -130) | شارع دمشق, 23 m | B | medium | yes, 2018 and 2025 | name and artist of today's reliefs unknown |
 | M11 | تمثال عنترة بن شداد | ساحة عنتر, الأعظمية (-3528, 4465) | 36 m | **A** for Phase 8a | medium | yes, 2020, from far | details of the rider |
-| M12 | نصب النسور | lawn south-east of مجسر النسور (-4877, -2891) | ميران السعدي | **A** | medium | **no** | found on 2027-01-02, two photos |
+| M12 | نصب النسور | lawn south-east of مجسر النسور (-4877, -2891) | ميران السعدي | **A** | medium | **no** | **built on 2027-01-02**, five photos |
 | M13 | نصب الفانوس السحري | ساحة الفتح (2090, -2554) | 21 m | B, **A** with a photo | medium | **no** | no photo |
 | M14 | تمثال أبي نؤاس | (514, -1104) | 19 m | B | small | yes, 2005 or 2007 | covered in metal sheets since 2023? |
 | M15 | البساط السحري | (877, -1490) | 13 m | B | small | **no** | no photo |
@@ -274,7 +274,11 @@ They stand in front of المتحف العراقي, so build them together with 
 - **Where:** 33.301468, 44.3564945, world -4877, -2891. The owner sent [the page with this point and two photos](https://traveltale.app/ar/iraq/baghdad/nisour-square-monument) on 2027-01-02 (page of August 2026, no open licence, only looked at). **It fits our map:** the point lies inside a park between شارع القادسية, شارع الجواهري and the flyover, about 40 m from it. In the game you see from there what the photo shows: lawn, مجسر النسور behind it, and برج بغداد behind the flyover, a little to the left.
 - **Look today:** a large ball of curved bronze plates with visible seams, split by a high ridge. One of the masked faces looks away from the tower, to the south-east, with two narrow eye slits between crossing bands. On top the eagles: folded wings as sharp plates, a round head, one wing stretched out. It stands on a low cone and a plain round concrete plinth, about 1.7 times as wide as the ball. Open lawn around it, no trees beside it.
 - **Size:** about 8 m from the lawn to the top, an estimate of the owner on 2027-01-02. The photo agrees: with 8 m, the eye of the photographer would be 1.6 m above the ground, level with the roofs of the cars behind. From that follow a plinth 1.6 m high and 5 m wide, and a ball about 2.9 m wide.
-- **Still unknown:** the back with the second face.
+- **Found while building it, on 2027-01-02.** Two older photos show it from the side, on Pinterest without a licence and only looked at: [a postcard from before the tower](https://www.pinterest.com/pin/670895675719001012/) and [one with برج بغداد](https://www.pinterest.com/pin/326862885436011289/) (stamp of iraqphotos.net). They explain the shape: **one ball, cut by a plane that leans about 17 degrees, and both halves slid about 0.67 m along the cut.** Each half carries one masked face. The upper one looks away from the lower one. [شفق][shnusur] shows the eagles from a third side, and [إرم نيوز][erem] the crane that put them back in 2025.
+- **Still unknown:** the front of the upper face, and which way the faces look. The lower one looks to the south in our model, worked out from the photo with the tower.
+- **Its colour:** dark brown since the restoration, green in the older photo.
+- **The place around it:** photos of the openings of the [flyover in July 2024](https://ina.iq/212294--.html) and of [the whole project in September 2025](https://non14.net/180786). Pale concrete, kerbs in black and yellow, lamps with two curved arms in the middle of the flyover, girders below it, and piers like a Y. One open ramp of نفق النسور has painted waves in dark violet and teal, and a strip of light along its walls. Beside the flyover stand large letters, "I ♥ IRAQ": their exact place is not known.
+- **What the faces are:** English and Arabic Wikipedia see falconers or falcon hoods, the Arabic page of the square two masked faces. The card says "masked faces", which fits both.
 - **Don't use from that page:** it says that the monument was inspired by نصب الشهيد, but that one is from 1983 and this one from 1969. Its first photo shows نصب الشهيد. It also says "original place", while Arabic Wikipedia says a new one.
 - **Care:** it remembers a pilot who fell there in 1963. Don't mention it. The square is also known for a shooting of civilians in 2007 (widely known, I did not look it up). Keep the card about the sculpture only.
 - **Priority A now,** because the place and a photo are known, and برج بغداد stands right behind it.
@@ -646,6 +650,7 @@ All opened on 2027-01-01, unless the text says "read only in a search result". D
 [miran]: https://3rabica.org/%D9%85%D9%8A%D8%B1%D8%A7%D9%86_%D8%A7%D9%84%D8%B3%D8%B9%D8%AF%D9%8A
 [miranar]: https://ar.wikipedia.org/wiki/%D9%85%D9%8A%D8%B1%D8%A7%D9%86_%D8%A7%D9%84%D8%B3%D8%B9%D8%AF%D9%8A
 [nusur]: https://ar.wikipedia.org/wiki/%D8%B3%D8%A7%D8%AD%D8%A9_%D8%A7%D9%84%D9%86%D8%B3%D9%88%D8%B1
+[erem]: https://www.eremnews.com/entertainment/v45plla
 [shnusur]: https://shafaq.com/ar/مجتـمع/نقل-نصب-النسور-لتعارضه-مع-مشاريع-فك-الاختناقات-المرورية-في-بغداد
 [ashaar]: https://en.wikipedia.org/wiki/Ashaar_Baghdad
 [bay]: https://www.albayan.ae/five-senses/culture/2011-12-26-1.1561821

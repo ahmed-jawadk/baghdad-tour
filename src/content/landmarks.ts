@@ -454,6 +454,21 @@ export const LANDMARK_TEXTS: Readonly<Record<string, LandmarkText>> = {
       en: 'Jars carry jars above the water, in Museum Square.',
     },
   },
+  'zawraa-gate': {
+    name: { ar: 'متنزه الزوراء', en: 'Al-Zawraa Park' },
+    about: {
+      ar: 'من أكبر متنزهات بغداد منذ مطلع السبعينيات. على جانبي بوابته جداريتان ملوّنتان.',
+      en: 'One of the largest parks of Baghdad since the early 1970s. Two colourful murals stand beside its gate.',
+    },
+  },
+  eagles: {
+    name: { ar: 'نصب النسور', en: 'Eagle Monument' },
+    by: { ar: 'النحات ميران السعدي، 1969', en: 'Sculptor Miran al-Saadi, 1969' },
+    about: {
+      ar: 'وجهان ملثّمان ينظران في اتجاهين متعاكسين، وفوقهما النسور.',
+      en: 'Two masked faces look in opposite directions, with eagles above them.',
+    },
+  },
   'marjan-building': {
     name: { ar: 'عمارة مرجان', en: 'Marjan Building' },
     by: { ar: 'المعمار جعفر علاوي، خمسينيات القرن الماضي', en: 'Architect Jafar Allawi, 1950s' },

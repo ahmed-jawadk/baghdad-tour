@@ -42,10 +42,11 @@
     { "id": "kadhimiya-shrine", "ar": "العتبة الكاظمية", "en": "Al-Kadhimiya Shrine", "lat": 33.3791, "lon": 44.3381, "heading": 0 },
     { "id": "hurriya", "ar": "الحرية", "en": "Al-Hurriya", "hood": "الحرية" },
     { "id": "saving-culture", "ar": "نصب إنقاذ الثقافة", "en": "Saving Iraqi Culture", "lat": 33.3151, "lon": 44.3678, "heading": 55 },
+    { "id": "nisour", "ar": "ساحة النسور", "en": "Nisour Square", "lat": 33.301143, "lon": 44.356817, "heading": 331, "exact": true, "aside": true },
     { "id": "mansour", "ar": "المنصور", "en": "Al-Mansour", "lat": 33.3195, "lon": 44.3521 },
     { "id": "yarmouk", "ar": "اليرموك", "en": "Al-Yarmouk", "hood": "اليرموك" },
     { "id": "jihad", "ar": "حي الجهاد", "en": "Hayy Al-Jihad", "hood": "حي الجهاد" },
     { "id": "dora", "ar": "الدورة", "en": "Al-Dora", "lat": 33.249, "lon": 44.4 },
-    { "id": "zawraa", "ar": "متنزه الزوراء", "en": "Al-Zawraa Park", "lat": 33.3076, "lon": 44.3767 }
+    { "id": "zawraa", "ar": "متنزه الزوراء", "en": "Al-Zawraa Park", "lat": 33.318626, "lon": 44.373180, "heading": 177, "exact": true, "aside": true }
   ]
 }

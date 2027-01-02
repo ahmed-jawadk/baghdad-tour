@@ -2,6 +2,8 @@
  * Statues that are too fine to be made while you ride. `npm run statues` sculpts them once and saves them as files,
  * see data-pipeline/statues. Every statue has a second, simple version for people who are far away.
  */
+import eagles from '@/assets/statues/eagles.bin?url'
+import eaglesFar from '@/assets/statues/eagles-far.bin?url'
 import farmers from '@/assets/statues/freedom-farmers.bin?url'
 import farmersFar from '@/assets/statues/freedom-farmers-far.bin?url'
 import mothers from '@/assets/statues/freedom-mothers.bin?url'
@@ -33,6 +35,7 @@ import shahryarFar from '@/assets/statues/shahryar-far.bin?url'
 
 /** For every famous place: the names of its statues, and where their files are. */
 const FILES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  eagles: { eagles, 'eagles-far': eaglesFar },
   freedom: {
     ...{ 'freedom-farmers': farmers, 'freedom-farmers-far': farmersFar },
     ...{ 'freedom-rivers': rivers, 'freedom-rivers-far': riversFar },

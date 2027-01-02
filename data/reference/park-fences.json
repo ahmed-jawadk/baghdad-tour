@@ -1,0 +1,13 @@
+{
+  "about": "Parks with a fence of their own, because a photo shows it. 'way' is the edge of the park on OpenStreetMap. The fence opens wherever a street, a path or a drawn building crosses that edge, and inside of every circle in 'gaps', where the model of a gate brings its own walls.",
+  "accessed": "2027-01-02",
+  "source": "https://www.openstreetmap.org/way/ + id",
+  "parks": [
+    {
+      "ar": "متنزه الزوراء",
+      "way": 83673023,
+      "gaps": [{ "lon": 44.373371, "lat": 33.318239, "metres": 22 }],
+      "photo": "https://commons.wikimedia.org/wiki/File:متنزه_الزوراء.jpg (Mondalawy, 2014, CC BY-SA 4.0), beside the main gate on شارع دمشق. That it looks the same around the whole park is our guess."
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import type { Box, Clay } from '../clay.ts'
+import { EAGLES_BODY, eagles } from './eagles.ts'
 import { farmersGroup } from './freedom/farmers.ts'
 import { mothersGroup } from './freedom/mothers.ts'
 import { PEOPLE } from './freedom/people.ts'
@@ -60,6 +61,7 @@ export const FIGURES: Readonly<Record<string, Figure>> = {
     triangles: 56000,
   },
   seal: { body: SEAL_BODY, sculpt: seal, cell: 0.014, scale: 1, triangles: 30000 },
+  eagles: { body: EAGLES_BODY, sculpt: eagles, cell: 0.0135, scale: 1, triangles: 52000 },
   rusafi: { body: RUSAFI_BODY, sculpt: rusafi, cell: 0.0045, scale: 1.9, triangles: 44000 },
   sadoun: { body: SADOUN_BODY, sculpt: sadoun, cell: 0.0045, scale: 1.41, triangles: 46000 },
   mutanabbi: {

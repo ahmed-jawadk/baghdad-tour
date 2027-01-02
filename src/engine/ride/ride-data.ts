@@ -1,6 +1,7 @@
 /** Everything a motorcycle can stand on or bump into, made by the worker together with the meshes of a tile. */
 import { LAYERS, ROAD_RANK } from '@/config/city.ts'
 import { ARCADE } from '@/config/facade.ts'
+import { PARK_FENCE } from '@/config/park-fence.ts'
 import { PROMENADE } from '@/config/promenade.ts'
 import { LAMP_POSTS } from '@/config/street-life.ts'
 import { isDriven, onTileBorder, roadLayer, surfaceHeight } from '@/engine/city/build/ground.ts'
@@ -139,6 +140,18 @@ export function buildRideData(
     wall([x - thick, y], [x + thick, y], [0, height], [0, height])
     wall([x, y - thick], [x, y + thick], [0, height], [0, height])
   }
+  for (const fence of tile.fences)
+    for (let i = 0; i + 3 < fence.length; i += 2) {
+      const [ax = 0, ay = 0, bx = 0, by = 0] = fence.slice(i, i + 4)
+      const length = Math.hypot(bx - ax, by - ay) || 1
+      const [ox, oy] = [ay - by, bx - ax].map((n) => (n / length) * PARK_FENCE.half) as [
+        number,
+        number,
+      ]
+      const span = [-0.5, PARK_FENCE.post.high] as const
+      for (const way of [1, -1])
+        wall([ax + ox * way, ay + oy * way], [bx + ox * way, by + oy * way], span, span)
+    }
   for (const [ax = 0, ay = 0, bx = 0, by = 0, low = 0, top = 0] of piers)
     wall([ax, ay], [bx, by], [low, top], [low, top])
 

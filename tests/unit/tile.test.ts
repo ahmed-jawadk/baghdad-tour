@@ -20,6 +20,7 @@ const tile: Tile = {
       link: false,
       restricted: false,
       shops: 'copper',
+      finish: 'waves',
       level: -1,
       width: 10.5,
       name: tahrir,
@@ -79,6 +80,7 @@ const tile: Tile = {
   ],
   pavements: [[[-1850, 1400, -1848, 1400, -1848, 1450]]],
   medians: [[[-1900, 1400, -1880, 1400, -1880, 1403]]],
+  fences: [[-2040, 1290, -2030.5, 1290, -2030.5, 1310]],
   trees: { palms: [-1890, 1401.5, -1882.05, 1401.5], leafy: [-2000, 1500] },
   lamps: [
     { x: -1895, y: 1401, height: 9, turn: Math.PI / 2, double: true },

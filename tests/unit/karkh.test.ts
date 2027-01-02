@@ -26,9 +26,11 @@ const PLACES = [
   ['bunnieh', 53.7, 40_000],
   ['iraq-museum', 17, 50_000],
   ['jars', 6.3, 12_000],
+  ['eagles', 7.9, 2_000],
+  ['zawraa-gate', 15.3, 12_000],
 ] as const
 
-describe.skipIf(sites.length === 0)('the places around علاوي الحلة', () => {
+describe.skipIf(sites.length === 0)('the places of الكرخ', () => {
   for (const [id, high, most] of PLACES)
     it(`builds ${id} closed, as high as measured, and light enough`, () => {
       const { main, near, far, lattice, footprints } = buildLandmark(siteOf(id), true)
@@ -39,6 +41,8 @@ describe.skipIf(sites.length === 0)('the places around علاوي الحلة', (
     })
 
   it('has a card with a creator for each of them', () => {
-    for (const [id] of PLACES) expect(LANDMARK_TEXTS[id]?.by?.ar).toBeTruthy()
+    // Nobody could tell us who built the gate of الزوراء.
+    for (const [id] of PLACES.filter(([id]) => id !== 'zawraa-gate'))
+      expect(LANDMARK_TEXTS[id]?.by?.ar).toBeTruthy()
   })
 })

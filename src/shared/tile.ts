@@ -9,7 +9,7 @@ export const TILE_SIZE = 256
 export const UNITS_PER_METRE = 20
 /** Heights need smaller steps of 5 mm. On a smooth ramp, 5 cm would be a bump. */
 const HEIGHT_UNITS = 200
-export const TILE_FORMAT_VERSION = 9
+export const TILE_FORMAT_VERSION = 10
 
 export const ROAD_KINDS = [
   'motorway',
@@ -67,6 +67,13 @@ export type BuildingStyle = (typeof BUILDING_STYLES)[number]
 export const SHOP_STREETS = ['none', 'mixed', 'books', 'copper'] as const
 export type ShopStreet = (typeof SHOP_STREETS)[number]
 
+/**
+ * The look of a flyover or an underpass. pale: new concrete, kerbs in black and yellow, piers like a Y. waves: the same,
+ * with painted waves on the walls of an open ramp.
+ */
+export const ROAD_FINISHES = ['plain', 'pale', 'waves'] as const
+export type RoadFinish = (typeof ROAD_FINISHES)[number]
+
 export interface PlaceName {
   readonly ar: string
   /** Empty when no English name is known. We never invent one. */
@@ -85,6 +92,8 @@ export interface RoadPiece {
   /** Motor vehicles are not allowed. */
   readonly restricted: boolean
   readonly shops: ShopStreet
+  /** Only where photos show something else than plain concrete. */
+  readonly finish?: RoadFinish
   /** 0 is the ground, negative is below it and positive is above it. */
   readonly level: number
   readonly width: number
@@ -155,6 +164,8 @@ export interface Tile {
   readonly medians: readonly (readonly Coordinates[])[]
   readonly trees: MappedTrees
   readonly lamps: readonly Lamp[]
+  /** Fences around parks, as lines. They end where somebody can enter. */
+  readonly fences: readonly Coordinates[]
   /** Roads of other tiles that come close to the border. They are not drawn here, but walls must open for them. */
   readonly beyond: readonly RoadPiece[]
   /** The middle of every tram track. */
@@ -162,10 +173,11 @@ export interface Tile {
 }
 
 /** What a tile without these things has. Tests and the overview use it. */
-export const NOTHING_PLANTED: Pick<Tile, 'medians' | 'trees' | 'lamps'> = {
+export const NOTHING_PLANTED: Pick<Tile, 'medians' | 'trees' | 'lamps' | 'fences'> = {
   medians: [],
   trees: { palms: [], leafy: [] },
   lamps: [],
+  fences: [],
 }
 
 export const quantise = (metres: number): number => Math.round(metres * UNITS_PER_METRE)
@@ -303,6 +315,8 @@ const bits = (...values: boolean[]): number =>
   values.reduce((sum, on, i) => sum + (on ? 2 ** i : 0), 0)
 /** Flags take the lower six bits of the byte that describes a road, and the kind of shops the upper two. */
 const ROAD_FLAGS = 64
+/** The kind of a road takes the lower five bits of its byte, and its finish the rest. */
+const KIND_CODES = 32
 /** The source and the estimated height take the lower three bits of a building's byte, then come style, parts and landmark. */
 const BUILDING_FLAGS = 8
 const PARTS_FLAG = 64
@@ -345,7 +359,9 @@ export function encodeTile(tile: Tile): Uint8Array<ArrayBuffer> {
   }
 
   const writeRoad = (road: RoadPiece): void => {
-    body.byte(ROAD_KINDS.indexOf(road.kind))
+    body.byte(
+      ROAD_KINDS.indexOf(road.kind) + ROAD_FINISHES.indexOf(road.finish ?? 'plain') * KIND_CODES,
+    )
     body.byte(
       bits(
         road.oneway,
@@ -406,6 +422,7 @@ export function encodeTile(tile: Tile): Uint8Array<ArrayBuffer> {
     const steps = Math.round((turn / (2 * Math.PI)) * TURN_STEPS)
     body.byte((((steps % TURN_STEPS) + TURN_STEPS) % TURN_STEPS) + (double ? TURN_STEPS : 0))
   }
+  writeRings(tile.fences)
   body.unsigned(tile.beyond.length)
   tile.beyond.forEach(writeRoad)
   writeRings(tile.tracks)
@@ -442,7 +459,9 @@ export function decodeTile(bytes: Uint8Array): Tile {
     Array.from({ length: input.unsigned() }, () => readPoints(input, cursor))
 
   const readRoad = (): RoadPiece => {
-    const kind = pick(ROAD_KINDS, input.byte())
+    const look = input.byte()
+    const kind = pick(ROAD_KINDS, look % KIND_CODES)
+    const finish = pick(ROAD_FINISHES, Math.floor(look / KIND_CODES))
     const flags = input.byte()
     const level = input.signed()
     const width = input.unsigned() / 10
@@ -456,6 +475,7 @@ export function decodeTile(bytes: Uint8Array): Tile {
       link: bit(flags, 3),
       restricted: bit(flags, 4),
       shops: pick(SHOP_STREETS, Math.floor(flags / ROAD_FLAGS)),
+      ...(finish !== 'plain' && { finish }),
       level,
       width,
       name,
@@ -502,8 +522,22 @@ export function decodeTile(bytes: Uint8Array): Tile {
   const medians = Array.from({ length: input.unsigned() }, readRings)
   const trees = { palms: readPoints(input, cursor), leafy: readPoints(input, cursor) }
   const lamps = Array.from({ length: input.unsigned() }, readLamp)
+  const fences = readRings()
   const beyond = Array.from({ length: input.unsigned() }, readRoad)
   const tracks = readRings()
   if (!input.done) throw new Error('Tile has unread data')
-  return { tx, ty, roads, areas, buildings, pavements, medians, trees, lamps, beyond, tracks }
+  return {
+    tx,
+    ty,
+    roads,
+    areas,
+    buildings,
+    pavements,
+    medians,
+    trees,
+    lamps,
+    fences,
+    beyond,
+    tracks,
+  }
 }

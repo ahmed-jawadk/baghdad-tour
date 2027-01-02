@@ -24,6 +24,8 @@ export const FILES = {
   landmarks: path('data/reference/landmarks.json'),
   localNames: path('data/reference/local-names.json'),
   oldQuarters: path('data/reference/old-quarters.json'),
+  parkFences: path('data/reference/park-fences.json'),
+  roadFinishes: path('data/reference/road-finishes.json'),
   spokenNames: path('data/reference/spoken-names.json'),
   trees: path('data/reference/trees.json'),
   world: path('public/world/'),

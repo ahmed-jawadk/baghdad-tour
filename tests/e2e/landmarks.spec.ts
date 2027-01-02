@@ -225,6 +225,8 @@ test.describe('famous places', () => {
     ['جامع ابن بنية', 'قحطان المدفعي'],
     // نصب الجرار stands closer to this street, but its card may not win.
     ['المتحف العراقي', 'فيرنر مارش'],
+    ['ساحة النسور', 'ميران السعدي'],
+    ['متنزه الزوراء', 'جداريتان'],
   ] as const)
     test(`begins a ride in front of a famous place: ${place}`, async ({ page }) => {
       const errors: string[] = []

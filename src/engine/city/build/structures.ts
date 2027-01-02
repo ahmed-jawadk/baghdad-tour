@@ -1,4 +1,5 @@
 import { GROUND_COLOURS, LAYERS, RIVER } from '@/config/city.ts'
+import { NEW_CONCRETE } from '@/config/new-concrete.ts'
 import { insideShape } from '@/engine/world/geometry.ts'
 import type { RoadPiece, Tile } from '@/shared/tile.ts'
 import type { BoxWriter } from './box-writer.ts'
@@ -12,7 +13,16 @@ import {
   SUNKEN_FROM,
   surfaceHeight,
 } from './ground.ts'
-import { rgb, type Corner, type Detail, type MeshWriter, type Rgb } from './mesh-writer.ts'
+import { rgb, type Corner, type MeshWriter, type Rgb } from './mesh-writer.ts'
+import {
+  addKerbs,
+  addMiddle,
+  addPaintedWalls,
+  addPierY,
+  addWingedDeck,
+  concreteOf,
+  placesAlong,
+} from './new-concrete.ts'
 import {
   besideModels,
   bridgeRailings,
@@ -26,6 +36,7 @@ import {
   type Railing,
 } from './railings.ts'
 import { beside, ribbon, type RibbonStop } from './ribbon.ts'
+import { addPlate, addSide, FLAT } from './strips.ts'
 
 /** Thickness of a bridge deck. */
 export const DECK = 1.3
@@ -41,71 +52,6 @@ const JOINED = 0.4
 const FREE = { beside: 0.6, above: 4.6, beam: 2.6 } as const
 /** Clear height inside an underpass. */
 const TUNNEL_CLEAR = 4.7
-const NOTHING: Detail = [0, 0, 0, 0]
-const FLAT = [NOTHING, NOTHING, NOTHING, NOTHING] as const
-
-/** A wall along a road, `side` metres left of its middle. It is seen from the outside, or from the road when `inward`. */
-function addSide(
-  mesh: MeshWriter,
-  stops: readonly RibbonStop[],
-  side: number,
-  levels: (stop: RibbonStop) => readonly [low: number, high: number],
-  colour: Rgb,
-  inward = false,
-): void {
-  for (let i = 0; i + 1 < stops.length; i++) {
-    const [a, b] = [stops[i] as RibbonStop, stops[i + 1] as RibbonStop]
-    const [aLow, aHigh] = levels(a)
-    const [bLow, bHigh] = levels(b)
-    if (aHigh - aLow < 0.02 && bHigh - bLow < 0.02) continue
-    const [ax, ay] = beside(a, side)
-    const [bx, by] = beside(b, side)
-    const length = Math.hypot(bx - ax, by - ay) || 1
-    // Seen from the right-hand side of the direction of travel the wall runs from a to b.
-    const right = side < 0 !== inward
-    const normal: Corner = right
-      ? [(by - ay) / length, (ax - bx) / length, 0]
-      : [(ay - by) / length, (bx - ax) / length, 0]
-    const from: readonly [Corner, Corner] = [
-      [ax, ay, aLow],
-      [ax, ay, aHigh],
-    ]
-    const to: readonly [Corner, Corner] = [
-      [bx, by, bLow],
-      [bx, by, bHigh],
-    ]
-    const corners = right
-      ? ([from[0], to[0], to[1], from[1]] as const)
-      : ([to[0], from[0], from[1], to[1]] as const)
-    mesh.quad(corners, normal, colour, 'concrete', FLAT)
-  }
-}
-
-/** A flat strip between two distances from the middle, seen from above or from below. */
-function addPlate(
-  mesh: MeshWriter,
-  stops: readonly RibbonStop[],
-  left: number,
-  right: number,
-  height: (stop: RibbonStop) => number,
-  colour: Rgb,
-  facing: 1 | -1,
-): void {
-  for (let i = 0; i + 1 < stops.length; i++) {
-    const [a, b] = [stops[i] as RibbonStop, stops[i + 1] as RibbonStop]
-    const al: Corner = [...beside(a, left), height(a)]
-    const ar: Corner = [...beside(a, right), height(a)]
-    const bl: Corner = [...beside(b, left), height(b)]
-    const br: Corner = [...beside(b, right), height(b)]
-    mesh.quad(
-      facing === 1 ? [ar, br, bl, al] : [al, bl, br, ar],
-      [0, 0, facing],
-      colour,
-      'concrete',
-      FLAT,
-    )
-  }
-}
 
 /** A low wall that you can see from both sides, standing on `foot`. */
 function addRailing(
@@ -158,26 +104,35 @@ export function addBridges(
   tile: Tile,
   around: readonly RoadPiece[],
 ): void {
-  const colour = rgb(GROUND_COLOURS.concrete)
   const models = modelledBridges(tile.buildings)
   for (const road of tile.roads) {
     if (!road.heights || road.level < 0) continue
+    const colour = concreteOf(road)
     const half = road.width / 2 + DECK_EDGE
-    for (const railing of bridgeRailings(road, around, models))
+    for (const railing of bridgeRailings(road, around, models)) {
       addRailing(mesh, railing, (s) => s.height, colour)
+      if (!road.finish) continue
+      const { into, high } = NEW_CONCRETE.kerb.bridge
+      const way = Math.sign(railing.side)
+      const wall = railing.side - way * RAILING_THICK
+      addKerbs(mesh, railing.stops, wall, way * (road.width / 2 - into), high)
+      if (road.bridge) addMiddle(mesh, railing, road, around)
+    }
     for (const stops of cutAt(ribbon(road.points, road.heights), (h) => h >= SUNKEN_FROM)) {
       const bridge = road.level > 0
       const under = ({ height }: RibbonStop): number =>
         bridge ? Math.min(height, Math.max(height - DECK, -0.3)) : -0.3
-      for (const part of besideModels(stops, models))
+      const winged = bridge && road.finish !== undefined
+      if (winged) addWingedDeck(mesh, stops, half, under, colour)
+      for (const part of winged ? [] : besideModels(stops, models))
         for (const side of [half, -half])
           addSide(mesh, part, side, (s) => [under(s), s.height + (bridge ? 0 : 0.1)], colour)
       // The deck is wider than the road on it. Without this, you could look through a gap beside the railing.
       for (const run of runs(stops, (s) => s.height > 0.2))
         addPlate(mesh, run, half, -half, (s) => s.height, colour, 1)
       if (!bridge) continue
-      addPlate(mesh, stops, half, -half, under, colour, -1)
-      if (isDriven(road)) addPiers(boxes, stops, { road, half, tile, around, models, colour })
+      if (!winged) addPlate(mesh, stops, half, -half, under, colour, -1)
+      if (isDriven(road)) addPiers(mesh, boxes, stops, { road, half, tile, around, models, colour })
     }
   }
 }
@@ -192,76 +147,90 @@ interface Bridge {
   readonly colour: Rgb
 }
 
+/** Places for piers, counted from the start of a road. */
+function everyFew(stops: readonly RibbonStop[]): ReturnType<typeof placesAlong> {
+  const places: ReturnType<typeof placesAlong> = []
+  let next = PIER_EVERY / 2
+  stops.slice(1).forEach((b, i) => {
+    const a = stops[i] ?? b
+    for (; next < b.along; next += PIER_EVERY) {
+      const t = (next - a.along) / (b.along - a.along)
+      places.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, t, a, b })
+    }
+  })
+  return places
+}
+
 /**
  * Piers below a bridge, but never in the way of a street or of another bridge that passes below. When the lower road
  * runs along right below this one, as on the two-storey bridge, columns on both sides carry the upper deck. A famous
  * bridge has its piers in its model.
  */
 function addPiers(
+  mesh: MeshWriter,
   boxes: BoxWriter,
   stops: readonly RibbonStop[],
   { road, half, tile, around, models, colour }: Bridge,
 ): void {
   const water = tile.areas.filter((a) => a.kind === 'water')
   const others = around.filter((r) => r !== road && (r.level > 0 || r.kind !== 'path'))
-  let next = PIER_EVERY / 2
-  for (let i = 0; i + 1 < stops.length; i++) {
-    const [a, b] = [stops[i] as RibbonStop, stops[i + 1] as RibbonStop]
+  const isNew = road.finish !== undefined
+  for (const { x, y, t, a, b } of isNew
+    ? placesAlong(stops, NEW_CONCRETE.pier.every, 0)
+    : everyFew(stops)) {
     const turn = Math.atan2(b.y - a.y, b.x - a.x)
-    for (; next < b.along; next += PIER_EVERY) {
-      const t = (next - a.along) / (b.along - a.along)
-      const [x, y] = [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t]
-      const top = a.height + (b.height - a.height) * t - DECK
-      if (top < 1.5 || models.some((rings) => insideShape(x, y, rings))) continue
-      const beside = (aside: number): [number, number] => [
-        x - Math.sin(turn) * aside,
-        y + Math.cos(turn) * aside,
-      ]
-      /** The highest street that something this wide would stand in, or null when the place is free. */
-      const streetAt = (aside: number, wide: number): number | null => {
-        let highest: number | null = null
-        for (let step = -1; step <= 1; step += 0.25)
-          for (const other of others) {
-            const height = surfaceHeight(other, ...beside(aside + (step * wide) / 2), -FREE.beside)
-            // A road at the same height joins this one, and the pier ends below both.
-            if (height !== null && height < top + DECK - JOINED)
-              highest = Math.max(highest ?? height, height)
-          }
-        return highest
-      }
-      const stand = (aside: number, length: number, depth: number, up: number): void => {
-        const [px, py] = beside(aside)
-        const bottom = water.some(({ rings }) => insideShape(px, py, rings))
-          ? RIVER.level - 2
-          : -0.3
-        boxes.add({ x: px, y: py, bottom, length, depth, height: up - bottom, turn, colour })
-      }
-      const wide = half * 2 * PIER.share
-      const street = streetAt(0, wide)
-      if (street === null) {
-        stand(0, PIER.long, wide, top + 0.1)
-        continue
-      }
-      // Where two ramps are about to meet, there is no room for a beam between them.
-      if (top - street < FREE.beam) continue
-      const [left, right] = [1, -1].map((side) => {
-        for (let aside = COLUMN.size / 2; aside < half + COLUMN.aside; aside += 0.25)
-          if (streetAt(side * aside, COLUMN.size) === null) return side * aside
-        return null
-      })
-      // A bridge that crosses a wide street jumps over it without a pier.
-      if (left == null || right == null) continue
-      // Low above the street, the beam hides in the deck.
-      const low = Math.max(top - COLUMN.beam, Math.min(top + 0.2, street + FREE.above))
-      const high = top + DECK - 0.15
-      for (const aside of [left, right]) stand(aside, COLUMN.size, COLUMN.size, high)
-      const [px, py] = beside((left + right) / 2)
-      boxes.add({
-        ...{ x: px, y: py, bottom: low, height: high - 0.05 - low, turn, colour },
-        length: COLUMN.size - 0.1,
-        depth: left - right,
-      })
+    const top = a.height + (b.height - a.height) * t - DECK
+    if (top < 1.5 || models.some((rings) => insideShape(x, y, rings))) continue
+    const beside = (aside: number): [number, number] => [
+      x - Math.sin(turn) * aside,
+      y + Math.cos(turn) * aside,
+    ]
+    /** The highest street that something this wide would stand in, or null when the place is free. */
+    const streetAt = (aside: number, wide: number): number | null => {
+      let highest: number | null = null
+      for (let step = -1; step <= 1; step += 0.25)
+        for (const other of others) {
+          const height = surfaceHeight(other, ...beside(aside + (step * wide) / 2), -FREE.beside)
+          // A road at the same height joins this one, and the pier ends below both.
+          if (height !== null && height < top + DECK - JOINED)
+            highest = Math.max(highest ?? height, height)
+        }
+      return highest
     }
+    const stand = (aside: number, length: number, depth: number, up: number): void => {
+      const [px, py] = beside(aside)
+      const bottom = water.some(({ rings }) => insideShape(px, py, rings)) ? RIVER.level - 2 : -0.3
+      boxes.add({ x: px, y: py, bottom, length, depth, height: up - bottom, turn, colour })
+    }
+    const wide = isNew ? NEW_CONCRETE.pier.shoulder * 2 : half * 2 * PIER.share
+    const street = streetAt(0, wide)
+    if (street === null && isNew) {
+      addPierY(mesh, boxes, { x, y, turn, top, half, colour })
+      continue
+    }
+    if (street === null) {
+      stand(0, PIER.long, wide, top + 0.1)
+      continue
+    }
+    // Where two ramps are about to meet, there is no room for a beam between them.
+    if (top - street < FREE.beam) continue
+    const [left, right] = [1, -1].map((side) => {
+      for (let aside = COLUMN.size / 2; aside < half + COLUMN.aside; aside += 0.25)
+        if (streetAt(side * aside, COLUMN.size) === null) return side * aside
+      return null
+    })
+    // A bridge that crosses a wide street jumps over it without a pier.
+    if (left == null || right == null) continue
+    // Low above the street, the beam hides in the deck.
+    const low = Math.max(top - COLUMN.beam, Math.min(top + 0.2, street + FREE.above))
+    const high = top + DECK - 0.15
+    for (const aside of [left, right]) stand(aside, COLUMN.size, COLUMN.size, high)
+    const [px, py] = beside((left + right) / 2)
+    boxes.add({
+      ...{ x: px, y: py, bottom: low, height: high - 0.05 - low, turn, colour },
+      length: COLUMN.size - 0.1,
+      depth: left - right,
+    })
   }
 }
 
@@ -287,10 +256,10 @@ export function addSunken(
   roads: readonly RoadPiece[],
   around: readonly RoadPiece[],
 ): void {
-  const concrete = rgb(GROUND_COLOURS.concrete)
   const asphalt = rgb(GROUND_COLOURS.asphalt)
   for (const road of roads) {
     if (!road.heights || !isDriven(road)) continue
+    const concrete = concreteOf(road)
     const half = road.width / 2 + CUT_EDGE
     for (const railing of underpassRailings(road, around))
       addRailing(meshes.railings, outside(railing), () => 0, concrete)
@@ -301,8 +270,10 @@ export function addSunken(
       const covered = road.tunnel
       const top = (s: RibbonStop): number =>
         covered ? Math.min(-0.05, s.height + TUNNEL_CLEAR) : 0.02
-      for (const side of [half, -half])
-        addSide(meshes.walls, stops, side, (s) => [s.height, top(s)], concrete, true)
+      if (road.finish) addPaintedWalls(meshes.walls, stops, half, top, road)
+      else
+        for (const side of [half, -half])
+          addSide(meshes.walls, stops, side, (s) => [s.height, top(s)], concrete, true)
       if (covered) {
         addPlate(meshes.walls, stops, half, -half, top, concrete, -1)
         // Seen from the sun: without a roof, light would shine into the tunnel.

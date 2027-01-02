@@ -9,13 +9,15 @@ import {
   normalGeometry,
   normalWorld,
   positionGeometry,
+  screenCoordinate,
   select,
   smoothstep,
+  step,
   texture,
   vec2,
   vec3,
 } from 'three/tsl'
-import { FINISHES, type Finish } from '../build/box-writer.ts'
+import { FINISHES, THIN_BRICKS, type Finish } from '../build/box-writer.ts'
 import { BOX_MORE, place, shape, turned, turnNormal } from './boxes.ts'
 import {
   lines,
@@ -163,9 +165,11 @@ export function createKitMaterial(noise: Texture, signs: Texture): MeshLambertNo
         paint.assign(gate())
       })
       .ElseIf(is('masonry').and(upright), () => {
-        const row = up.div(0.3).floor()
-        const joints = lines(up, float(0.3), float(0.007)).max(
-          lines(along.add(row.mod(2).mul(0.3)).add(9), float(0.6), float(0.007)),
+        // Large blocks, or thin Baghdad bricks when its number says so.
+        const high = select(picture.greaterThan(THIN_BRICKS - 0.5), float(0.085), float(0.3))
+        const row = up.add(1).div(high).floor()
+        const joints = lines(up.add(1), high, float(0.007)).max(
+          lines(along.add(row.mod(2).mul(high)).add(9), high.mul(2), float(0.007)),
         )
         paint.mulAssign(joints.mul(select(picture.greaterThan(0.35), 0.4, 0)).oneMinus())
         // Dust and damp from the street.
@@ -178,6 +182,9 @@ export function createKitMaterial(noise: Texture, signs: Texture): MeshLambertNo
   return material
 }
 
+/** Metres of one square in a panel of متنزه الزوراء, half of a bar, and half of the small square inside. */
+const SQUARES = { every: 0.27, bar: 0.017, inner: 0.062 } as const
+
 /**
  * Iron bars between two rails, with a row of rings below the upper one. The gaps are really empty.
  * Such a material is slow, because the graphics card can't know what a box hides before it has painted it.
@@ -185,8 +192,28 @@ export function createKitMaterial(noise: Texture, signs: Texture): MeshLambertNo
 export function createRailingMaterial(): MeshLambertNodeMaterial {
   const material = new MeshLambertNodeMaterial()
   material.name = 'railings'
-  const { extent, colour, along, up } = placeBox(material)
+  const { more, extent, colour, along, up, width } = placeBox(material)
+  const finish = more.x.toVarying('boxFinish')
   material.colorNode = colour
+  /** A grid of bars with a small square in every second opening, and a frame around it. */
+  const squares = Fn(() => {
+    const [u, v] = [along.add(width.mul(0.5)), up].map((n) => n.div(SQUARES.every)) as [
+      Float,
+      Float,
+    ]
+    const beside = (place: Float): Float =>
+      place.fract().sub(0.5).abs().oneMinus().sub(0.5).mul(SQUARES.every) as unknown as Float
+    const grid = step(beside(u).min(beside(v)), SQUARES.bar)
+    const inside = vec2(u.fract().sub(0.5), v.fract().sub(0.5)).abs().mul(SQUARES.every)
+    const second = step(0.5, u.floor().add(v.floor()).mod(2))
+    const small = step(inside.x.max(inside.y), SQUARES.inner).mul(second)
+    const edge = width.mul(0.5).sub(along.abs()).min(up).min(extent.y.sub(up))
+    const frame = step(edge, 0.05)
+    // Further away every second pixel stays open, because bars thinner than a pixel would flicker.
+    const pixel = fwidth(along).max(fwidth(up))
+    const veil = screenCoordinate.x.add(screenCoordinate.y).floor().mod(2)
+    return select(pixel.lessThan(SQUARES.every * 0.16), grid.max(small).max(frame), veil)
+  })
   material.opacityNode = Fn(() => {
     const rails = smoothstep(0.05, 0.03, up).max(smoothstep(0.06, 0.04, extent.y.sub(up)))
     const bars = lines(along.add(9), float(0.12), float(0.012))
@@ -198,7 +225,8 @@ export function createRailingMaterial(): MeshLambertNodeMaterial {
     const top = smoothstep(0.02, 0, up.sub(extent.y).add(0.2).abs())
     // Further away, a rail is thinner than a pixel and would break into dashes.
     const near = smoothstep(0.1, 0.06, fwidth(up))
-    return rails.max(bars).max(rings).max(top).mul(near)
+    const bar = rails.max(bars).max(rings).max(top).mul(near)
+    return select(finish.round().equal(FINISHES.indexOf('squares')), squares(), bar)
   })()
   material.alphaTest = 0.4
   return material

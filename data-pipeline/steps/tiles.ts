@@ -16,6 +16,7 @@ import {
   type BuildingSource,
   type BuildingStyle,
   type PlaceName,
+  type RoadFinish,
   type RoadKind,
   type RoadPiece,
   type ShopStreet,
@@ -47,9 +48,11 @@ import { fitBridges, shapeBridgeRoads } from './bridges.ts'
 import { readCemeteries, TOMB_HOUSE } from './cemeteries.ts'
 import { keepLawns, leaveOutRoads, readLandmarks, readPalms, type Clearing } from './landmarks.ts'
 import { readCorridors } from './passages.ts'
+import { readParkFences } from './park-fences.ts'
 import { readPavements } from './pavements.ts'
 import { readDistricts, readStartingPlaces } from './places.ts'
 import { leaveOutBuildings, readCorrections } from './detailed-buildings.ts'
+import { readRoadFinishes } from './road-finishes.ts'
 import { readSignals } from './signals.ts'
 import { readStreetThings } from './street-things.ts'
 
@@ -127,11 +130,16 @@ const ringsOf = (shape: string): number[][] =>
 const pointsOf = (line: string): number[] =>
   (JSON.parse(line) as { coordinates: number[][] }).coordinates.flat()
 
-function toRoad(row: RoadRow, { points, heights }: LinePiece | RaisedLine): RoadPiece {
+function toRoad(
+  row: RoadRow,
+  { points, heights }: LinePiece | RaisedLine,
+  finish?: RoadFinish,
+): RoadPiece {
   const { kind, oneway, bridge, tunnel, link, restricted, level, width, shops } = row
   const flat = !heights?.some((h) => Math.abs(h) >= 0.05)
   return {
     ...{ kind, oneway, bridge, tunnel, link, restricted, level, width, shops },
+    ...(finish && { finish }),
     name: nameOf(row),
     points,
     heights: flat ? null : heights,
@@ -230,10 +238,13 @@ const NEIGHBOURS = [-1, 0, 1].flatMap((dx) =>
 )
 /** Metres. Wider than half of the widest road. */
 const CLOSE = 14
+/** Both directions of a flyover share one deck, and each has to see the other one. */
+const CLOSE_TWIN = 24
 
 /** The parts of a road that come close to a tile without lying in it. They need no name. */
 function nearTile(road: RoadPiece, tx: number, ty: number): RoadPiece[] {
   const { points, heights } = road
+  const close = road.finish && road.bridge ? CLOSE_TWIN : CLOSE
   const parts: RoadPiece[] = []
   let [from, to] = [0, 0]
   const finish = (): void => {
@@ -246,7 +257,7 @@ function nearTile(road: RoadPiece, tx: number, ty: number): RoadPiece[] {
       })
   }
   const reaches = (a: number, b: number, low: number): boolean =>
-    Math.max(a, b) > low - CLOSE && Math.min(a, b) < low + TILE_SIZE + CLOSE
+    Math.max(a, b) > low - close && Math.min(a, b) < low + TILE_SIZE + close
   for (let i = 0; (i + 1) * 2 < points.length; i++) {
     const [ax = 0, ay = 0, bx = 0, by = 0] = points.slice(i * 2, i * 2 + 4)
     if (reaches(ax, bx, tx * TILE_SIZE) && reaches(ay, by, ty * TILE_SIZE)) to = i + 1
@@ -289,16 +300,20 @@ export async function tiles(db: Database): Promise<void> {
     grid.map(({ tx, ty }) => {
       const key = tileKey(tx, ty)
       const [roads, areas, buildings]: [RoadPiece[], AreaPiece[], Building[]] = [[], [], []]
-      const [beyond, tracks]: [RoadPiece[], number[][]] = [[], []]
+      const [beyond, tracks, fences]: [RoadPiece[], number[][], number[][]] = [[], [], []]
       const { lamps, ...trees } = things.get(key) ?? { palms: [], leafy: [], lamps: [] }
       const ground = { pavements: pavements.get(key) ?? [], medians: medians.get(key) ?? [] }
-      return [key, { tx, ty, roads, areas, buildings, ...ground, trees, lamps, beyond, tracks }]
+      return [
+        key,
+        { tx, ty, roads, areas, buildings, ...ground, trees, lamps, fences, beyond, tracks },
+      ]
     }),
   )
 
   for (const { x, y } of readPalms())
     city.get(tileKey(tileIndex(x), tileIndex(y)))?.trees.palms.push(x, y)
 
+  const finishes = await readRoadFinishes(db)
   const roadRows = await db.all<RoadRow>(
     `SELECT ${ROAD_COLUMNS}, ST_AsGeoJSON(r.g) AS line FROM roads r JOIN city c ON ST_DWithin(c.g, r.g, ${TILE_SIZE}) ${WITH_SHOPS} ORDER BY r.id`,
   )
@@ -306,7 +321,7 @@ export async function tiles(db: Database): Promise<void> {
     const { points, heights } = raised.get(row.id) ?? { points: pointsOf(row.line), heights: null }
     for (const [key, pieces] of clipLineToTiles(points, heights)) {
       const tile = city.get(key)
-      if (tile) pieces.forEach((piece) => tile.roads.push(toRoad(row, piece)))
+      if (tile) pieces.forEach((piece) => tile.roads.push(toRoad(row, piece, finishes.get(row.id))))
     }
   }
   for (const tile of city.values())
@@ -327,6 +342,10 @@ export async function tiles(db: Database): Promise<void> {
       .get(tileKey(row.tx, row.ty))
       ?.areas.push({ kind: row.kind, name: nameOf(row), rings: ringsOf(row.shape) })
   log(`placed ${roadRows.length} roads and ${areaRows.length} area pieces on ${city.size} tiles`)
+
+  for (const fence of await readParkFences(db))
+    for (const [key, pieces] of clipLineToTiles(fence, null))
+      city.get(key)?.fences.push(...pieces.map(({ points }) => points))
 
   const { ids } = JSON.parse(readFileSync(FILES.compounds, 'utf8')) as { ids: number[] }
   await db.run(`CREATE OR REPLACE TEMP TABLE compounds AS SELECT b.id
