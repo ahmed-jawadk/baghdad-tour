@@ -14,6 +14,15 @@ export interface Solid {
   readonly top: number
 }
 
+/** A work of art that hangs on a wall as a picture, see murals.ts. */
+export type MuralName = 'zawraa-left' | 'zawraa-right'
+
+export interface Mural {
+  readonly name: MuralName
+  /** In world metres, anticlockwise from the lower left. */
+  readonly corners: readonly (readonly [east: number, north: number, up: number])[]
+}
+
 /** Where a model writes its triangles. */
 export interface ModelParts {
   /** Fine sculptures take time, so they are only made for somebody who stands close. */
@@ -30,6 +39,7 @@ export interface ModelParts {
   readonly lattice: MeshWriter
   /** Raised ground that the motorcycle can ride on, as pieces of road. See ROAD_STRIDE in ride-data.ts. */
   readonly floors: number[]
+  readonly murals: Mural[]
   /** Painted signs with Arabic writing. */
   readonly signs: BoxWriter
 }

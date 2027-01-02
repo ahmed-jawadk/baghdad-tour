@@ -456,6 +456,7 @@ export const LANDMARK_TEXTS: Readonly<Record<string, LandmarkText>> = {
   },
   'zawraa-gate': {
     name: { ar: 'متنزه الزوراء', en: 'Al-Zawraa Park' },
+    by: { ar: 'الجداريتان للفنان غازي السعودي', en: 'Murals by the artist Ghazi al-Saudi' },
     about: {
       ar: 'من أكبر متنزهات بغداد منذ مطلع السبعينيات. على جانبي بوابته جداريتان ملوّنتان.',
       en: 'One of the largest parks of Baghdad since the early 1970s. Two colourful murals stand beside its gate.',

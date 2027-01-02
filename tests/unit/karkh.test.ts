@@ -41,8 +41,7 @@ describe.skipIf(sites.length === 0)('the places of الكرخ', () => {
     })
 
   it('has a card with a creator for each of them', () => {
-    // Nobody could tell us who built the gate of الزوراء.
-    for (const [id] of PLACES.filter(([id]) => id !== 'zawraa-gate'))
-      expect(LANDMARK_TEXTS[id]?.by?.ar).toBeTruthy()
+    // Who built the gate of الزوراء is not known. Its card names غازي السعودي, who made the two murals.
+    for (const [id] of PLACES) expect(LANDMARK_TEXTS[id]?.by?.ar).toBeTruthy()
   })
 })

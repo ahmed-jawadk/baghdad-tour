@@ -5,7 +5,7 @@ import { ROAD_STRIDE, WALL_STRIDE, type RideData } from '@/engine/ride/ride-data
 import { buffersOfGrid, buildGrid } from '@/engine/ride/segment-grid.ts'
 import { reachOf, type LandmarkSite } from '@/shared/landmarks.ts'
 import { at } from '@/shared/outline.ts'
-import type { ModelBuilder, Solid, Statues } from './model.ts'
+import type { ModelBuilder, Mural, Solid, Statues } from './model.ts'
 import { buildAbboud } from './models/abboud.ts'
 import { buildAbbasidPalace } from './models/abbasid-palace.ts'
 import { buildAbuHanifa, buildAdhamiyaClock } from './models/abu-hanifa.ts'
@@ -144,6 +144,7 @@ export interface LandmarkMeshes {
   /** Railings that you can look through. */
   readonly lattice: MeshData | null
   readonly signs: Float32Array<ArrayBuffer>
+  readonly murals: readonly Mural[]
   /** Metres from its middle to the end of a bridge. 0 for all others. */
   readonly reach: number
   readonly footprints: Footprints
@@ -169,12 +170,14 @@ export function buildLandmark(
   const parts = { main: writer(), near: writer(), far: writer(), lattice: writer() }
   const signs = new BoxWriter(x, y)
   const floors: number[] = []
-  const solids = build(site, { ...parts, signs, floors, fine, statues })
+  const murals: Mural[] = []
+  const solids = build(site, { ...parts, signs, floors, murals, fine, statues })
   const finish = (mesh: MeshWriter): MeshData | null => (mesh.empty ? null : mesh.finish())
   return {
     ...{ x, y, main: parts.main.finish(), near: finish(parts.near), far: finish(parts.far) },
     lattice: finish(parts.lattice),
     signs: signs.finish(),
+    murals,
     reach: reachOf(site),
     footprints: footprintsOf(solids.map(({ ring, top }) => ({ outline: ring, height: top }))),
     ride: {

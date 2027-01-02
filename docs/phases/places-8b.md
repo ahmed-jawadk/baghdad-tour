@@ -31,7 +31,7 @@ It follows a free photo of 2014 beside the main gate on شارع دمشق. The l
 ### 5. The main gate of متنزه الزوراء (`landmarks/models/zawraa-gate/`)
 The map has the exact plan, 21.4 by 7.1 m, and two free photos show the front. The first photo was taken from the footbridge beside it, which is on the map too, so the place is certain. The edge of the park on the map bends on both sides exactly where the walls with the pictures stand.
 
-**The two pictures are our own.** Nobody could tell us who made the real ones, so we did not copy them. Ours use the same colours and show the sun above the river, domes, a palm, a khan and a ship. You can ride through the arch.
+**The two murals are by غازي السعودي** (1935 to 2023). You named the artist, and [الثقافة الجديدة](https://althakafaaljadeda.net/index.php/literature-and-art/855-2025-05-13-04-30-18) confirms the murals at the three entrances of the park, painted on ceramic tiles. A design of our own and a drawing with flat shapes were both too poor for this work, so you chose the real one: two pictures made from the photo of 2014: straightened, cleaned of a lamp post, wires and a railing, and with clearer colours (`src/assets/murals/`, 260 KB together, loaded only for somebody who comes close). On the right a ship, people who listen in an old house, a market, a blue arch and a coffee house. On the left a blue bird above a figure with a lamp, a boat, a mosque by the river, a golden wheel, musicians and porters. You can ride through the arch.
 
 ## Try it
 1. Choose ساحة النسور in the list of places and ride.
@@ -40,7 +40,7 @@ The map has the exact plan, 21.4 by 7.1 m, and two free photos show the front. T
 4. Choose متنزه الزوراء, ride through its gate, and then along the fence on شارع دمشق and شارع الزيتون.
 
 ## Proof
-[Rides, flyover from below, monument from the side, and from above](img/step8b-rides.jpg), [phone size](img/step8b-phone.jpg), [the fence](img/step8b-zawraa-fence.jpg), [the gate](img/step8b-zawraa-gate.jpg). The photos that we compared with have no open licence, so they are linked in the research and not shown here.
+[Rides, flyover from below, monument from the side, and from above](img/step8b-rides.jpg), [phone size](img/step8b-phone.jpg), [the fence](img/step8b-zawraa-fence.jpg), [the gate](img/step8b-zawraa-gate.jpg), [the word الزوراء beside the real one](img/step8b-zawraa-name.jpg), [the murals beside the real ones](img/step8b-zawraa-murals.jpg) (photo in both comparisons: Mondalawy, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:متنزه_الزوراء.jpg), CC BY-SA 4.0, cropped; both comparisons have the same licence). The photos that we compared the monument with have no open licence, so they are linked in the research and not shown here.
 
 | A ride of 6 seconds from the start, one window open | Laptop | Phone size | Limit |
 |---|---|---|---|
@@ -61,7 +61,8 @@ Not tested: the S25 Ultra itself and the weak built-in graphics chip.
 - **The waves** are proven for one ramp only. Two others have them too, and that is our guess.
 - **The middle of the flyover** is almost 5 m wide, as the map draws it. In the photos it looks narrower.
 - **The fence** is proven only beside the main gate. That it goes around the whole park is our guess, and the photo is from 2014. Its sizes are estimates.
-- **The gate:** heights are measured in one photo, right to about 10%. The side to the park is a copy of the front. The low green fence in front of the pictures is missing. The name الزوراء in the ovals is small, and not the real calligraphy.
+- **The gate:** heights are measured in one photo, right to about 10%. The side to the park is a copy of the front. The low green fence in front of the pictures is missing. The word الزوراء in the ovals follows the real calligraphy, drawn anew in `zawraa-gate/name.ts`. In the photo it is only about 250 pixels high, so the finest ends of the strokes are estimates, and who wrote it is not known.
+- **The murals:** a board hides about a quarter of the left one and the foot of the middle of the right one in the only photo. There are plain colours there, **not confirmed**. The photo shows each wall only about 1000 pixels wide, so the pictures get soft when you stand right in front of them. A few thin traces of wires are left on the right one.
 - **On a phone,** only one tower of the gate fits into the picture when the ride begins, because the gate is wide.
 - **On a phone,** the card of نصب النسور covers برج بغداد partly when the ride begins. It can be closed.
 
@@ -77,7 +78,7 @@ Not tested: the S25 Ultra itself and the weak built-in graphics chip.
 
 ## Future problems
 - Tile format 10: a computer with older city files shows an error until `npm run data:build -- --from tiles` has run.
-- Copyright: the monument is a protected work, like the others. Look again if the game ever earns money.
+- Copyright: the monument and the murals of غازي السعودي are protected works, like the others. Look again if the game ever earns money.
 - If the map merges or renumbers these roads, the build stops and names the lost ids. That is on purpose.
 
 ## Questions for the owner
@@ -85,7 +86,7 @@ Not tested: the S25 Ultra itself and the weak built-in graphics chip.
 2. Do all ramps of نفق النسور have the waves, and نفق بيروت too?
 3. Where exactly do the letters "I ♥ IRAQ" stand?
 4. Is this the fence of الزوراء that you meant, and does it go around the whole park?
-5. Who made the two pictures beside the gate of الزوراء? And does the eastern gate look like the main gate?
+5. Does the eastern gate of الزوراء look like the main gate? And do you have a photo of the left mural without the board?
 6. Please read the new card: «من أكبر متنزهات بغداد منذ مطلع السبعينيات. على جانبي بوابته جداريتان ملوّنتان.»
 7. Please read the card: «وجهان ملثّمان ينظران في اتجاهين متعاكسين، وفوقهما النسور.» (النحات ميران السعدي، 1969). The pilot of 1963 and the events of 2007 are left out on purpose.
 

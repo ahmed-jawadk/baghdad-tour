@@ -241,6 +241,7 @@ All round things of a tile are one mesh with the material of the houses, so a fi
 | `src/engine/city/landmarks/models/` | One file for each place |
 | `landmarks/kit/` | `Shaper` builds in simple directions (right, front, up). `Facade` cuts real openings into a wall. `parts.ts` has domes, minarets and honeycombs, and `slab.ts` upright slabs of any outline, such as an arch or the tower of a bridge |
 | `landmarks/statues.ts`, `src/assets/statues/` | Fine statues as finished files, and which place needs which |
+| `landmarks/murals.ts`, `src/assets/murals/` | Real murals as pictures on a wall. A model says where one hangs, and it is loaded when you come close |
 | `data-pipeline/statues/` | The workshop that makes those files, one file per statue in `figures/`. `wall.ts` is for reliefs such as نصب الحرية: it puts drawn plates, limbs and finished people onto a wall. `suit.ts` has trousers and sleeves, and `solids.ts` shapes of welded metal with sharp edges, for نصب النسور |
 | `look/ornament.ts` | Glazed tiles, carved brick, bronze and the face of a clock |
 

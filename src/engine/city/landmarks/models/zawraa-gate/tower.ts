@@ -1,11 +1,10 @@
-import type { BoxWriter } from '@/engine/city/build/box-writer.ts'
-import { ZAWRAA_LETTERS } from '@/content/shop-signs.ts'
 import { facadesOf, type Facade } from '../../kit/facade.ts'
 import { block } from '../../kit/hall.ts'
 import { arch, rectangle, type Arch } from '../../kit/outlines.ts'
 import { DARK_ROOM } from '../../kit/parts.ts'
 import type { Local, Shaper } from '../../kit/shaper.ts'
 import { smooth, stone, tiles, type Stuff } from '../../kit/stuff.ts'
+import { nameOutlines } from './name.ts'
 import { BRICK, EDGE, GATE, SMOOTH, STONE, TOWER } from './plan.ts'
 
 const TURQUOISE = tiles('plain', '#1d7478', 0.3)
@@ -42,13 +41,13 @@ export function addCornice(
 }
 
 /** A brick tower with a niche in front and behind, and a frieze of pale stone. */
-export function addTower(model: Shaper, near: Shaper, signs: BoxWriter, side: 1 | -1): void {
+export function addTower(model: Shaper, near: Shaper, side: 1 | -1): void {
   const [from, to] = side < 0 ? [-GATE.half, -TOWER.from] : [TOWER.from, GATE.half]
   const middle = (from + to) / 2
   const walls = facadesOf(model, block(from, -GATE.deep, to, GATE.deep))
   walls.forEach((wall, i) => {
     const outline = rectangle(0, -0.4, wall.length, TOWER.frieze)
-    if (i % 2 === 0) addNiche(wall, wall.on(near), signs, outline)
+    if (i % 2 === 0) addNiche(wall, wall.on(near), outline)
     else {
       wall.wall(outline, [], BRICK)
       const panel = rectangle(wall.length * 0.28, 0, wall.length * 0.72, TOWER.niche - 0.3)
@@ -85,7 +84,7 @@ const oval = (along: number, up: number, wide: number, high: number): number[] =
   }).flat()
 
 /** Turquoise brick below a pointed arch, with the name of the park in a dark blue oval and a small door below it. */
-function addNiche(wall: Facade, fine: Facade, signs: BoxWriter, outline: number[]): void {
+function addNiche(wall: Facade, fine: Facade, outline: number[]): void {
   const middle = wall.length / 2
   const shape = rectangle(middle - 1.85, -0.3, middle + 1.85, TOWER.niche)
   wall.wall(outline, [{ shape, deep: DEEP, side: EDGE, back: BACK }], BRICK)
@@ -99,9 +98,6 @@ function addNiche(wall: Facade, fine: Facade, signs: BoxWriter, outline: number[
   const { up, wide, high, ring } = MEDAL
   wall.raised([oval(middle, up, wide + ring, high + ring)], -0.27, -0.22, GOLD)
   wall.sheet([oval(middle, up, wide, high)], NAVY, -0.2)
-  const writing = { along: middle, up: up - 0.15, out: -0.2, wide: 1.66 }
-  fine.sign(signs, {
-    ...writing,
-    ...{ picture: ZAWRAA_LETTERS, board: '#252863', writing: '#d9ab2c' },
-  })
+  for (const part of nameOutlines(middle, up, (wide + ring) * 2, (high + ring) * 2))
+    fine.sheet(part, GOLD, -0.18)
 }

@@ -7,6 +7,7 @@ import { reachOf, type LandmarkSite } from '@/shared/landmarks.ts'
 import { roofAt } from './build/footprints.ts'
 import type { MeshData } from './build/mesh-writer.ts'
 import type { LandmarkMeshes } from './landmarks/build-landmark.ts'
+import { MuralWalls } from './landmarks/murals.ts'
 import type { CityLoader } from './loader.ts'
 import { DRAW_ORDER, LAYER, onLayers } from './look/layers.ts'
 import { boxGeometry, freeMesh, meshGeometry } from './shapes.ts'
@@ -27,6 +28,7 @@ interface LoadedLandmark {
   readonly far: Mesh | null
   readonly signs: Mesh | null
   readonly lattice: Mesh | null
+  murals: MuralWalls | null
   /** True once the fine sculptures are there too. */
   fine: boolean
 }
@@ -105,6 +107,8 @@ export class LandmarkLayer {
       const close = distance < this.quality.fineLandmarks
       if (near) near.visible = close
       if (signs) signs.visible = close
+      if (distance < this.quality.fineLandmarks * LANDMARKS.prepare && data.murals.length > 0)
+        place.murals ??= new MuralWalls(this.parent, data, this.onChange)
       if (!far) continue
       // Next to the fine version, the simple one only throws the shadow far away.
       if (close && fine) onLayers(far, LAYER.wideShadow)
@@ -156,7 +160,7 @@ export class LandmarkLayer {
     if (this.loaded.has(id)) return
     const main = this.add(data, data.main, LAYER.allShadows)
     this.loaded.set(id, {
-      ...{ data, main, fine: false },
+      ...{ data, main, murals: null, fine: false },
       near: data.near && this.add(data, data.near, LAYER.nearShadow),
       far: data.far && this.add(data, data.far, LAYER.nearShadow),
       signs: data.signs.length > 0 ? this.addSigns(data) : null,
@@ -209,7 +213,8 @@ export class LandmarkLayer {
     return object
   }
 
-  private hide(id: string, { main, near, far, signs, lattice }: LoadedLandmark): void {
+  private hide(id: string, { main, near, far, signs, lattice, murals }: LoadedLandmark): void {
+    murals?.dispose()
     for (const mesh of [main, near, far, signs, lattice]) if (mesh) freeMesh(mesh)
     this.loaded.delete(id)
     this.onChange()

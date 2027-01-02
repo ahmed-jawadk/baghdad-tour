@@ -3,8 +3,7 @@ import { Facade, facadesOf } from '../kit/facade.ts'
 import { arch, rectangle } from '../kit/outlines.ts'
 import type { Local, Shaper } from '../kit/shaper.ts'
 import { brick, smooth } from '../kit/stuff.ts'
-import { blockOf, outlineOf, standOn, type ModelBuilder, type Solid } from '../model.ts'
-import { addPicture, PICTURES } from './zawraa-gate/picture.ts'
+import { blockOf, outlineOf, standOn, type ModelBuilder, type Mural, type Solid } from '../model.ts'
 import {
   ARCH,
   BEAM,
@@ -23,13 +22,15 @@ import { addCornice, addTower } from './zawraa-gate/tower.ts'
 const STREET = [-0.477, 0.879] as const
 const ROSE = brick('#c08a72', 0.5)
 const PAVING = smooth('#b3a892')
+/** Behind the murals, and all that you see of them from far away. */
+const GROUND = smooth('#7d5a3f')
 const IRON = smooth('#1f5a43')
 
 /** The main gate of متنزه الزوراء: two brick towers with a beam of stone, an arch that stands alone, and two pictures. */
-export const buildZawraaGate: ModelBuilder = (site, { main, near, lattice, signs }) => {
+export const buildZawraaGate: ModelBuilder = (site, { main, near, lattice, murals }) => {
   const model = standOn(outlineOf(site), STREET, main)
   const fine = model.into(near)
-  for (const side of [-1, 1] as const) addTower(model, fine, signs, side)
+  for (const side of [-1, 1] as const) addTower(model, fine, side)
   addBeam(model)
   addArch(model)
   for (const side of [-1, 1] as const) addLeaf(model.into(lattice), side)
@@ -51,7 +52,8 @@ export const buildZawraaGate: ModelBuilder = (site, { main, near, lattice, signs
         ARCH.outerTop,
       )
     }),
-    ...WALLS.map((_, i) => addWall(model, fine, i)),
+    addWall(model, murals, WALLS[0], 'zawraa-left'),
+    addWall(model, murals, WALLS[1], 'zawraa-right'),
   ]
 }
 
@@ -145,9 +147,13 @@ function addLeaf(lattice: Shaper, side: 1 | -1): void {
   lattice.triangle(a, c, d)
 }
 
-/** A wall of brick with a picture of tiles. */
-function addWall(model: Shaper, fine: Shaper, index: number): Solid {
-  const wall = WALLS[index] ?? WALLS[0]
+/** A wall of brick with one of the two murals by غازي السعودي in a recess. */
+function addWall(
+  model: Shaper,
+  murals: Mural[],
+  wall: (typeof WALLS)[number],
+  name: Mural['name'],
+): Solid {
   const { high, cornice, thick } = WALL
   const front = new Facade(model, wall.from, wall.to)
   const ends = [front.place(0, 0, 0), front.place(front.length, 0, 0)]
@@ -158,12 +164,22 @@ function addWall(model: Shaper, fine: Shaper, index: number): Solid {
     const whole = rectangle(0, -0.4, face.length, high)
     const hole = { shape: rectangle(...frame), deep: 0.25, side: EDGE, back: null }
     face.wall(whole, i === 0 ? [hole] : [], BRICK)
-    const picture = PICTURES[index]
-    if (i === 0 && picture) addPicture(face, face.on(fine), picture, frame, -0.25)
+    if (i === 0) face.sheet([rectangle(...frame)], GROUND, -0.25)
+  })
+  const [left, foot, end, top] = frame
+  const corners = [
+    [left, foot],
+    [end, foot],
+    [end, top],
+    [left, top],
+  ] as const
+  murals.push({
+    name,
+    corners: corners.map(([along, up]) => model.world(front.place(along, up, -0.22))),
   })
   const [right, forward] = front.place(front.length / 2, 0, -thick / 2)
   const turn = Math.atan2(wall.from[1] - wall.to[1], wall.to[0] - wall.from[0])
-  const top = model.at(right, forward, turn)
-  addCornice(top, [0, 0, high], [front.length, thick, cornice], 0.35, SMOOTH)
+  const crown = model.at(right, forward, turn)
+  addCornice(crown, [0, 0, high], [front.length, thick, cornice], 0.35, SMOOTH)
   return { ring: model.worldRing(outline), foot: -0.5, top: high + cornice }
 }
