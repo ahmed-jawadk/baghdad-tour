@@ -53,6 +53,11 @@ Accessed 2026-12-27, the arch of جسر الجمهورية, القصر العب�
 | فندق عشتار | [from the square](https://commons.wikimedia.org/wiki/File:Palestine_Meridian_hotel_and_Ishtar_Sheraton_hotel.jpg) (Marduksumer, CC BY-SA 3.0, 2013), [river side](https://commons.wikimedia.org/wiki/File:The_Sheraton_Ishtar_Hotel_-_Flickr_-_Al_Jazeera_English.jpg) (Omar Chatriwala, CC BY-SA 2.0, 2010) | 99 m in two sources, and the outline with the round column, the cut corner and the slab | All other heights. Where exactly the half round room sits |
 | فندق فلسطين | [2010](https://commons.wikimedia.org/wiki/File:The_Baghdad_Meridien_Hotel_-_Flickr_-_Al_Jazeera_English.jpg) (Omar Chatriwala, CC BY-SA 2.0), and the first photo of فندق عشتار | Outline from the map | 57 m, and 65 m for the tower with the name. The ground floor. The name itself is missing |
 | المسرح الوطني | [street](https://commons.wikimedia.org/wiki/File:Baghdad_national_Theatre_2010_-_panoramio.jpg) and [close](https://commons.wikimedia.org/wiki/File:Baghdad_national_Theatre_2010_-_panoramio_%281%29.jpg) (zin_live, CC BY 3.0, 2010) | Outline from the map. Arches of 11.3 m in one source | Height of the tent and of the box behind it. The back |
+| جامع ومرقد الخلاني | [yard side, 2012](https://commons.wikimedia.org/wiki/File:%D8%AC%D8%A7%D9%85%D8%B9_%D8%A7%D9%84%D8%AE%D9%84%D8%A7%D9%86%D9%8A.jpg) (Zaid isam, CC BY-SA 4.0) | Outline and dome from the map | Place of the minaret, right to about 2 m. The three other sides look like the one in the photo |
+| الحضرة القادرية | [courtyard, 2016](https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%AD%D8%B6%D8%B1%D8%A9_%D8%A7%D9%84%D9%82%D8%A7%D8%AF%D8%B1%D9%8A%D8%A9_%D9%85%D9%86%D8%B8%D8%B1_%D8%B9%D8%A7%D9%85.jpg) (Mustafa Waad Saeed, CC BY-SA 4.0), [2018](https://commons.wikimedia.org/wiki/File:IMG20180919_153958_267_ham.jpg) (Ahmad M. Rasheed, CC BY-SA 4.0), [domes and fence](https://commons.wikimedia.org/wiki/File:Domes_of_the_Qadiriyya2.jpg), [street](https://commons.wikimedia.org/wiki/File:Hadhrat_al-Qadiriyya_entrance.jpg), [gate](https://commons.wikimedia.org/wiki/File:Qadiriyya_gate.jpg), [clock tower](https://commons.wikimedia.org/wiki/File:Qadiriyya_clock_tower.jpg), minarets [1](https://commons.wikimedia.org/wiki/File:Minarets_of_Hadhrat_al-Qadiriyya1.jpg), [2](https://commons.wikimedia.org/wiki/File:Minarets_of_Hadhrat_al-Qadiriyya2.jpg), [3](https://commons.wikimedia.org/wiki/File:Minarets_of_Hadhrat_al-Qadiriyya3.jpg) and [5](https://commons.wikimedia.org/wiki/File:Minarets_of_Hadhrat_al-Qadiriyya5.jpg) (Ayham4002, CC0, 2026), [1960s](https://commons.wikimedia.org/wiki/File:Mausoleum_of_Abdul-Qadir_Gilani%2C_Baghdad%2C_1960s.jpg) (public domain), [from the air, 1924](https://commons.wikimedia.org/wiki/File:ETH-BIB-Bagdad_-_grosse_Moschee_aus_200_m_H%C3%B6he-Persienflug_1924-1925-LBS_MH02-02-0036-AL-FL.tif) (ETH-Bibliothek) | Outlines, all domes, three of the four towers, the umbrellas and the fence from the map | Place of the striped minaret, right to about 4 m. The wide foot of the stone one. The buildings on the north and east side |
+| مقهى الزهاوي | [2025](https://commons.wikimedia.org/wiki/File:Al-Zahawi_Coffeehouse_in_2025.jpg) (Ayham4002, CC0), [2023](https://commons.wikimedia.org/wiki/File:Al-Zahawi_Cafe2023.jpg) (Ayham4002, CC BY-SA 4.0) | Number of arches, sign, lamps, tables | The back |
+| عمارة عبود | [1](https://commons.wikimedia.org/wiki/File:%D8%B9%D9%85%D8%A7%D8%B1%D8%A9_%D8%A7%D9%84%D8%B0%D9%83%D9%8A%D8%B1_01.jpg), [2](https://commons.wikimedia.org/wiki/File:%D8%B9%D9%85%D8%A7%D8%B1%D8%A9_%D8%A7%D9%84%D8%B0%D9%83%D9%8A%D8%B1_02.jpg) and [4](https://commons.wikimedia.org/wiki/File:%D8%B9%D9%85%D8%A7%D8%B1%D8%A9_%D8%A7%D9%84%D8%B0%D9%83%D9%8A%D8%B1_04.jpg) (Ahmadf.alabbasi, CC BY-SA 4.0, 2021) | Every column and all heights from the map: 5, 13, 16 and 29 m | The shops, and the two sides that no photo shows |
+| عمارة مرجان | Five small pictures of the [Arab Center for Architecture](https://arab-architecture.org/db/building/mirjan-building), two of them recent. Only looked at | Outline from the map, four floors above the shops | All heights, the sides on the small streets, and the top floor today. Advertising on the roof is left out |
 
 خان مرجان، برج بغداد، القشلة and its clock, and المدرسة المستنصرية were compared with more photos on 2026-12-31 and needed no change. We found no photos of مقهى الشابندر. الرصافي was corrected on 2027-01-01, المتنبي and كهرمانة on 2027-01-02.
 
@@ -115,6 +120,19 @@ Scale is always something whose size the map knows. Heights are estimates, right
 - Three things in the press photo of 2022 are on the map: the dome of جامع الخلاني, the monument and the round house at the corner of شارع المعتصم. They give the place and direction of the camera. The building at the right edge of that photo then stands at way 929937593.
 - The photo of the front shows a street on the left, a higher block behind and a free wall on the right. That fits these two outlines, and not the other one, which has houses on its left.
 - No page that we could open names its place. **The owner has to confirm it.**
+
+### How الحضرة القادرية, الخلاني and three buildings of the centre were measured
+
+| Place | Scale | Result |
+| --- | --- | --- |
+| الحضرة القادرية | Two domes and two towers, whose places the map knows, give the place of the camera in photos of about 1920, the 1960s and 2016 | Wide dome 19.9 m, blue dome 17.7 m, clock tower 26.4 m, brick minaret 22.5 m. The three photos agree to about 1 m |
+| The stone minaret at شارع الكفاح | Way 1093778770 on the map, and two photos that were fitted together | 45.4 m, shaft 5.7 m wide, gallery 7.6 m. First guessed on a roof and 30 m high: the lines of sight of both photos pass within 3 m of the one on the map, and the fence goes around it |
+| The striped minaret, which is not on the map | Seen from two places | Beside the gate, 24.3 m |
+| جامع الخلاني | Dome 10.1 m wide | 20.6 m. Arabic Wikipedia says 20 m |
+| مقهى الزهاوي | Door of 2.4 m | 10 m |
+| عمارة مرجان | Floors of 3.4 m | 20.4 m to the roof, 23.3 m with the frame of the garden |
+
+**Which corner is مقهى الزهاوي?** The owner said on 2027-01-02: the corner across شارع البولويخية, not the one that we had built on first (way 1196018023). It is way 1196012672, and the photos agree. The cut corner is 5.9 m wide and has four arches, the front on the right 9.1 m with seven arches and a door. The house on its right has no columns, as all houses on the restored شارع الرشيد do, so that side is شارع البولويخية. In the photo of 2023, a brick house stands close on the left. The café's point on OpenStreetMap is 4 m away, in that house.
 
 ## How the statues are made
 
@@ -182,6 +200,11 @@ A card only says what at least two sources say. Where they disagree, it leaves t
 | فندق عشتار | 99 m, opened in 1982 | [Skyscraper Center](https://www.skyscrapercenter.com/building/sheraton-ishtar-hotel/9646), [Wikipedia](https://en.wikipedia.org/wiki/Ishtar_Hotel) | Closed for a renewal since 2023, one source. Not on the card |
 | فندق فلسطين | Opened in 1982 | [Wikipedia](https://en.wikipedia.org/wiki/Palestine_Hotel), [OpenStreetMap](https://www.openstreetmap.org/way/919686821) | Floors left out: 16, 18 and 20 are all named |
 | المسرح الوطني | By Rasim Omar Ahmed. Roof like a tent, four arches | [Designed in Iraq](https://designediniraq.org/entry/the-national-theatre/), OpenSooq guide and London Review of Books (links in places/modern-baghdad.md) | Year left out: 1975, 1979 and 1981 are all named |
+| جامع ومرقد الخلاني | An old mosque with a shrine, and the square has its name | Wikipedia: [the mosque](https://en.wikipedia.org/wiki/Al-Khilani_Mosque), [the square](https://en.wikipedia.org/wiki/Al-Khilani_Square) | Who lies there is disputed: محمد بن عثمان العمري or غلام الخلال. The card names neither. First mentioned in 1726, one source |
+| الحضرة القادرية | Shrine, mosque and library of الشيخ عبد القادر الكيلاني, who died in 1166 | [holy-places.md](places/holy-places.md), place 3 | Year of the clock left out: 1898 and 1899 are both named |
+| مقهى الزهاوي | 1917, named after the poet | [old-baghdad.md](places/old-baghdad.md), place 20 | |
+| عمارة عبود | By عبد الله إحسان كامل and رفعة الجادرجي, 1950s | [old-baghdad.md](places/old-baghdad.md), place 23 | Year left out: 1955 and 1959 are both named |
+| عمارة مرجان | By جعفر علاوي, 1950s | [Arab Center for Architecture](https://arab-architecture.org/db/building/mirjan-building), which names a study by خالد السلطاني, and an article with the year 1953 that was only seen in search results | The second source may rest on the same study |
 
 ## Left out
 
