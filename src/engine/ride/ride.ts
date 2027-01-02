@@ -1,5 +1,6 @@
 import type { Object3D, PerspectiveCamera, Vector3 } from 'three/webgpu'
 import { LOAD_AHEAD, STEP } from '@/config/ride.ts'
+import type { RadioAction } from '@/engine/radio/radio.ts'
 import { ChaseCamera } from './chase-camera.ts'
 import { EngineSound, type SoundOutlet } from './engine-sound.ts'
 import { BikeModel } from './model/bike-model.ts'
@@ -36,11 +37,18 @@ export class Ride {
     /** Who drives where the bike wants to be. */
     meet: (x: number, y: number, radius: number, low: number, high: number) => Touch | null
     onLeave: () => void
+    onRadio: (action: RadioAction) => void
+    onMute: () => void
   }) {
     this.terrain = options.terrain
     this.busy = new BusyTerrain(options.terrain, options.meet)
     this.model.addTo(options.parent)
-    this.input = new RiderInput({ rescue: () => this.rescue(), leave: options.onLeave })
+    this.input = new RiderInput({
+      rescue: () => this.rescue(),
+      leave: options.onLeave,
+      radio: options.onRadio,
+      mute: options.onMute,
+    })
   }
 
   /** True from the moment the camera begins to come down. */
@@ -81,6 +89,16 @@ export class Ride {
 
   set mute(on: boolean) {
     this.sound.mute = on
+  }
+
+  /** Of the motorcycle and everybody around it, from 0 to 1. */
+  set volume(share: number) {
+    this.sound.volume = share
+  }
+
+  /** Makes the whole street quieter. */
+  set hush(on: boolean) {
+    this.sound.hush = on
   }
 
   /** From the touch buttons. */

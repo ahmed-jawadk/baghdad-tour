@@ -1,11 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { Stage } from '../../src/engine/city/stage.ts'
+import type { Ride } from '../../src/engine/ride/ride.ts'
 import type { CityTerrain } from '../../src/engine/ride/terrain.ts'
 
 /** Parts of the engine that only tests look into. */
 interface Inside {
   readonly stage: Stage
   readonly terrain: CityTerrain
+  readonly ride: Ride
 }
 
 const speedOf = async (page: Page): Promise<number> =>
@@ -141,11 +143,59 @@ test.describe('the motorcycle', () => {
   test('remembers that the sound is off', async ({ page }) => {
     await page.goto('/')
     await getOn(page)
-    const sound = page.getByRole('button', { name: 'الصوت' })
-    await expect(sound).toHaveAttribute('aria-pressed', 'true')
+    const button = page.getByRole('button', { name: 'الصوت' })
+    const sound = page.getByRole('switch', { name: 'كل الأصوات' })
+    await button.click()
+    await expect(sound).toBeChecked()
     await sound.click()
     await page.reload()
     await getOn(page)
-    await expect(sound).toHaveAttribute('aria-pressed', 'false')
+    await button.click()
+    await expect(sound).not.toBeChecked()
+  })
+
+  test('changes how loud the street is, and remembers it', async ({ page }) => {
+    /** What the loudspeaker of engine, wind and horns is set to. */
+    const loud = (): Promise<number> =>
+      page.evaluate(() => {
+        const { ride } = (window.city as unknown as { parts: Inside }).parts
+        return (ride.outlet.input as GainNode).gain.value
+      })
+    await page.goto('/?measure')
+    await getOn(page)
+    await expect.poll(loud).toBeCloseTo(0.42, 2)
+    const button = page.getByRole('button', { name: 'الصوت' })
+    const volume = page.getByRole('slider', { name: 'الدراجة والشارع' })
+    await button.click()
+    const box = await volume.boundingBox()
+    if (!box) throw new Error('No slider here')
+    await volume.click({ position: { x: box.width / 2, y: box.height / 2 } })
+    await expect(volume).toHaveValue('0.5')
+    await expect.poll(loud).toBeCloseTo(0.42 / 4, 2)
+    await volume.click({ position: { x: 1, y: box.height / 2 } })
+    await expect(volume).toHaveValue('0')
+    await expect.poll(loud).toBeCloseTo(0, 2)
+    await volume.click({ position: { x: box.width / 2, y: box.height / 2 } })
+
+    await page.reload()
+    await getOn(page)
+    await expect.poll(loud).toBeCloseTo(0.42 / 4, 2)
+  })
+
+  test('closes the sound menu before Escape leaves the motorcycle', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a phone has no keyboard')
+    await page.goto('/')
+    await getOn(page)
+    await page.getByRole('button', { name: 'الصوت' }).click()
+    const sound = page.getByRole('switch', { name: 'كل الأصوات' })
+    await page.keyboard.press('KeyM')
+    await expect(sound).not.toBeChecked()
+    await page.keyboard.press('KeyM')
+    await expect(sound).toBeChecked()
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('sound-menu')).toHaveCount(0)
+    await expect(page.locator('main')).toHaveAttribute('data-mode', 'ride')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('main')).toHaveAttribute('data-mode', 'fly')
   })
 })

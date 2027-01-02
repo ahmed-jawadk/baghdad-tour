@@ -3,7 +3,11 @@ import { CAMERA, HUD_MS, QUALITY, STREET_NAME_BELOW, VIEW, type Quality } from '
 import { LANDMARKS } from '@/config/landmarks.ts'
 import { CLICK, READY_AROUND } from '@/config/ride.ts'
 import { TRAFFIC } from '@/config/traffic.ts'
+import { RADIO_STATIONS } from '@/content/radio-stations.ts'
 import { EventBus } from '@/engine/core/events.ts'
+import { RadioBrowser } from '@/engine/radio/radio-browser.ts'
+import { Radio, type RadioAction, type RadioNow } from '@/engine/radio/radio.ts'
+import { StreamSpeaker } from '@/engine/radio/speaker.ts'
 import { openCity, type CityFiles, type CityIndex } from '@/engine/world/city-index.ts'
 import { locate, type Location } from '@/engine/world/locate.ts'
 import type { PlaceName } from '@/shared/tile.ts'
@@ -62,6 +66,9 @@ export interface CityEvents {
   /** Somebody moved the camera by hand. */
   touched: true
   mode: CityMode
+  radio: RadioNow
+  /** Somebody wants to hear something, or nothing any more. */
+  sound: boolean
   /** Only when asked for with `measure`. */
   numbers: CityNumbers
   error: string
@@ -76,6 +83,10 @@ export interface CityOptions {
   readonly from: { readonly x: number; readonly y: number } | null
   /** People who asked their device for less movement get no flights. */
   readonly calm: boolean
+  /** The radio station of the last visit. */
+  readonly station: string | null
+  /** From 0 to 1, or null for somebody who never changed it. */
+  readonly radioVolume: number | null
 }
 
 interface Parts {
@@ -91,6 +102,7 @@ interface Parts {
   readonly traffic: Traffic
   readonly fleet: Fleet
   readonly others: TrafficSound
+  readonly radio: Radio
 }
 
 /** Metres around a place that are loaded before the first flight ends. */
@@ -124,7 +136,9 @@ export class CityView {
   private frames: number[] = []
   private mode: CityMode = 'fly'
   private muted = false
+  private loud = 1
   private farStreets: SegmentGrid | null = null
+  private readonly stop = new AbortController()
   /** The street that somebody clicked on, until the ride begins there. */
   private chosen: Pick | null = null
 
@@ -158,6 +172,10 @@ export class CityView {
       },
     })
     this.resizer = new ResizeObserver(() => this.resize())
+    // A live stream would go on downloading in a hidden tab.
+    document.addEventListener('visibilitychange', () => this.allowRadio(), {
+      signal: this.stop.signal,
+    })
     this.open().catch((error: unknown) =>
       this.events.emit('error', error instanceof Error ? error.message : String(error)),
     )
@@ -221,6 +239,25 @@ export class CityView {
   set mute(on: boolean) {
     this.muted = on
     if (this.parts) this.parts.ride.mute = on
+    this.allowRadio()
+  }
+
+  /** Of the motorcycle and the street, from 0 to 1. The radio has its own. */
+  set volume(share: number) {
+    this.loud = share
+    if (this.parts) this.parts.ride.volume = share
+  }
+
+  /** Every button of the radio. Call it from a click, otherwise there is no sound. */
+  useRadio(action: RadioAction): void {
+    this.parts?.radio.use(action)
+    const volume = action === 'quieter' || action === 'louder'
+    if (this.muted && !volume) this.events.emit('sound', true)
+  }
+
+  /** From 0 to 1. */
+  set radioVolume(share: number) {
+    if (this.parts) this.parts.radio.volume = share
   }
 
   zoomBy(steps: number): void {
@@ -238,12 +275,14 @@ export class CityView {
 
   dispose(): void {
     this.disposed = true
+    this.stop.abort()
     this.input.dispose()
     this.resizer.disconnect()
     this.events.clear()
     if (!this.parts) return
-    const { stage, loader, near, far, landmarks, ride, fleet } = this.parts
+    const { stage, loader, near, far, landmarks, ride, fleet, radio } = this.parts
     void stage.renderer.setAnimationLoop(null)
+    radio.dispose()
     ride.dispose()
     loader.dispose()
     near.dispose()
@@ -308,8 +347,23 @@ export class CityView {
       terrain,
       meet: (...place) => traffic.touch(...place),
       onLeave: () => this.leave(),
+      onRadio: (action) => this.useRadio(action),
+      onMute: () => this.events.emit('sound', this.muted),
     })
     ride.mute = this.muted
+    ride.volume = this.loud
+    const radio = new Radio({
+      stations: RADIO_STATIONS,
+      directory: new RadioBrowser(),
+      speaker: new StreamSpeaker(ride.outlet.context),
+      first: this.options.station,
+      volume: this.options.radioVolume,
+      onChange: (now) => {
+        const heard = now.state === 'playing' || now.state === 'tuning'
+        ride.hush = heard && now.station.quran === true
+        this.events.emit('radio', now)
+      },
+    })
     const picker = new StreetPicker({
       terrain,
       farStreets: () => this.farStreets,
@@ -318,7 +372,7 @@ export class CityView {
     })
     this.parts = {
       ...{ files, stage, loader, near, far, landmarks, terrain, picker, ride },
-      ...{ traffic, fleet, others: new TrafficSound(ride.outlet) },
+      ...{ traffic, fleet, others: new TrafficSound(ride.outlet), radio },
     }
     const [names] = await Promise.all([files.names(), stage.renderer.init()])
     if (this.disposed) return
@@ -437,7 +491,14 @@ export class CityView {
 
   private setMode(mode: CityMode): void {
     this.mode = mode
+    this.allowRadio()
     this.events.emit('mode', mode)
+  }
+
+  /** The radio belongs to the motorcycle: it pauses above the city and goes on with the next ride. */
+  private allowRadio(): void {
+    if (this.parts)
+      this.parts.radio.mayPlay = this.mode === 'ride' && !this.muted && !document.hidden
   }
 
   /** Begins a ride on the chosen street, or without one on the street that is nearest to the middle of the screen. */

@@ -1,5 +1,8 @@
 const degrees = (value: number): number => (value * Math.PI) / 180
 
+/** How much of the street is left while the radio plays the Quran: engine, wind and horns. */
+export const HUSH = 0.3
+
 /** How the motorcycle moves. Metres, seconds and radians. */
 export const BIKE = {
   /** Between the points where the two wheels touch the ground. */

@@ -7,6 +7,7 @@ import {
   type CityMode,
   type CityNumbers,
 } from '@/engine/city/city-view.ts'
+import type { RadioNow } from '@/engine/radio/radio.ts'
 import type { CityIndex } from '@/engine/world/city-index.ts'
 import { formatName } from '@/shared/streets.ts'
 import type { StartingPlace } from '@/shared/world.ts'
@@ -19,7 +20,9 @@ import type { Spot } from '@/ui/shared/spot.ts'
 import CompassButton from './CompassButton.vue'
 import LandmarkCard from './LandmarkCard.vue'
 import NumbersPanel from './NumbersPanel.vue'
+import RadioPanel from './RadioPanel.vue'
 import RoundButton from './RoundButton.vue'
+import SoundMenu from './SoundMenu.vue'
 import SpeedDisplay from './SpeedDisplay.vue'
 import TouchControls from './TouchControls.vue'
 
@@ -39,6 +42,7 @@ const besideMenu = computed(() => ({ 'max-md:hidden': menuOpen.value }))
 const touched = ref(false)
 const arrived = ref(false)
 const mode = ref<CityMode>('fly')
+const radio = shallowRef<RadioNow | null>(null)
 /** The hint for riding goes away with the first real speed. */
 const rode = ref(false)
 const fingers = matchMedia('(pointer: coarse)').matches
@@ -56,6 +60,8 @@ onMounted(() => {
     measure: query.has('measure'),
     from: props.from,
     calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    station: settings.station,
+    radioVolume: settings.radioVolume,
   })
   city.events.on('ready', (value) => (index.value = value))
   city.events.on('here', (value) => {
@@ -63,11 +69,19 @@ onMounted(() => {
     if ((value.speed ?? 0) > 25) rode.value = true
   })
   city.events.on('mode', (value) => (mode.value = value))
+  city.events.on('radio', (value) => {
+    // Before anybody touches the volume there is nothing to remember.
+    if (radio.value && radio.value.volume !== value.volume) settings.radioVolume = value.volume
+    radio.value = value
+    if (value.state === 'playing') settings.station = value.station.id
+  })
+  city.events.on('sound', (on) => (settings.sound = on))
   city.events.on('arrived', () => (arrived.value = true))
   city.events.on('touched', () => (touched.value = true))
   city.events.on('numbers', (value) => (numbers.value = value))
   city.events.on('error', (value) => (error.value = value))
   city.mute = !settings.sound
+  city.volume = settings.volume
   if (query.has('measure')) Object.assign(window, { city })
 })
 onBeforeUnmount(() => city?.dispose())
@@ -77,11 +91,20 @@ watch(
     if (city) city.mute = !on
   },
 )
+watch(
+  () => settings.volume,
+  (share) => {
+    if (city) city.volume = share
+  },
+)
 
 function ride(): void {
   city?.ride()
   // Keys must reach the motorcycle and not the button that was just clicked.
   canvas.value?.focus()
+}
+function setRadioVolume(share: number): void {
+  if (city) city.radioVolume = share
 }
 function fly(): void {
   city?.leave()
@@ -133,15 +156,7 @@ function goTo(place: StartingPlace): void {
         <RoundButton :label="t('backToStreet')" @click="city?.rescue()">
           <path d="M5 12a7 7 0 1 0 2.2-5.1M4.5 4v4h4" />
         </RoundButton>
-        <RoundButton
-          :label="t('sound')"
-          :pressed="settings.sound"
-          @click="settings.sound = !settings.sound"
-        >
-          <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" />
-          <path v-if="settings.sound" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
-          <path v-else d="m16 9.5 5 5m0-5-5 5" />
-        </RoundButton>
+        <SoundMenu />
       </template>
     </div>
 
@@ -179,7 +194,7 @@ function goTo(place: StartingPlace): void {
     <Transition leave-active-class="transition-opacity duration-700" leave-to-class="opacity-0">
       <p
         v-if="mode === 'ride' && !rode"
-        class="pointer-events-none absolute inset-x-0 top-24 mx-auto w-fit max-w-[90vw] rounded-xl bg-ink/75 px-4 py-2 text-center text-sm text-paper"
+        class="pointer-events-none absolute inset-x-0 top-24 mx-auto short:top-32 w-fit max-w-[90vw] rounded-xl bg-ink/75 px-4 py-2 text-center text-sm text-paper"
       >
         {{ t(fingers ? 'hintRideTouch' : 'hintRide') }}
       </p>
@@ -189,7 +204,13 @@ function goTo(place: StartingPlace): void {
       v-if="mode === 'ride'"
       class="pointer-events-none absolute inset-x-3 bottom-16 flex flex-col gap-3 sm:inset-x-5"
     >
-      <SpeedDisplay :speed="here?.speed ?? 0" class="self-end" />
+      <!-- On a phone held sideways, the free place is in the sky and not in front of the rider. -->
+      <div
+        class="flex items-end justify-end gap-3 short:fixed short:end-18 short:items-start short:top-4 short:w-[calc(100vw-25rem)]"
+      >
+        <RadioPanel :now="radio" @use="city?.useRadio($event)" @volume="setRadioVolume" />
+        <SpeedDisplay :speed="here?.speed ?? 0" class="shrink-0" />
+      </div>
       <TouchControls v-if="fingers" @hands="city?.steer($event)" />
     </div>
 

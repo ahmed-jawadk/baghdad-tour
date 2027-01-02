@@ -25,6 +25,9 @@ body {
   font-family: var(--font-sans);
 }
 
+/* A phone held sideways. */
+@custom-variant short (@media (max-height: 30rem));
+
 :focus-visible {
   outline: 2px solid var(--color-tile);
   outline-offset: 2px;

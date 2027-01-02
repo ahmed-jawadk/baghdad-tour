@@ -1,3 +1,4 @@
+import { HUSH } from '@/config/ride.ts'
 import { seededRandom } from '@/shared/random.ts'
 import type { BikeState } from './motorcycle.ts'
 
@@ -89,6 +90,8 @@ export class EngineSound {
   private readonly wind = this.context.createGain()
   private readonly stop = new AbortController()
   private muted = false
+  private hushed = false
+  private share = 1
   private playing = false
   private woken = false
 
@@ -140,6 +143,19 @@ export class EngineSound {
   set mute(on: boolean) {
     this.muted = on
     this.fade()
+  }
+
+  /** From 0 to 1. Ears hear the lower half of an even scale as almost the same, so it is squared. */
+  set volume(share: number) {
+    this.share = share ** 2
+    this.fade(0.03)
+  }
+
+  /** Steps back behind something that deserves quiet. */
+  set hush(on: boolean) {
+    if (on === this.hushed) return
+    this.hushed = on
+    this.fade(0.5)
   }
 
   update({ revs, load, speed }: BikeState): void {
@@ -194,8 +210,9 @@ export class EngineSound {
     else void this.context.resume()
   }
 
-  private fade(): void {
-    const loud = this.playing && !this.muted ? LOUDNESS : 0
-    this.master.gain.setTargetAtTime(loud, this.context.currentTime, 0.12)
+  private fade(seconds = 0.12): void {
+    const heard = this.playing && !this.muted
+    const loud = heard ? LOUDNESS * this.share * (this.hushed ? HUSH : 1) : 0
+    this.master.gain.setTargetAtTime(loud, this.context.currentTime, seconds)
   }
 }
