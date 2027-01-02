@@ -194,7 +194,7 @@ function goTo(place: StartingPlace): void {
     <Transition leave-active-class="transition-opacity duration-700" leave-to-class="opacity-0">
       <p
         v-if="mode === 'ride' && !rode"
-        class="pointer-events-none absolute inset-x-0 top-24 mx-auto short:top-32 w-fit max-w-[90vw] rounded-xl bg-ink/75 px-4 py-2 text-center text-sm text-paper"
+        class="pointer-events-none absolute inset-x-0 top-24 mx-auto max-sm:top-auto max-sm:bottom-64 short:top-32 w-fit max-w-[90vw] rounded-xl bg-ink/75 px-4 py-2 text-center text-sm text-paper"
       >
         {{ t(fingers ? 'hintRideTouch' : 'hintRide') }}
       </p>
