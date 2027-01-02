@@ -1,6 +1,6 @@
 # Plan: more real places
 
-Written on 2027-01-01. **Each step needs its own "go" from the owner.** Steps 1 to 5b are finished: see the reports for [step 1](phases/places-1.md), [step 2](phases/places-2.md), [step 3](phases/places-3.md), [step 4](phases/places-4.md), [step 5a](phases/places-5a.md) and [step 5b](phases/places-5b.md).
+Written on 2027-01-01. **Each step needs its own "go" from the owner.** Steps 1 to 5b and step 6 are finished: see the reports for [step 1](phases/places-1.md), [step 2](phases/places-2.md), [step 3](phases/places-3.md), [step 4](phases/places-4.md), [step 5a](phases/places-5a.md), [step 5b](phases/places-5b.md) and [step 6](phases/places-6.md).
 
 It brings together five researches with about 200 entries (some places are in two of them): [old Baghdad and bridges](research/places/old-baghdad.md), [holy places](research/places/holy-places.md), [modern Baghdad](research/places/modern-baghdad.md), [monuments and street life](research/places/monuments-and-street-life.md), [universities](research/places/universities.md) (asked for later the same day). Also [المتحف العراقي](research/places/iraq-museum.md) and [what videos show](research/places/videos.md). Look, sizes, photos, sources and map ids of every place are there, not here.
 
@@ -27,9 +27,10 @@ Built once, in the step where they are first needed.
 | Old Baghdadi minaret. Built, in `landmarks/kit/minaret.ts`, with the brick halls in `hall.ts` and the colours in `old-brick.ts` | the six mosques of step 5b and السهروردي | الخلاني, الخفافين, العاقولي, and later the unnamed ones |
 | Boats, from بلم to ferry. Built, in `landmarks/kit/boat.ts` | مرسى المتنبي | أبو نواس, the other landings, boats that move |
 | Fence with brick posts and iron bars. Built, in `landmarks/kit/fence.ts` | جامع الأزبك | the rest of ساحة الميدان, other government buildings |
+| Flag of Iraq on a pole, low garden lamps, roofs with two slopes. Built, in `landmarks/kit/flag.ts`, `garden-lamp.ts` and `gable.ts` | step 6 | other squares, parks and churches |
 | Round tower, one outline turned around its middle | برج الزوراء | برج جزيرة بغداد |
-| Tower walls with balconies or sun blades | فندق فلسطين, فندق عشتار | شارع حيفا, مدينة الطب, برج جامعة بغداد |
-| Pool with fountain jets | ساحة الفردوس | قوس جامعة بغداد |
+| Walls with shutters, white floors or balconies. Built, inside `models/ishtar.ts` and `palestine.ts`. Move them to the kit when a third tower needs them | فندق فلسطين, فندق عشتار | شارع حيفا, مدينة الطب, برج جامعة بغداد |
+| Fountain jets with running water. Built, in `landmarks/kit/water-jets.ts` | ساحة الفردوس | قوس جامعة بغداد |
 | Round arch, one outline pulled along a line | قوس جامعة بغداد | gates of النهرين and التكنولوجية |
 | Blue glazed brick with square letters | بوابة المستنصرية | only there |
 
@@ -56,7 +57,7 @@ Alone, because it is large and the strongest ride of all: you drive inside the s
 
 **الشيخ معروف الكرخي**, added by the owner on 2027-01-01, because everybody knows it. It is in Karkh, in the cemetery where قبر الست زبيدة stands. Built first and alone, as step 5a, because it shares nothing with the old mosques. It is a modern building in the shape of an eye, with two wings of blue tiles, a blue dome, a pointed gable and a raised driveway with lanterns. The photos from the air show graves on all sides, so مقبرة الشيخ معروف got its graves in the same step, and with them قبر الست زبيدة. Look, place and sources: place 26 in [holy-places.md](research/places/holy-places.md). The six old mosques followed as step 5b on 2027-01-02. What is left is step 5c: مقهى الزهاوي, عمارة عبود, and عمارة مرجان after a photo.
 
-### 6. From الخلاني to الفردوس
+### 6. From الخلاني to الفردوس (finished on 2027-01-02)
 كنيسة كريكور المنور للأرمن, كنيسة اللاتين, اتحاد الصناعات, نصب الشناشيل, ساحة الفردوس with عشتار, فلسطين and جامع 17 رمضان, المسرح الوطني.
 
 ### 7. الحضرة القادرية
@@ -64,6 +65,8 @@ Alone. Large, very holy, and the owner should check it closely.
 
 ### 8. Karkh
 المحطة العالمية, المتحف العراقي with its gate, towers of شارع حيفا, برج الزوراء and the wheel, الجندي المجهول and سيوف القادسية. The last two have ready 3D parts in the map data.
+
+**ساحة النسور**, added by the owner on 2027-01-02. Planned only: building starts when the owner says so. نصب النسور, about 8 m high, on its lawn, made in the workshop for statues, with open ground around it. Then مجسر النسور and the portals of the tunnels like in photos. Roads, flyover and tunnels already exist in their plain form. برج بغداد, about 290 m behind the monument, is finished since Phase 5 but missing in the list of places. One new entry begins the ride here, so that monument, flyover and tower are in one picture. Place and look: M12 in [monuments-and-street-life.md](research/places/monuments-and-street-life.md).
 
 ### 9. Modern Baghdad
 First the entrance of جامعة بغداد as one piece: the arch that you ride through, its two pools, the palm avenue, the tower and مسجد المصطفى. The player rides only in a fixed area: through the arch, along the palm avenue and around the ring road شارع الحرم. Side roads out of it are closed in a way that looks natural, such as a gate or a hedge. Then the gate of جامعة النهرين at جسر الجادرية, about 900 m away, black and gold as in the photo and closed. Then برج البنك المركزي, بغداد مول with the Rotana tower, then بابلون, مول المنصور, تاون سنتر and شارع 14 رمضان, and كايرو مول near حي القاهرة.

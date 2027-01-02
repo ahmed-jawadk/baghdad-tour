@@ -226,6 +226,8 @@ Good already: فندق عشتار (99 m), برج البنك المركزي (170 
 
 ### 11. اتحاد الصناعات, by رفعة الجادرجي
 
+> Corrected on 2027-01-02: most likely ways 929937593 and 929937592, at the corner of شارع الخلاني. See [landmark-models.md](../landmark-models.md).
+
 - **Where:** on the edge of ساحة الخلاني, 620 m from the start. Most likely way 763390920 (52 x 70 m, x -260, y 447). **Please check.** The map writes اتحاد الصناعات on another building in الجادرية.
 - **Recognised:** everybody on شارع الجمهورية passes it, and it is the finest modern facade near the start. Few people know its name.
 - **Look [photo]:** about seven floors, floating over a dark, set-back ground floor. The front has **three layers**: a cream wall at the back, in front of it thin brown concrete plates, and in front of them a large sheet of yellow-brown brick with holes. Everywhere small concrete boxes stick out with **narrow round-topped windows, and the same arches upside down below**, like a modern shanasheel. The edges at the top are uneven. A higher, plainer block with a row of small pointed windows stands behind.

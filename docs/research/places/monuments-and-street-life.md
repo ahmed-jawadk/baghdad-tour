@@ -34,7 +34,7 @@ Work: small = under half a day, medium = about one to two days, large = more. "S
 | M9 | نصب الجرار | ساحة المتحف (-2273, -74) | 15 m | **A**, with المتحف العراقي | small | yes, 2018 | year differs: 1962 or 1969 |
 | M10 | The monument beside it, on the old base of نصب المسيرة | (-2289, -130) | شارع دمشق, 23 m | B | medium | yes, 2018 and 2025 | name and artist of today's reliefs unknown |
 | M11 | تمثال عنترة بن شداد | ساحة عنتر, الأعظمية (-3528, 4465) | 36 m | **A** for Phase 8a | medium | yes, 2020, from far | details of the rider |
-| M12 | نصب النسور | near ساحة النسور | unknown | B | medium | **no** | new place not known exactly |
+| M12 | نصب النسور | lawn south-east of مجسر النسور (-4877, -2891) | ميران السعدي | **A** | medium | **no** | found on 2027-01-02, two photos |
 | M13 | نصب الفانوس السحري | ساحة الفتح (2090, -2554) | 21 m | B, **A** with a photo | medium | **no** | no photo |
 | M14 | تمثال أبي نؤاس | (514, -1104) | 19 m | B | small | yes, 2005 or 2007 | covered in metal sheets since 2023? |
 | M15 | البساط السحري | (877, -1490) | 13 m | B | small | **no** | no photo |
@@ -270,9 +270,14 @@ They stand in front of المتحف العراقي, so build them together with 
 ## M12 نصب النسور
 
 - **What:** two masked faces that look in opposite directions, and a group of eagles on top. Bronze. By ميران السعدي, finished in 1969 (confirmed: [Arabica][miran], [Arabic Wikipedia][nusur]).
-- **Today:** taken to متنزه الزوراء in October 2023 because of the new tunnels ([شفق][shnusur]). Back since 2025, **at a new place on the road towards القادسية** ([Arabic Wikipedia][nusur], one source). The map does not have it, and I could not find the exact point.
+- **Today:** taken to متنزه الزوراء in October 2023 because of the new tunnels ([شفق][shnusur]), and back in 2025 beside the square, on the road towards القادسية ([Arabic Wikipedia][nusur]).
+- **Where:** 33.301468, 44.3564945, world -4877, -2891. The owner sent [the page with this point and two photos](https://traveltale.app/ar/iraq/baghdad/nisour-square-monument) on 2027-01-02 (page of August 2026, no open licence, only looked at). **It fits our map:** the point lies inside a park between شارع القادسية, شارع الجواهري and the flyover, about 40 m from it. In the game you see from there what the photo shows: lawn, مجسر النسور behind it, and برج بغداد behind the flyover, a little to the left.
+- **Look today:** a large ball of curved bronze plates with visible seams, split by a high ridge. One of the masked faces looks away from the tower, to the south-east, with two narrow eye slits between crossing bands. On top the eagles: folded wings as sharp plates, a round head, one wing stretched out. It stands on a low cone and a plain round concrete plinth, about 1.7 times as wide as the ball. Open lawn around it, no trees beside it.
+- **Size:** about 8 m from the lawn to the top, an estimate of the owner on 2027-01-02. The photo agrees: with 8 m, the eye of the photographer would be 1.6 m above the ground, level with the roofs of the cars behind. From that follow a plinth 1.6 m high and 5 m wide, and a ball about 2.9 m wide.
+- **Still unknown:** the back with the second face.
+- **Don't use from that page:** it says that the monument was inspired by نصب الشهيد, but that one is from 1983 and this one from 1969. Its first photo shows نصب الشهيد. It also says "original place", while Arabic Wikipedia says a new one.
 - **Care:** it remembers a pilot who fell there in 1963. Don't mention it. The square is also known for a shooting of civilians in 2007 (widely known, I did not look it up). Keep the card about the sculpture only.
-- **Priority B.** Needs the owner: where exactly does it stand now, and one photo.
+- **Priority A now,** because the place and a photo are known, and برج بغداد stands right behind it.
 
 ## M13 to M16: the tales of بغداد, by محمد غني حكمت
 
@@ -530,7 +535,7 @@ Each step is a few days or less and can be shown to the owner.
 # Not confirmed, and not found
 
 - Open photos for M12, M13, M15, M16, M18, M19, M22, M24 and M26 to M29. Articles have pictures, but they are not free and some sites blocked me.
-- The exact place of نصب النسور today.
+- A photo of the back of نصب النسور.
 - Whether تمثال أبي نؤاس is visible now.
 - How نصب الشناشيل looks since about 2022.
 - Artist, name and year of the reliefs in ساحة المتحف.
@@ -555,7 +560,7 @@ Each step is a few days or less and can be shown to the owner.
 7. **Generators and wires:** one tidy bundle and a low hum, or nothing at all? *I recommend the bundle.*
 8. **ستوتة:** add it to the allowed vehicles?
 9. **Call to prayer:** yes or no, and from which recording?
-10. **Photos we need most,** each from a normal street view: الفانوس السحري, البساط السحري, أشعار بغداد, الفارابي, شناشيل الخلاني today, النسور at its new place, a لبلبي cart, a street name sign, a police booth, a lamp post on السعدون.
+10. **Photos we need most,** each from a normal street view: الفانوس السحري, البساط السحري, أشعار بغداد, الفارابي, شناشيل الخلاني today, a لبلبي cart, a street name sign, a police booth, a lamp post on السعدون.
 11. Which of these are real and worth it: كلكامش in المنصور, مار كوركيس on شارع حيفا, هارون الواثق in ساحة الواثق, ابن الهيثم in الزوراء?
 
 # Pictures
