@@ -29,6 +29,7 @@
     { "id": "kahramana", "ar": "ساحة كهرمانة", "en": "Kahramana Square", "lat": 33.3114, "lon": 44.4241 },
     { "id": "national-theatre", "ar": "المسرح الوطني", "en": "National Theatre", "lat": 33.304222, "lon": 44.431389, "heading": 125 },
     { "id": "suspension-bridge", "ar": "الجسر المعلق", "en": "Suspension Bridge", "lat": 33.2932, "lon": 44.4003, "heading": 353 },
+    { "id": "central-bank", "ar": "برج البنك المركزي", "en": "Central Bank Tower", "lat": 33.285148, "lon": 44.385775, "heading": 341, "exact": true, "aside": true },
     { "id": "jadriya", "ar": "الجادرية", "en": "Al-Jadriya", "hood": "الجامعة" },
     { "id": "zafaraniya", "ar": "الزعفرانية", "en": "Al-Za'franiya", "hood": "حي الزعفرانية" },
     { "id": "iraq-museum", "ar": "المتحف العراقي", "en": "Iraq Museum", "lat": 33.3282, "lon": 44.385 },

@@ -23,7 +23,7 @@ Built once, in the step where they are first needed.
 | Cone of niches. Built, in `landmarks/kit/niche-cone.ts` | قبر الست زبيدة | السهروردي |
 | Old graves, small domed houses, low walls and walls with teeth. Built, in `landmarks/kit/graves.ts` and `rampart.ts` | the three places of step 4 | المقبرة الملكية, other cemeteries |
 | Graves for a whole cemetery. Built, in `city/build/graves.ts`, one line for each in `data/reference/cemeteries.json` | مقبرة الشيخ معروف | مقبرة الشيخ جنيد, الشيخ عمر and the other large ones |
-| Curved surfaces (shells). Built, in `landmarks/kit/shell.ts` | جامع الشيخ معروف | modern roofs, such as the arch of جامعة بغداد |
+| Curved surfaces (shells). Built, in `landmarks/kit/shell.ts` | جامع الشيخ معروف, the low house of برج البنك المركزي | modern roofs, such as the arch of جامعة بغداد |
 | Old Baghdadi minaret. Built, in `landmarks/kit/minaret.ts`, with the brick halls in `hall.ts` and the colours in `old-brick.ts` | the six mosques of step 5b, السهروردي, الخلاني and الحضرة القادرية | الخفافين, العاقولي, and later the unnamed ones |
 | Boats, from بلم to ferry. Built, in `landmarks/kit/boat.ts` | مرسى المتنبي | أبو نواس, the other landings, boats that move |
 | Fence with brick posts and iron bars. Built, in `landmarks/kit/fence.ts` | جامع الأزبك | the rest of ساحة الميدان, other government buildings |
@@ -78,7 +78,9 @@ Large, very holy, and the owner should check it closely. جامع ومرقد ا�
 **ساحة النسور**, added by the owner on 2027-01-02. Planned only: building starts when the owner says so. نصب النسور, about 8 m high, on its lawn, made in the workshop for statues, with open ground around it. Then مجسر النسور and the portals of the tunnels like in photos. Roads, flyover and tunnels already exist in their plain form. برج بغداد, about 290 m behind the monument, is finished since Phase 5 but missing in the list of places. One new entry begins the ride here, so that monument, flyover and tower are in one picture. Place and look: M12 in [monuments-and-street-life.md](research/places/monuments-and-street-life.md).
 
 ### 9. Modern Baghdad
-First the entrance of جامعة بغداد as one piece: the arch that you ride through, its two pools, the palm avenue, the tower and مسجد المصطفى. The player rides only in a fixed area: through the arch, along the palm avenue and around the ring road شارع الحرم. Side roads out of it are closed in a way that looks natural, such as a gate or a hedge. Then the gate of جامعة النهرين at جسر الجادرية, about 900 m away, black and gold as in the photo and closed. Then برج البنك المركزي, فندق بابل 600 m from it on the river, بغداد مول with the Rotana tower, then بابلون, مول المنصور, تاون سنتر and شارع 14 رمضان, and كايرو مول near حي القاهرة.
+First the entrance of جامعة بغداد as one piece: the arch that you ride through, its two pools, the palm avenue, the tower and مسجد المصطفى. The player rides only in a fixed area: through the arch, along the palm avenue and around the ring road شارع الحرم. Side roads out of it are closed in a way that looks natural, such as a gate or a hedge. Then the gate of جامعة النهرين at جسر الجادرية, about 900 m away, black and gold as in the photo and closed. برج البنك المركزي is built already, see below. Then فندق بابل, 600 m from it on the river, بغداد مول with the Rotana tower, then بابلون, مول المنصور, تاون سنتر and شارع 14 رمضان, and كايرو مول near حي القاهرة.
+
+**برج البنك المركزي** (finished on 2027-01-02), built alone and first, as the owner asked. Report: [places-bank.md](phases/places-bank.md).
 
 **فندق بابل** (Babylon Rotana) and **مول العراق** in الدورة, added by the owner on 2027-01-02. Planned only: building starts when the owner says so. مول العراق comes last in this step, because it is large and far from the centre. Both wait for photos: we could not open one of the hotel, and of the mall we only have a designer's picture. Places 19 and 39 in [modern-baghdad.md](research/places/modern-baghdad.md).
 
@@ -118,7 +120,6 @@ In `PROGRESS.md`, "New places, decided on 2027-01-01".
 ## Still open for the owner
 | Question | Recommended |
 |---|---|
-| برج البنك المركزي by زها حديد, asked about on 2027-01-02: build it alone and earlier, before the rest of step 9? | yes |
 | What do people call the bridge with one tower and cables near الأعظمية? | owner decides |
 | جسر الأئمة without cables? Built like this on 2027-01-01 | yes |
 | What colour is جسر الأئمة today? It is plain grey until somebody knows | owner decides |

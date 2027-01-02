@@ -14,6 +14,7 @@ import { buildAsifiya } from './models/asifiya.ts'
 import { buildAzbak } from './models/azbak.ts'
 import { buildBaghdadTower } from './models/baghdad-tower.ts'
 import { buildBabWastani } from './models/bab-wastani.ts'
+import { buildCentralBank } from './models/central-bank.ts'
 import { buildFreedom } from './models/freedom.ts'
 import { buildHaydarKhana } from './models/haydar-khana.ts'
 import { buildJumhuriyaArch } from './models/jumhuriya-arch.ts'
@@ -116,6 +117,7 @@ export const MODELS: Readonly<Record<string, ModelBuilder>> = {
   zahawi: buildZahawi,
   abboud: buildAbboud,
   'marjan-building': buildMarjanBuilding,
+  'central-bank': buildCentralBank,
 }
 
 /** One famous place, ready for the graphics card. */

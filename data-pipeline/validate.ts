@@ -345,13 +345,14 @@ check(
   `the far city has ${farBoxes} of ${allBuildings} buildings (${farMissing} tiles don't match)`,
 )
 
+// Famous places are not in the far city, because their own models stay on screen from any distance.
 const tallest = [...tiles.values()].reduce(
-  (most, t) => t.buildings.reduce((m, b) => Math.max(m, b.height), most),
+  (most, t) => t.buildings.reduce((m, b) => (b.landmark ? m : Math.max(m, b.height)), most),
   0,
 )
 check(
   Math.abs(tallest - tallestFar) <= 0.5,
-  `the tallest building is ${tallest} m close by and ${tallestFar} m from far away`,
+  `the tallest plain building is ${tallest} m close by and ${tallestFar} m from far away`,
 )
 
 // 10. Famous places have their own models, and no plain building stands in the same place.

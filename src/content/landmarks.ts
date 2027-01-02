@@ -414,6 +414,14 @@ export const LANDMARK_TEXTS: Readonly<Record<string, LandmarkText>> = {
       en: 'A round building of the 1950s, at the entrance of the Shorja market.',
     },
   },
+  'central-bank': {
+    name: { ar: 'برج البنك المركزي العراقي', en: 'Central Bank of Iraq Tower' },
+    by: { ar: 'المعمارية زها حديد', en: 'Architect Zaha Hadid' },
+    about: {
+      ar: 'برج على دجلة بتصميم ابنة بغداد، يرتفع نحو 170 متراً.',
+      en: 'A tower on the Tigris by an architect born in Baghdad, about 170 metres high.',
+    },
+  },
   'marjan-building': {
     name: { ar: 'عمارة مرجان', en: 'Marjan Building' },
     by: { ar: 'المعمار جعفر علاوي، خمسينيات القرن الماضي', en: 'Architect Jafar Allawi, 1950s' },

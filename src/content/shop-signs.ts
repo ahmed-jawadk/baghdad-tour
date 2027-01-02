@@ -102,6 +102,7 @@ export const LETTERING: readonly Lettering[] = [
   { text: 'فندق عشتار', hand: 'ruqaa' },
   { text: 'اتحاد الصناعات العراقي', hand: 'kufi' },
   { text: 'مقهى الزهاوي', hand: 'ruqaa' },
+  { text: 'البنك المركزي العراقي', hand: 'plain' },
 ]
 
 /** One or two short words for small square signs. */
@@ -136,6 +137,7 @@ export const FLAG_LETTERS = RUSAFI_LETTERS + 4
 export const ISHTAR_LETTERS = RUSAFI_LETTERS + 5
 export const INDUSTRIES_LETTERS = RUSAFI_LETTERS + 6
 export const ZAHAWI_LETTERS = RUSAFI_LETTERS + 7
+export const CENTRAL_BANK_LETTERS = RUSAFI_LETTERS + 8
 
 type Range = readonly [first: number, count: number]
 /** Where the pictures for each kind of street are in a list. */

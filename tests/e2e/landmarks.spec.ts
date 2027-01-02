@@ -199,6 +199,8 @@ test.describe('famous places', () => {
     ['مقهى الزهاوي', 'جميل صدقي الزهاوي'],
     ['ساحة الفردوس', 'دجلة والفرات'],
     ['المسرح الوطني', 'راسم عمر أحمد'],
+    // Seen from 400 m away, because nearer to it the street shows only its lower half.
+    ['برج البنك المركزي', 'زها حديد'],
   ] as const)
     test(`begins a ride in front of a famous place: ${place}`, async ({ page }) => {
       const errors: string[] = []
